@@ -27,7 +27,7 @@ jobs:
       LLM_MODEL: ${{ vars.LLM_MODEL || 'claude-sonnet-5-5' }}
       KRX_ID: ${{ secrets.KRX_ID }}
       KRX_PW: ${{ secrets.KRX_PW }}
-      KRX_OPENAPI_KEY: ${{ secrets.KRX_OPENAPI_KEY }}
+      KRX_OPENAPI_KEY: ${{ secrets.KRX_OPENAPI_KEY || secrets.KRX_OPENAPI }}
       TZ: Asia/Seoul
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +50,7 @@ jobs:
       - name: Send Telegram
         if: always()
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TG_BOT_TKN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PAGES_URL: ${{ steps.deploy.outputs.page_url }}
         run: |

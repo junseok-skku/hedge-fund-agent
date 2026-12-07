@@ -1,0 +1,192 @@
+"""US 시장 데이터 (yfinance)."""
+from __future__ import annotations
+
+import logging
+
+import pandas as pd
+import yfinance as yf
+
+from ..cache import ttl_cache
+from ..analysis.technicals import _f
+
+log = logging.getLogger(__name__)
+
+
+@ttl_cache()
+def history(symbols: tuple[str, ...], period: str = "1y") -> dict[str, pd.DataFrame]:
+    """여러 심볼 일봉을 한 번에 다운로드. {symbol: OHLCV df}"""
+    out: dict[str, pd.DataFrame] = {}
+    try:
+        raw = yf.download(
+            list(symbols), period=period, interval="1d", group_by="ticker",
+            auto_adjust=False, progress=False, threads=True,
+        )
+    except Exception as e:  # noqa: BLE001
+        log.warning("yfinance download failed: %s", e)
+        return out
+    for s in symbols:
+        try:
+            df = raw[s] if isinstance(raw.columns, pd.MultiIndex) else raw
+            df = df.dropna(subset=["Close"])
+            if not df.empty:
+                out[s] = df
+        except KeyError:
+            continue
+    return out
+
+
+def quote_table(mapping: dict[str, str]) -> list[dict]:
+    """지수/매크로 스냅샷: last, 1D/5D/1M 변화."""
+    hist = history(tuple(mapping.keys()), "3mo")
+    rows = []
+    for sym, name in mapping.items():
+        df = hist.get(sym)
+        if df is None or len(df) < 2:
+            rows.append({"symbol": sym, "name": name, "error": "no data"})
+            continue
+        c = df["Close"]
+        rows.append({
+            "symbol": sym,
+            "name": name,
+            "last": _f(c.iloc[-1]),
+            "chg": _f(c.iloc[-1] - c.iloc[-2]),
+            "chg_pct": _f((c.iloc[-1] / c.iloc[-2] - 1) * 100),
+            "chg_5d_pct": _f((c.iloc[-1] / c.iloc[-6] - 1) * 100) if len(c) > 6 else None,
+            "chg_1m_pct": _f((c.iloc[-1] / c.iloc[-22] - 1) * 100) if len(c) > 22 else None,
+            "asof": str(c.index[-1].date()),
+            "spark": [_f(x) for x in c.iloc[-30:].tolist()],
+        })
+    return rows
+
+
+@ttl_cache(ttl=3600)
+def fundamentals(symbol: str) -> dict:
+    """공매도/수급 관련 메타데이터 (yfinance .info). 공매도 잔고는 FINRA 월2회 공시 기준."""
+    try:
+        info = yf.Ticker(symbol).info or {}
+    except Exception as e:  # noqa: BLE001
+        log.warning("info failed %s: %s", symbol, e)
+        return {}
+    ss, ssp = info.get("sharesShort"), info.get("sharesShortPriorMonth")
+    return {
+        "name": info.get("shortName") or info.get("longName") or symbol,
+        "sector": info.get("sector"),
+        "market_cap": info.get("marketCap"),
+        "float_shares": info.get("floatShares"),
+        "avg_volume_10d": info.get("averageDailyVolume10Day"),
+        "shares_short": ss,
+        "shares_short_prior_month": ssp,
+        "short_chg_pct": _f((ss / ssp - 1) * 100) if ss and ssp else None,
+        "short_pct_float": _f((info.get("shortPercentOfFloat") or 0) * 100) or None,
+        "short_ratio_days": info.get("shortRatio"),  # days to cover
+        "short_asof_epoch": info.get("dateShortInterest"),
+        "inst_own_pct": _f((info.get("heldPercentInstitutions") or 0) * 100) or None,
+        "insider_own_pct": _f((info.get("heldPercentInsiders") or 0) * 100) or None,
+        "target_mean": info.get("targetMeanPrice"),
+        "rec": info.get("recommendationKey"),
+    }
+
+
+@ttl_cache(ttl=900)
+def options_positioning(symbol: str) -> dict:
+    """최근 만기 옵션체인으로 Put/Call 비율(거래량·미결제약정) 산출."""
+    try:
+        t = yf.Ticker(symbol)
+        exps = t.options
+        if not exps:
+            return {}
+        ch = t.option_chain(exps[0])
+        cv, pv = ch.calls["volume"].fillna(0).sum(), ch.puts["volume"].fillna(0).sum()
+        co, po = ch.calls["openInterest"].fillna(0).sum(), ch.puts["openInterest"].fillna(0).sum()
+        return {
+            "expiry": exps[0],
+            "pc_volume": _f(pv / cv) if cv else None,
+            "pc_oi": _f(po / co) if co else None,
+            "call_volume": int(cv),
+            "put_volume": int(pv),
+            "call_vol_to_oi": _f(cv / co) if co else None,  # >1 이면 당일 신규 콜 매수 활발
+        }
+    except Exception as e:  # noqa: BLE001
+        log.info("options failed %s: %s", symbol, e)
+        return {}
+
+
+@ttl_cache(ttl=900)
+def ticker_news(symbol: str, limit: int = 5) -> list[dict]:
+    try:
+        items = yf.Ticker(symbol).news or []
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for it in items[:limit]:
+        c = it.get("content", it)
+        url = (c.get("canonicalUrl") or {}).get("url") if isinstance(c.get("canonicalUrl"), dict) else c.get("link")
+        out.append({
+            "title": c.get("title"),
+            "source": (c.get("provider") or {}).get("displayName") if isinstance(c.get("provider"), dict) else c.get("publisher"),
+            "url": url,
+            "published": c.get("pubDate") or c.get("providerPublishTime"),
+        })
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Street research (외국계 메이저 하우스 투자의견/목표가 변경)
+# ---------------------------------------------------------------------------
+MAJOR_HOUSES = {
+    "Goldman Sachs": "GS", "Morgan Stanley": "MS", "JP Morgan": "JPM", "JPMorgan": "JPM",
+    "BofA Securities": "BofA", "Bank of America": "BofA", "Citigroup": "Citi", "Citi": "Citi",
+    "UBS": "UBS", "Barclays": "Barclays", "Deutsche Bank": "DB", "Jefferies": "Jefferies",
+    "Wells Fargo": "WFC", "Bernstein": "Bernstein", "HSBC": "HSBC", "Macquarie": "Macquarie",
+    "Nomura": "Nomura", "CLSA": "CLSA", "Evercore ISI": "Evercore", "Mizuho": "Mizuho",
+}
+
+
+def _house(firm: str) -> str | None:
+    f = (firm or "").lower()
+    for k, v in MAJOR_HOUSES.items():
+        if k.lower() in f:
+            return v
+    return None
+
+
+@ttl_cache(ttl=3600)
+def street_research(symbol: str, days: int = 45) -> list[dict]:
+    """yfinance upgradeDowngradeHistory → 최근 N일, 메이저 하우스만."""
+    try:
+        df = yf.Ticker(symbol).upgrades_downgrades
+    except Exception as e:  # noqa: BLE001
+        log.info("upgrades failed %s: %s", symbol, e)
+        return []
+    if df is None or df.empty:
+        return []
+    cutoff = pd.Timestamp.now() - pd.Timedelta(days=days)
+    df = df[df.index >= cutoff]
+    out = []
+    for ts, r in df.iterrows():
+        h = _house(r.get("Firm"))
+        if not h:
+            continue
+        cur, prior = r.get("currentPriceTarget"), r.get("priorPriceTarget")
+        out.append({
+            "symbol": symbol, "date": str(ts.date()), "house": h, "firm": r.get("Firm"),
+            "action": r.get("Action"),  # up / down / main / init / reit
+            "from_grade": r.get("FromGrade"), "to_grade": r.get("ToGrade"),
+            "pt": _f(cur) if cur else None, "prior_pt": _f(prior) if prior else None,
+            "pt_action": r.get("priceTargetAction"),
+        })
+    return out
+
+
+@ttl_cache()
+def chart(symbol: str, period: str = "6mo") -> dict:
+    hist = history((symbol,), {"1mo": "3mo", "3mo": "6mo", "6mo": "1y", "1y": "2y", "5y": "5y"}.get(period, "1y"))
+    df = hist.get(symbol)
+    if df is None:
+        return {"symbol": symbol, "points": []}
+    n = {"1mo": 22, "3mo": 64, "6mo": 127, "1y": 253, "5y": 1300}.get(period, 127)
+    c = df["Close"].iloc[-n:]
+    if period == "5y":
+        c = c.resample("W").last().dropna()
+    return {"symbol": symbol, "period": period,
+            "points": [{"d": str(i.date()), "c": _f(v)} for i, v in c.items()]}

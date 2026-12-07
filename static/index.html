@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hedge Fund Agent · Agency S&T Desk</title>
+<link rel="stylesheet" href="static/style.css" />
+</head>
+<body>
+<header>
+  <div class="brand">HF AGENT <span>· Agency S&amp;T Desk</span></div>
+  <nav>
+    <button data-tab="overnight" class="active">① Overnight Feed</button>
+    <button data-tab="us">② US Market</button>
+    <button data-tab="kr">③ Korea Market</button>
+    <button data-tab="color">④ Market Color</button>
+  </nav>
+  <div class="right">
+    <span id="status"></span>
+    <button id="refresh" title="캐시 비우고 새로고침">⟳ Refresh</button>
+  </div>
+</header>
+
+<main>
+  <!-- Module 1 -->
+  <section id="tab-overnight" class="tab active">
+    <div class="grid two">
+      <div class="card">
+        <div class="card-h">Overnight Desk Note <span id="on-engine" class="pill"></span></div>
+        <div id="implied" class="implied"></div>
+        <div id="on-note" class="note loading">노트 생성 중… (첫 로딩은 30초~1분 소요)</div>
+      </div>
+      <div class="card">
+        <div class="card-h">US Overnight Headlines</div>
+        <ul id="on-news" class="news"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Module 2 -->
+  <section id="tab-us" class="tab">
+    <div class="tiles" id="us-indices"></div>
+    <div class="card">
+      <div class="card-h"><span id="us-chart-title">Index Chart</span>
+        <div class="seg" id="us-chart-sym"></div><div class="seg" id="us-chart-per"></div></div>
+      <div id="us-chart" class="chart"></div>
+    </div>
+    <div class="grid three">
+      <div class="card"><div class="card-h">Rates / FX / Commodities</div><table id="us-macro" class="mini"></table></div>
+      <div class="card"><div class="card-h">Sector ETFs</div><table id="us-sectors" class="mini"></table></div>
+      <div class="card"><div class="card-h">Korea Proxies &amp; Futures</div><table id="us-proxies" class="mini"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">US Watchlist — Flow Attribution
+        <form id="us-form"><input id="us-syms" placeholder="예: NVDA,MU,COIN (비우면 기본 워치리스트)" /><button>Load</button></form>
+      </div>
+      <table id="us-wl" class="wl"></table>
+      <p class="hint">행 클릭 → 상세 근거(기술적·베타 잔차·공매도·옵션 P/C·뉴스). 미국 수급은 비공개라 프록시 기반 '추정'입니다.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Street Research — 외국계 메이저 하우스 (최근 30일, 워치리스트)</div>
+      <div id="us-street"></div>
+      <p class="hint">출처: Yahoo Finance 투자의견 변경 이력 (GS/MS/JPM/BofA/Citi/UBS/Barclays/DB/Jefferies/Bernstein/HSBC/Nomura/Macquarie 등만 필터). 리포트 원문은 유료라 투자의견·목표가 변경만 제공.</p>
+    </div>
+  </section>
+
+  <!-- Module 3 -->
+  <section id="tab-kr" class="tab">
+    <div class="tiles" id="kr-indices"></div>
+    <div class="card">
+      <div class="card-h"><span id="kr-chart-title">Index Chart</span>
+        <div class="seg" id="kr-chart-sym"></div><div class="seg" id="kr-chart-per"></div></div>
+      <div id="kr-chart" class="chart"></div>
+    </div>
+    <div class="grid three">
+      <div class="card"><div class="card-h">시장 투자자별 순매수 (억원)</div><div id="kr-flows"></div></div>
+      <div class="card"><div class="card-h">KOSPI 외국인 순매수 상위/하위</div><div id="kr-foreign"></div></div>
+      <div class="card"><div class="card-h">KOSPI 기관 순매수 상위/하위</div><div id="kr-inst"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-h">KR Watchlist — 수급/공매도 기반 Flow Attribution</div>
+      <table id="kr-wl" class="wl"></table>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <div class="card-h">Korea Desk Note <span id="kr-engine" class="pill"></span></div>
+        <div id="kr-note" class="note loading">노트 생성 중…</div>
+      </div>
+      <div class="card"><div class="card-h">국내 증시 뉴스</div><ul id="kr-news" class="news"></ul></div>
+    </div>
+    <div class="card">
+      <div class="card-h">외국계 하우스 리포트 언급 (국내 뉴스, 최근 72시간)</div>
+      <ul id="kr-street" class="news"></ul>
+    </div>
+  </section>
+
+  <!-- Module 4 -->
+  <section id="tab-color" class="tab">
+    <div class="card color-card">
+      <div class="card-h">Market Color <span id="color-engine" class="pill"></span>
+        <button id="color-copy" class="small">Copy</button></div>
+      <div id="color-note" class="note loading">마켓 컬러 작성 중… (미국·한국 데이터를 모두 모아서 30초~1분)</div>
+    </div>
+  </section>
+</main>
+
+<div id="drawer" class="drawer hidden"><div class="drawer-in"><button id="drawer-x">✕</button><div id="drawer-body"></div></div></div>
+
+<script src="static/app.js"></script>
+</body>
+</html>

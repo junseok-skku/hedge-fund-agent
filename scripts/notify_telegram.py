@@ -78,14 +78,20 @@ def main() -> int:
     url = os.getenv("PAGES_URL", "").strip()
     if url:
         body += f'\n\n👉 <a href="{html.escape(url)}">전체 대시보드 (차트·워치리스트·수급·노트)</a>'
-    for part in chunks(body):
-        r = requests.post(f"{API}/sendMessage", timeout=20, data={
-            "chat_id": chat, "text": part, "parse_mode": "HTML", "disable_web_page_preview": "true",
-        })
-        if not r.ok:  # HTML 파싱 실패 시 plain text 로 재시도
-            requests.post(f"{API}/sendMessage", timeout=20,
-                          data={"chat_id": chat, "text": re.sub(r"<[^>]+>", "", html.unescape(part))})
-    print("[telegram] sent")
+    # 여러 곳으로 발송: 콤마 구분 (개인 chat id, 채널 @username 등)
+    for target in [c.strip() for c in chat.split(",") if c.strip()]:
+        for part in chunks(body):
+            r = requests.post(f"{API}/sendMessage", timeout=20, data={
+                "chat_id": target, "text": part, "parse_mode": "HTML", "disable_web_page_preview": "true",
+            })
+            if not r.ok:  # HTML 파싱 실패 시 plain text 로 재시도
+                r = requests.post(f"{API}/sendMessage", timeout=20,
+                                  data={"chat_id": target, "text": re.sub(r"<[^>]+>", "", html.unescape(part))})
+            if not r.ok:
+                print(f"[telegram] {target} 발송 실패: {r.text[:200]}")
+                break
+        else:
+            print(f"[telegram] sent → {target}")
     return 0
 
 

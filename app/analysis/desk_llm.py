@@ -158,7 +158,7 @@ def _call_gemini(task: str, payload: dict) -> tuple[str | None, str]:
         try:
             # 요약 작업이라 깊은 추론 불필요: reasoning_effort=low → 빠르고 타임아웃/과부하 줄어듦
             txt = _call_openai_compat(GEMINI_BASE, GEMINI_API_KEY, m, task, payload,
-                                      extra={"reasoning_effort": "low"}, timeout=90, retries_5xx=1)
+                                      extra={"reasoning_effort": "low"}, timeout=60, retries_5xx=1)
             if txt:
                 if _gemini_model_cache.get("list", [m])[0] != m:  # 성공한 모델을 다음 호출부터 우선
                     _gemini_model_cache["list"] = [m] + [x for x in _gemini_model_cache["list"] if x != m]

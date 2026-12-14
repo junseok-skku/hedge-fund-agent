@@ -247,6 +247,8 @@ def build(session: str, extra: list[str] | None = None, link: str | None = None)
     import html
 
     d = collect(session)
+    if session != "preopen" and not kr_traded_today(d["kr_ov"]):  # 휴장: LLM 호출 전에 중단
+        return {"session": session, "kr_open": False}
     m = metrics(d)
     now = dt.datetime.now(KST)
     title = SESSIONS[session]["title"]

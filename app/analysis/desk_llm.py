@@ -145,12 +145,14 @@ def _call_gemini(task: str, payload: dict) -> tuple[str | None, str]:
     last = None
     for m in gemini_models():
         try:
-            txt = _call_openai_compat(GEMINI_BASE, GEMINI_API_KEY, m, task, payload)
+            # 요약 작업이라 깊은 추론 불필요: reasoning_effort=low → 빠르고 타임아웃/과부하 줄어듦
+            txt = _call_openai_compat(GEMINI_BASE, GEMINI_API_KEY, m, task, payload,
+                                      extra={"reasoning_effort": "low"}, timeout=120)
             if txt:
                 if _gemini_model_cache.get("list", [m])[0] != m:  # 성공한 모델을 다음 호출부터 우선
                     _gemini_model_cache["list"] = [m] + [x for x in _gemini_model_cache["list"] if x != m]
                 return txt, f"gemini:{m}"
-        except requests.HTTPError as e:
+        except (requests.HTTPError, requests.Timeout, requests.ConnectionError) as e:
             last = e
             log.warning("Gemini %s failed: %s → 다음 모델 시도", m, e)
     if last:
@@ -158,9 +160,10 @@ def _call_gemini(task: str, payload: dict) -> tuple[str | None, str]:
     return None, "rule-based"
 
 
-def _call_openai_compat(base: str, key: str, model: str, task: str, payload: dict) -> str | None:
+def _call_openai_compat(base: str, key: str, model: str, task: str, payload: dict,
+                        extra: dict | None = None, timeout: int = 180) -> str | None:
     """OpenAI 호환 chat/completions (Gemini 무료 티어, Groq, OpenRouter 등)."""
-    body = {
+    body = {**(extra or {}),
         "model": model,
         "temperature": 0.4,
         "messages": [
@@ -170,7 +173,10 @@ def _call_openai_compat(base: str, key: str, model: str, task: str, payload: dic
     }
     for attempt in range(3):
         r = requests.post(f"{base.rstrip('/')}/chat/completions", json=body,
-                          headers={"Authorization": f"Bearer {key}"}, timeout=180)
+                          headers={"Authorization": f"Bearer {key}"}, timeout=timeout)
+        if r.status_code == 400 and extra and attempt == 0:  # reasoning_effort 미지원 모델 → 옵션 빼고 재시도
+            body = {k: v for k, v in body.items() if k not in extra}
+            continue
         if r.status_code == 429 and attempt < 2:  # 무료 티어 분당 한도 → 잠시 대기 후 재시도
             time.sleep(25)
             continue

@@ -113,26 +113,49 @@ def _version_key(mid: str):
     return [float(n) for n in nums[:2]] or [0.0]
 
 
-def gemini_model() -> str:
-    """GEMINI_MODEL 미지정 시: 사용 가능한 모델 중 최신 'flash' (lite/image/tts/live 제외, preview 후순위)."""
+def gemini_models() -> list[str]:
+    """GEMINI_MODEL 미지정 시 후보 순서: 최신 정식 Flash → 그다음 버전들 → gemini-2.5-flash (lite/image/tts/live 제외, preview 후순위).
+    새 모델은 출시 직후 503(과부하)이 잦아서, 실패하면 다음 후보로 넘어간다."""
     if GEMINI_MODEL:
-        return GEMINI_MODEL
-    if "m" in _gemini_model_cache:
-        return _gemini_model_cache["m"]
-    pick = "gemini-2.5-flash"
+        return [GEMINI_MODEL]
+    if "list" in _gemini_model_cache:
+        return _gemini_model_cache["list"]
+    out = []
     try:
         r = requests.get(f"{GEMINI_BASE}/models", headers={"Authorization": f"Bearer {GEMINI_API_KEY}"}, timeout=20)
-        ids = [m.get("id", "") for m in r.json().get("data", [])]
+        ids = [m.get("id", "").replace("models/", "") for m in r.json().get("data", [])]
         bad = ("lite", "image", "tts", "audio", "live", "embedding", "exp", "native", "computer")
         cands = [i for i in ids if "gemini" in i and "flash" in i and not any(b in i for b in bad)]
-        if cands:
-            cands.sort(key=lambda i: (_version_key(i), "preview" not in i), reverse=True)
-            pick = cands[0].replace("models/", "")
+        cands.sort(key=lambda i: ("preview" not in i, _version_key(i)), reverse=True)
+        out = cands[:3]
     except Exception as e:  # noqa: BLE001
         log.info("gemini model list failed: %s", e)
-    _gemini_model_cache["m"] = pick
-    log.info("Gemini model: %s", pick)
-    return pick
+    if "gemini-2.5-flash" not in out:
+        out.append("gemini-2.5-flash")
+    _gemini_model_cache["list"] = out
+    log.info("Gemini model candidates: %s", out)
+    return out
+
+
+def gemini_model() -> str:
+    return gemini_models()[0]
+
+
+def _call_gemini(task: str, payload: dict) -> tuple[str | None, str]:
+    last = None
+    for m in gemini_models():
+        try:
+            txt = _call_openai_compat(GEMINI_BASE, GEMINI_API_KEY, m, task, payload)
+            if txt:
+                if _gemini_model_cache.get("list", [m])[0] != m:  # 성공한 모델을 다음 호출부터 우선
+                    _gemini_model_cache["list"] = [m] + [x for x in _gemini_model_cache["list"] if x != m]
+                return txt, f"gemini:{m}"
+        except requests.HTTPError as e:
+            last = e
+            log.warning("Gemini %s failed: %s → 다음 모델 시도", m, e)
+    if last:
+        raise last
+    return None, "rule-based"
 
 
 def _call_openai_compat(base: str, key: str, model: str, task: str, payload: dict) -> str | None:
@@ -151,6 +174,9 @@ def _call_openai_compat(base: str, key: str, model: str, task: str, payload: dic
         if r.status_code == 429 and attempt < 2:  # 무료 티어 분당 한도 → 잠시 대기 후 재시도
             time.sleep(25)
             continue
+        if r.status_code in (500, 502, 503, 504) and attempt < 2:  # 일시적 과부하
+            time.sleep(8 * (attempt + 1))
+            continue
         r.raise_for_status()
         break
     txt = r.json()["choices"][0]["message"]["content"] or ""
@@ -167,8 +193,7 @@ def call_llm(task: str, payload: dict) -> tuple[str | None, str]:
         if prov == "claude":
             txt, name = _call_claude(task, payload), f"claude:{LLM_MODEL}"
         elif prov == "gemini":
-            m = gemini_model()
-            txt, name = _call_openai_compat(GEMINI_BASE, GEMINI_API_KEY, m, task, payload), f"gemini:{m}"
+            txt, name = _call_gemini(task, payload)
         elif prov == "openai_compat":
             txt = _call_openai_compat(OPENAI_COMPAT_BASE_URL, OPENAI_COMPAT_API_KEY, OPENAI_COMPAT_MODEL, task, payload)
             name = f"api:{OPENAI_COMPAT_MODEL}"

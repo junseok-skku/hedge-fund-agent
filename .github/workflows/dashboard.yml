@@ -1,0 +1,49 @@
+name: Dashboard refresh (장중 30분)
+
+# 대시보드(GitHub Pages)만 다시 굽는다. 텔레그램 발송 없음.
+# Gemini 무료 한도를 텔레그램 다이제스트용으로 아끼기 위해 여기서는 LLM 없이(규칙 기반 노트) 생성.
+on:
+  schedule:
+    - cron: "*/30 0-6 * * 1-5"     # 09:00–15:30 KST 한국장
+    - cron: "*/30 14-21 * * 1-5"   # 23:00–06:30 KST 미국장 (서머타임 포함 커버)
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: dashboard-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TZ: Asia/Seoul
+      KRX_ID: ${{ secrets.KRX_ID }}
+      KRX_PW: ${{ secrets.KRX_PW }}
+      KRX_OPENAPI_KEY: ${{ secrets.KRX_OPENAPI_KEY || secrets.KRX_OPENAPI }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build dashboard snapshot
+        run: python -m app.export
+      - uses: actions/configure-pages@v5
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true   # 세션 배포와 겹치면 다음 회차에 반영

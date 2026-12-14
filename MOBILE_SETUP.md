@@ -43,3 +43,4 @@ Actions 탭 → "Desk sessions" → **Run workflow**. 5–10분 후 텔레그램
 ## 스케줄
 - Desk sessions: 08:00 / 12:00 / 16:00 KST (일찍 시작해서 정각에 발송)
 - Desk alerts: 30분 간격, 중요 이벤트만. 01:00–07:00 은 무음 알림
+- Dashboard refresh: 장중(09:00–15:30, 23:00–06:30 KST) 30분마다 대시보드만 갱신

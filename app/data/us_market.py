@@ -202,7 +202,6 @@ def screen_fundamentals(symbol: str) -> dict:
         info = {}
     pct = lambda k: _f((info.get(k) or 0) * 100) if info.get(k) is not None else None  # noqa: E731
     price, tgt = info.get("currentPrice") or info.get("regularMarketPrice"), info.get("targetMeanPrice")
-    ups = [s for s in street_research(symbol, 30) if s.get("action") in ("up", "init") or s.get("pt_action") == "Raises"]
     return {
         "name": info.get("shortName") or symbol,
         "sector": info.get("sector"),
@@ -212,5 +211,14 @@ def screen_fundamentals(symbol: str) -> dict:
         "rev_growth": pct("revenueGrowth"), "eps_growth": pct("earningsGrowth"),
         "short_pct_float": pct("shortPercentOfFloat"), "short_ratio": info.get("shortRatio"),
         "target_upside": _f((tgt / price - 1) * 100) if tgt and price else None,
-        "major_ups": len(ups), "major_houses": ", ".join(sorted({u["house"] for u in ups})),
     }
+
+
+def street_ups(symbol: str, days: int = 30) -> dict:
+    """최근 N일 메이저 하우스 상향/개시/목표가 상향 건수."""
+    try:
+        ups = [s for s in street_research(symbol, days) if s.get("action") in ("up", "init") or s.get("pt_action") == "Raises"]
+    except Exception as e:  # noqa: BLE001
+        log.info("street_ups failed %s: %s", symbol, e)
+        ups = []
+    return {"major_ups": len(ups), "major_houses": ", ".join(sorted({u["house"] for u in ups}))}

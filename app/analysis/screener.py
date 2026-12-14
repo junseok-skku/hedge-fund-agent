@@ -89,8 +89,10 @@ def _fmt(v, nd=1, suf=""):
 @ttl_cache(ttl=6 * 3600)
 def us_screens() -> dict:
     hist = us.history(tuple(US_UNIVERSE), "2y")
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=4) as ex:
         fnds = dict(zip(US_UNIVERSE, ex.map(us.screen_fundamentals, US_UNIVERSE)))
+    for s in US_UNIVERSE:  # yfinance 내부 캐시(sqlite) 잠금 회피: 투자의견 이력은 순차 조회
+        fnds.setdefault(s, {}).update(us.street_ups(s))
     rows = []
     for s in US_UNIVERSE:
         pf = _price_feats(hist.get(s))
@@ -132,8 +134,8 @@ def us_screens() -> dict:
                 f"RSI {_fmt(r['rsi'], 0)}, 3일 {_fmt(r['d3'])}%, 200일선 위 유지")),
         },
         "Short Squeeze Setup": {
-            "desc": "숏 크라우딩: SI%float 높고 DTC 긴데 20일선 회복 → 숏커버 랠리 위험(기회)",
-            "picks": _rows(_pick(df, (df["si"] >= 5) & (df["dtc"] >= 2.5) & df["above_20"], "si"), lambda r: (
+            "desc": "숏 크라우딩: 유니버스 내 SI%float·DTC 상위인데 20일선 회복 → 숏커버 랠리 위험(기회)",
+            "picks": _rows(_pick(df, (df["si"] >= 2.5) & (df["dtc"] >= 2) & df["above_20"], "si"), lambda r: (
                 f"SI {_fmt(r['si'])}% float, DTC {_fmt(r['dtc'])}일, 1M {_fmt(r['ret_1m'])}%")),
         },
         "Street Revision": {

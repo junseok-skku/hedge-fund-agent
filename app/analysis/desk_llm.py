@@ -114,8 +114,8 @@ def _version_key(mid: str):
 
 
 def gemini_models() -> list[str]:
-    """GEMINI_MODEL 미지정 시 후보 순서: 최신 정식 Flash → 그다음 버전들 → gemini-2.5-flash (lite/image/tts/live 제외, preview 후순위).
-    새 모델은 출시 직후 503(과부하)이 잦아서, 실패하면 다음 후보로 넘어간다."""
+    """GEMINI_MODEL 미지정 시 후보 순서: 최신 Flash → 최신 Flash-Lite → 그 이전 Flash → 이전 Flash-Lite.
+    무료 티어는 최신 모델이 과부하(503)·지연이 잦아서, 실패하면 다음 후보로 넘어간다."""
     if GEMINI_MODEL:
         return [GEMINI_MODEL]
     if "list" in _gemini_model_cache:
@@ -124,14 +124,18 @@ def gemini_models() -> list[str]:
     try:
         r = requests.get(f"{GEMINI_BASE}/models", headers={"Authorization": f"Bearer {GEMINI_API_KEY}"}, timeout=20)
         ids = [m.get("id", "").replace("models/", "") for m in r.json().get("data", [])]
-        bad = ("lite", "image", "tts", "audio", "live", "embedding", "exp", "native", "computer")
-        cands = [i for i in ids if "gemini" in i and "flash" in i and not any(b in i for b in bad)]
-        cands.sort(key=lambda i: ("preview" not in i, _version_key(i)), reverse=True)
-        out = cands[:3]
+        bad = ("image", "tts", "audio", "live", "embedding", "exp", "native", "computer", "preview")
+        ok = [i for i in ids if "gemini" in i and "flash" in i and not any(b in i for b in bad)]
+        ok.sort(key=_version_key, reverse=True)
+        flash = [i for i in ok if "lite" not in i]
+        lite = [i for i in ok if "lite" in i]
+        for pair in zip(flash[:2] + [None], lite[:2] + [None]):
+            out += [x for x in pair if x]
+        if not out:  # 정식 모델이 없으면 preview 라도
+            out = [i for i in ids if "gemini" in i and "flash" in i][:3]
     except Exception as e:  # noqa: BLE001
         log.info("gemini model list failed: %s", e)
-    if "gemini-2.5-flash" not in out:
-        out.append("gemini-2.5-flash")
+    out = out or ["gemini-flash-latest"]
     _gemini_model_cache["list"] = out
     log.info("Gemini model candidates: %s", out)
     return out
@@ -141,13 +145,20 @@ def gemini_model() -> str:
     return gemini_models()[0]
 
 
+GEMINI_BUDGET_SEC = 300  # 한 번의 노트 생성에 쓰는 최대 시간 (넘으면 규칙 기반으로)
+
+
 def _call_gemini(task: str, payload: dict) -> tuple[str | None, str]:
     last = None
+    t0 = time.monotonic()
     for m in gemini_models():
+        if time.monotonic() - t0 > GEMINI_BUDGET_SEC:
+            log.warning("Gemini 시간 예산 초과 → 규칙 기반")
+            break
         try:
             # 요약 작업이라 깊은 추론 불필요: reasoning_effort=low → 빠르고 타임아웃/과부하 줄어듦
             txt = _call_openai_compat(GEMINI_BASE, GEMINI_API_KEY, m, task, payload,
-                                      extra={"reasoning_effort": "low"}, timeout=120)
+                                      extra={"reasoning_effort": "low"}, timeout=90, retries_5xx=1)
             if txt:
                 if _gemini_model_cache.get("list", [m])[0] != m:  # 성공한 모델을 다음 호출부터 우선
                     _gemini_model_cache["list"] = [m] + [x for x in _gemini_model_cache["list"] if x != m]
@@ -161,7 +172,7 @@ def _call_gemini(task: str, payload: dict) -> tuple[str | None, str]:
 
 
 def _call_openai_compat(base: str, key: str, model: str, task: str, payload: dict,
-                        extra: dict | None = None, timeout: int = 180) -> str | None:
+                        extra: dict | None = None, timeout: int = 180, retries_5xx: int = 2) -> str | None:
     """OpenAI 호환 chat/completions (Gemini 무료 티어, Groq, OpenRouter 등)."""
     body = {**(extra or {}),
         "model": model,
@@ -180,7 +191,7 @@ def _call_openai_compat(base: str, key: str, model: str, task: str, payload: dic
         if r.status_code == 429 and attempt < 2:  # 무료 티어 분당 한도 → 잠시 대기 후 재시도
             time.sleep(25)
             continue
-        if r.status_code in (500, 502, 503, 504) and attempt < 2:  # 일시적 과부하
+        if r.status_code in (500, 502, 503, 504) and attempt < retries_5xx:  # 일시적 과부하
             time.sleep(8 * (attempt + 1))
             continue
         r.raise_for_status()

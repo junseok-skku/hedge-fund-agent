@@ -36,6 +36,8 @@ OPENAI_COMPAT_MODEL = os.getenv("OPENAI_COMPAT_MODEL", "")
 
 
 def llm_provider() -> str:
+    if os.getenv("NO_LLM"):  # 대시보드 스냅샷 등: LLM 생략 (무료 한도·시간 절약)
+        return "none"
     if ANTHROPIC_API_KEY:
         return "claude"
     if GEMINI_API_KEY:

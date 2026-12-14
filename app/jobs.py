@@ -119,11 +119,18 @@ def main(argv=None) -> int:
     a.add_argument("--dry", action="store_true")
     sub.add_parser("screens")
     sub.add_parser("weekly")
+    sub.add_parser("llmtest")
     ns = ap.parse_args(argv)
     if ns.cmd == "session":
         return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send)
     if ns.cmd == "alerts":
         return run_alerts(ns.dry)
+    if ns.cmd == "llmtest":
+        from .analysis.desk_llm import call_llm
+        t0 = time.monotonic()
+        txt, eng = call_llm("한 문장으로 답해: 오늘 KOSPI 가 1% 올랐고 외국인이 5천억 순매수했다. 데스크 한 줄 코멘트는?\nDATA:\n", {"kospi_chg": 1.0})
+        print(f"[llmtest] engine={eng} ({time.monotonic() - t0:.0f}s)\n{txt}")
+        return 0 if txt else 1
     if ns.cmd == "weekly":
         wk = D.weekly(A.index(), link=T.pages_url() or None)
         if wk:

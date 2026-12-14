@@ -1,0 +1,668 @@
+{
+ "asof": "2026-12-15 00:15",
+ "US": {
+  "Quality-Value": {
+   "desc": "펀더멘털 롱숏 롱북 스타일: ROE 15%↑ 중 EV/EBITDA·Fwd PER 저평가 상위 (퀄리티를 싸게)",
+   "picks": [
+    {
+     "symbol": "MU",
+     "name": "Micron Technology, Inc.",
+     "price": 796.6300048828125,
+     "chg_1d": 5.269904840807738,
+     "why": "ROE 88.3%, EV/EBITDA 7.5x, Fwd PER 3.9x, 마진 63.8%"
+    },
+    {
+     "symbol": "NVDA",
+     "name": "NVIDIA Corporation",
+     "price": 127.44000244140625,
+     "chg_1d": -0.07056875931314988,
+     "why": "ROE 117.4%, EV/EBITDA 12.3x, Fwd PER 7.7x, 마진 62.5%"
+    },
+    {
+     "symbol": "ADBE",
+     "name": "Adobe Inc.",
+     "price": 208.2449951171875,
+     "chg_1d": 0.17076132982889458,
+     "why": "ROE 61.3%, EV/EBITDA 7.9x, Fwd PER 6.8x, 마진 27.4%"
+    },
+    {
+     "symbol": "SMCI",
+     "name": "Super Micro Computer, Inc.",
+     "price": 21.954999923706055,
+     "chg_1d": 1.7377201173576218,
+     "why": "ROE 32.4%, EV/EBITDA 4.6x, Fwd PER 3.2x, 마진 6.8%"
+    },
+    {
+     "symbol": "TSM",
+     "name": "Taiwan Semiconductor Manufactur",
+     "price": 333.4049987792969,
+     "chg_1d": 0.7357154876915795,
+     "why": "ROE 41.9%, EV/EBITDA 3.0x, Fwd PER 14.3x, 마진 51.1%"
+    },
+    {
+     "symbol": "ORCL",
+     "name": "Oracle Corporation",
+     "price": 102.77999877929688,
+     "chg_1d": 5.762500984292385,
+     "why": "ROE 41.2%, EV/EBITDA 12.5x, Fwd PER 9.3x, 마진 26.4%"
+    },
+    {
+     "symbol": "PEP",
+     "name": "Pepsico, Inc.",
+     "price": 138.5399932861328,
+     "chg_1d": 3.411205511524229,
+     "why": "ROE 52.2%, EV/EBITDA 11.7x, Fwd PER 16.1x, 마진 11.1%"
+    },
+    {
+     "symbol": "LULU",
+     "name": "lululemon athletica inc.",
+     "price": 94.05999755859375,
+     "chg_1d": -1.693146677900248,
+     "why": "ROE 28.3%, EV/EBITDA 5.3x, Fwd PER 12.3x, 마진 12.0%"
+    }
+   ]
+  },
+  "Momentum (12-1)": {
+   "desc": "퀀트/CTA 모멘텀: 최근 1개월 제외 12개월 수익률 상위 + 200일선 위 (단기 반전 노이즈 제거)",
+   "picks": [
+    {
+     "symbol": "MU",
+     "name": "Micron Technology, Inc.",
+     "price": 796.6300048828125,
+     "chg_1d": 5.269904840807738,
+     "why": "12-1M 231%, 52주 고점 대비 -36.5%, RSI 55"
+    },
+    {
+     "symbol": "CRWD",
+     "name": "CrowdStrike Holdings, Inc.",
+     "price": 235.25999450683594,
+     "chg_1d": 1.6681074814886676,
+     "why": "12-1M 82%, 52주 고점 대비 -18.0%, RSI 49"
+    },
+    {
+     "symbol": "TXN",
+     "name": "Texas Instruments Incorporated",
+     "price": 272.75,
+     "chg_1d": -1.123801353969267,
+     "why": "12-1M 74%, 52주 고점 대비 -18.3%, RSI 46"
+    },
+    {
+     "symbol": "PANW",
+     "name": "Palo Alto Networks, Inc.",
+     "price": 442.2049865722656,
+     "chg_1d": 0.5422625638512146,
+     "why": "12-1M 68%, 52주 고점 대비 -8.1%, RSI 62"
+    },
+    {
+     "symbol": "ANET",
+     "name": "Arista Networks, Inc.",
+     "price": 196.6699981689453,
+     "chg_1d": 3.7507916764737415,
+     "why": "12-1M 66%, 52주 고점 대비 -9.5%, RSI 55"
+    },
+    {
+     "symbol": "NET",
+     "name": "Cloudflare, Inc.",
+     "price": 327.32000732421875,
+     "chg_1d": 5.78160329376427,
+     "why": "12-1M 57%, 52주 고점 대비 -15.9%, RSI 51"
+    },
+    {
+     "symbol": "AMGN",
+     "name": "Amgen Inc.",
+     "price": 472.9700012207031,
+     "chg_1d": 0.13761726931000862,
+     "why": "12-1M 47%, 52주 고점 대비 -3.2%, RSI 55"
+    },
+    {
+     "symbol": "MRK",
+     "name": "Merck & Company, Inc.",
+     "price": 137.92999267578125,
+     "chg_1d": -0.8910005816474609,
+     "why": "12-1M 47%, 52주 고점 대비 -12.1%, RSI 41"
+    }
+   ]
+  },
+  "Trend Template (Breakout)": {
+   "desc": "Minervini SEPA 식: 이평 정배열(50>150>200, 200 상승) + 52주 고점 25% 이내 + RS 상위 → 돌파 후보",
+   "picks": [
+    {
+     "symbol": "REGN",
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "price": 1035.030029296875,
+     "chg_1d": -0.5830320268374156,
+     "why": "고점 대비 -3.1%, 저점 대비 +75%, RS 74, 거래량 0.1x"
+    },
+    {
+     "symbol": "AMGN",
+     "name": "Amgen Inc.",
+     "price": 472.9700012207031,
+     "chg_1d": 0.13761726931000862,
+     "why": "고점 대비 -3.2%, 저점 대비 +50%, RS 91, 거래량 0.1x"
+    },
+    {
+     "symbol": "ABBV",
+     "name": "AbbVie Inc.",
+     "price": 290.1050109863281,
+     "chg_1d": -0.2321300625223066,
+     "why": "고점 대비 -4.2%, 저점 대비 +52%, RS 76, 거래량 0.2x"
+    },
+    {
+     "symbol": "LLY",
+     "name": "Eli Lilly and Company",
+     "price": 1366.8499755859375,
+     "chg_1d": -0.5826054908112499,
+     "why": "고점 대비 -7.3%, 저점 대비 +61%, RS 82, 거래량 0.3x"
+    },
+    {
+     "symbol": "PANW",
+     "name": "Palo Alto Networks, Inc.",
+     "price": 442.2049865722656,
+     "chg_1d": 0.5422625638512146,
+     "why": "고점 대비 -8.1%, 저점 대비 +217%, RS 94, 거래량 0.1x"
+    },
+    {
+     "symbol": "ANET",
+     "name": "Arista Networks, Inc.",
+     "price": 196.6699981689453,
+     "chg_1d": 3.7507916764737415,
+     "why": "고점 대비 -9.5%, 저점 대비 +70%, RS 93, 거래량 0.2x"
+    },
+    {
+     "symbol": "NET",
+     "name": "Cloudflare, Inc.",
+     "price": 327.32000732421875,
+     "chg_1d": 5.78160329376427,
+     "why": "고점 대비 -15.9%, 저점 대비 +106%, RS 92, 거래량 0.3x"
+    }
+   ]
+  },
+  "Pullback in Uptrend": {
+   "desc": "평균회귀: 장기 상승추세(200일선 위·상승) 종목의 단기 과매도 → 눌림목 매수 후보",
+   "picks": [
+    {
+     "symbol": "CVX",
+     "name": "Chevron Corporation",
+     "price": 198.83999633789062,
+     "chg_1d": 0.1864236987513479,
+     "why": "RSI 31, 3일 -6.4%, 200일선 위 유지"
+    },
+    {
+     "symbol": "CB",
+     "name": "Chubb Limited",
+     "price": 356.2149963378906,
+     "chg_1d": -0.004214874652452849,
+     "why": "RSI 37, 3일 -4.3%, 200일선 위 유지"
+    },
+    {
+     "symbol": "GILD",
+     "name": "Gilead Sciences, Inc.",
+     "price": 161.52999877929688,
+     "chg_1d": -2.8274060452637917,
+     "why": "RSI 37, 3일 -5.9%, 200일선 위 유지"
+    },
+    {
+     "symbol": "COST",
+     "name": "Costco Wholesale Corporation",
+     "price": 1039.6600341796875,
+     "chg_1d": -0.8790300759098812,
+     "why": "RSI 39, 3일 -3.8%, 200일선 위 유지"
+    },
+    {
+     "symbol": "AAPL",
+     "name": "Apple Inc.",
+     "price": 338.44000244140625,
+     "chg_1d": -0.06200840362109439,
+     "why": "RSI 40, 3일 -3.9%, 200일선 위 유지"
+    },
+    {
+     "symbol": "SPGI",
+     "name": "S&P Global Inc.",
+     "price": 454.4800109863281,
+     "chg_1d": -1.1763690208070776,
+     "why": "RSI 46, 3일 -4.3%, 200일선 위 유지"
+    },
+    {
+     "symbol": "ADP",
+     "name": "Automatic Data Processing, Inc.",
+     "price": 308.5799865722656,
+     "chg_1d": -0.8737556464384011,
+     "why": "RSI 49, 3일 -4.1%, 200일선 위 유지"
+    }
+   ]
+  },
+  "Short Squeeze Setup": {
+   "desc": "숏 크라우딩: 유니버스 내 SI%float·DTC 상위인데 20일선 회복 → 숏커버 랠리 위험(기회)",
+   "picks": [
+    {
+     "symbol": "DDOG",
+     "name": "Datadog, Inc.",
+     "price": 180.11500549316406,
+     "chg_1d": 8.929542694062542,
+     "why": "SI 4.0% float, DTC 2.3일, 1M -2.4%"
+    },
+    {
+     "symbol": "NET",
+     "name": "Cloudflare, Inc.",
+     "price": 327.32000732421875,
+     "chg_1d": 5.78160329376427,
+     "why": "SI 3.1% float, DTC 2.0일, 1M 2.8%"
+    },
+    {
+     "symbol": "CRWD",
+     "name": "CrowdStrike Holdings, Inc.",
+     "price": 235.25999450683594,
+     "chg_1d": 1.6681074814886676,
+     "why": "SI 2.9% float, DTC 2.5일, 1M 2.3%"
+    },
+    {
+     "symbol": "PANW",
+     "name": "Palo Alto Networks, Inc.",
+     "price": 442.2049865722656,
+     "chg_1d": 0.5422625638512146,
+     "why": "SI 2.9% float, DTC 2.9일, 1M 37.0%"
+    },
+    {
+     "symbol": "REGN",
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "price": 1035.030029296875,
+     "chg_1d": -0.5830320268374156,
+     "why": "SI 2.8% float, DTC 2.5일, 1M 8.8%"
+    },
+    {
+     "symbol": "SNPS",
+     "name": "Synopsys, Inc.",
+     "price": 447.06500244140625,
+     "chg_1d": 2.7735637796336254,
+     "why": "SI 2.8% float, DTC 3.1일, 1M -3.4%"
+    },
+    {
+     "symbol": "AMGN",
+     "name": "Amgen Inc.",
+     "price": 472.9700012207031,
+     "chg_1d": 0.13761726931000862,
+     "why": "SI 2.8% float, DTC 5.0일, 1M 1.3%"
+    },
+    {
+     "symbol": "META",
+     "name": "Meta Platforms, Inc.",
+     "price": 684.760009765625,
+     "chg_1d": -0.37536255550940645,
+     "why": "SI 2.7% float, DTC 3.4일, 1M 9.8%"
+    }
+   ]
+  },
+  "Street Revision": {
+   "desc": "셀사이드 모멘텀: 메이저 하우스 최근 60일 상향·개시·목표가 상향 + 컨센서스 목표가 괴리 (Yahoo 무료 데이터는 수 주 지연)",
+   "picks": [
+    {
+     "symbol": "MA",
+     "name": "Mastercard Incorporated",
+     "price": 658.8900146484375,
+     "chg_1d": -0.3689538321794861,
+     "why": "메이저 상향 8건 (Barclays, Bernstein, Citi, Evercore, JPM, Macquarie, UBS, WFC), 목표가 괴리 11.3%"
+    },
+    {
+     "symbol": "V",
+     "name": "Visa Inc.",
+     "price": 430.9800109863281,
+     "chg_1d": 0.36795927161206166,
+     "why": "메이저 상향 8건 (Barclays, Bernstein, Citi, Evercore, JPM, MS, Macquarie, WFC), 목표가 괴리 6.3%"
+    },
+    {
+     "symbol": "AMGN",
+     "name": "Amgen Inc.",
+     "price": 472.9700012207031,
+     "chg_1d": 0.13761726931000862,
+     "why": "메이저 상향 8건 (Barclays, Bernstein, Citi, GS, JPM, MS, UBS, WFC), 목표가 괴리 -5.9%"
+    },
+    {
+     "symbol": "META",
+     "name": "Meta Platforms, Inc.",
+     "price": 684.760009765625,
+     "chg_1d": -0.37536255550940645,
+     "why": "메이저 상향 7건 (Barclays, Citi, Evercore, JPM, MS, Mizuho, UBS), 목표가 괴리 23.1%"
+    },
+    {
+     "symbol": "PG",
+     "name": "Procter & Gamble Company (The)",
+     "price": 172.83999633789062,
+     "chg_1d": -0.1271242481259316,
+     "why": "메이저 상향 7건 (Barclays, Citi, Evercore, JPM, MS, UBS, WFC), 목표가 괴리 3.3%"
+    },
+    {
+     "symbol": "MSFT",
+     "name": "Microsoft Corporation",
+     "price": 438.635009765625,
+     "chg_1d": -0.2898306212339885,
+     "why": "메이저 상향 6건 (Barclays, Bernstein, Citi, WFC), 목표가 괴리 45.1%"
+    },
+    {
+     "symbol": "XOM",
+     "name": "ExxonMobil Holdings Corporation",
+     "price": 152.75,
+     "chg_1d": 0.13767321562239143,
+     "why": "메이저 상향 6건 (Barclays, Citi, Evercore, MS, UBS, WFC), 목표가 괴리 20.6%"
+    },
+    {
+     "symbol": "TSLA",
+     "name": "Tesla, Inc.",
+     "price": 363.6650085449219,
+     "chg_1d": 4.1512714608259005,
+     "why": "메이저 상향 6건 (Barclays, CLSA, JPM, MS, Mizuho, UBS), 목표가 괴리 11.9%"
+    }
+   ]
+  }
+ },
+ "KR": {
+  "Quality-Value": {
+   "desc": "ROE 10%↑ 중 PER·PBR 저평가 상위 (밸류업/주주환원 테마와 결합해 보기 좋음)",
+   "picks": [
+    {
+     "symbol": "036830",
+     "name": "솔브레인홀딩스",
+     "price": 35550.0,
+     "chg_1d": -4.17789757412399,
+     "why": "ROE 27.9%, PER 1.6x, PBR 0.44x, 배당 1.3%"
+    },
+    {
+     "symbol": "002380",
+     "name": "KCC",
+     "price": 440500.0,
+     "chg_1d": -4.134929270946685,
+     "why": "ROE 19.7%, PER 2.2x, PBR 0.43x, 배당 3.3%"
+    },
+    {
+     "symbol": "015760",
+     "name": "한국전력",
+     "price": 26500.0,
+     "chg_1d": -2.752293577981646,
+     "why": "ROE 17.7%, PER 2.1x, PBR 0.38x, 배당 5.5%"
+    },
+    {
+     "symbol": "001450",
+     "name": "현대해상",
+     "price": 36750.0,
+     "chg_1d": -5.648267008985874,
+     "why": "ROE 19.8%, PER 2.8x, PBR 0.55x, 배당 0.0%"
+    },
+    {
+     "symbol": "067160",
+     "name": "SOOP",
+     "price": 35100.0,
+     "chg_1d": -3.57142857142857,
+     "why": "ROE 21.8%, PER 3.8x, PBR 0.83x, 배당 9.3%"
+    },
+    {
+     "symbol": "071050",
+     "name": "한국금융지주",
+     "price": 144400.0,
+     "chg_1d": -6.838709677419352,
+     "why": "ROE 16.8%, PER 4.2x, PBR 0.70x, 배당 6.0%"
+    },
+    {
+     "symbol": "073240",
+     "name": "금호타이어",
+     "price": 5060.0,
+     "chg_1d": -4.1666666666666625,
+     "why": "ROE 17.1%, PER 4.3x, PBR 0.74x, 배당 0.0%"
+    },
+    {
+     "symbol": "041190",
+     "name": "우리기술투자",
+     "price": 3930.0,
+     "chg_1d": -4.957678355501816,
+     "why": "ROE 14.2%, PER 2.8x, PBR 0.39x, 배당 0.0%"
+    }
+   ]
+  },
+  "Momentum (12-1)": {
+   "desc": "12-1개월 수익률 상위 + 200일선 위",
+   "picks": [
+    {
+     "symbol": "000500",
+     "name": "가온전선",
+     "price": 239000.0,
+     "chg_1d": -9.981167608286256,
+     "why": "12-1M 411%, 고점 대비 -33.5%, RSI 50"
+    },
+    {
+     "symbol": "010170",
+     "name": "대한광통신",
+     "price": 15140.0,
+     "chg_1d": -10.308056872037918,
+     "why": "12-1M 403%, 고점 대비 -51.9%, RSI 54"
+    },
+    {
+     "symbol": "028050",
+     "name": "삼성E&A",
+     "price": 65000.0,
+     "chg_1d": -1.9607843137254943,
+     "why": "12-1M 157%, 고점 대비 -7.5%, RSI 55"
+    },
+    {
+     "symbol": "036540",
+     "name": "SFA반도체",
+     "price": 8230.0,
+     "chg_1d": -0.3631961259079941,
+     "why": "12-1M 101%, 고점 대비 -33.5%, RSI 48"
+    },
+    {
+     "symbol": "180640",
+     "name": "한진칼",
+     "price": 182800.0,
+     "chg_1d": -7.583417593528818,
+     "why": "12-1M 96%, 고점 대비 -37.2%, RSI 41"
+    },
+    {
+     "symbol": "034730",
+     "name": "SK",
+     "price": 572000.0,
+     "chg_1d": -4.983388704318936,
+     "why": "12-1M 93%, 고점 대비 -35.2%, RSI 58"
+    },
+    {
+     "symbol": "053800",
+     "name": "안랩",
+     "price": 215000.0,
+     "chg_1d": 0.7025761124121788,
+     "why": "12-1M 89%, 고점 대비 -5.9%, RSI 76"
+    },
+    {
+     "symbol": "218410",
+     "name": "RFHIC",
+     "price": 70700.0,
+     "chg_1d": 4.585798816568043,
+     "why": "12-1M 89%, 고점 대비 -44.3%, RSI 61"
+    }
+   ]
+  },
+  "Trend Template (Breakout)": {
+   "desc": "이평 정배열 + 52주 고점 25% 이내 + RS 상위",
+   "picks": [
+    {
+     "symbol": "192820",
+     "name": "코스맥스",
+     "price": 339500.0,
+     "chg_1d": -0.8759124087591275,
+     "why": "고점 대비 -2.4%, RS 91, 거래량 0.6x"
+    },
+    {
+     "symbol": "021240",
+     "name": "코웨이",
+     "price": 106800.0,
+     "chg_1d": 0.6597549481621057,
+     "why": "고점 대비 -4.5%, RS 73, 거래량 0.8x"
+    },
+    {
+     "symbol": "003490",
+     "name": "대한항공",
+     "price": 31300.0,
+     "chg_1d": -1.5723270440251569,
+     "why": "고점 대비 -5.0%, RS 87, 거래량 1.3x"
+    },
+    {
+     "symbol": "053800",
+     "name": "안랩",
+     "price": 215000.0,
+     "chg_1d": 0.7025761124121788,
+     "why": "고점 대비 -5.9%, RS 92, 거래량 0.6x"
+    },
+    {
+     "symbol": "251970",
+     "name": "펌텍코리아",
+     "price": 78700.0,
+     "chg_1d": -0.5056890012642201,
+     "why": "고점 대비 -6.8%, RS 86, 거래량 0.6x"
+    },
+    {
+     "symbol": "028050",
+     "name": "삼성E&A",
+     "price": 65000.0,
+     "chg_1d": -1.9607843137254943,
+     "why": "고점 대비 -7.5%, RS 97, 거래량 0.7x"
+    },
+    {
+     "symbol": "008930",
+     "name": "한미사이언스",
+     "price": 57000.0,
+     "chg_1d": -3.0612244897959218,
+     "why": "고점 대비 -10.7%, RS 88, 거래량 0.4x"
+    },
+    {
+     "symbol": "282330",
+     "name": "BGF리테일",
+     "price": 137200.0,
+     "chg_1d": 2.3117076808351955,
+     "why": "고점 대비 -12.4%, RS 80, 거래량 0.9x"
+    }
+   ]
+  },
+  "Pullback in Uptrend": {
+   "desc": "장기 상승추세 중 단기 과매도 눌림",
+   "picks": []
+  },
+  "Foreign Accumulation": {
+   "desc": "외국인 20일 순매수(시총 대비) 상위 + 공매도 잔고 감소 → 외국계 롱 포지션 구축 추정",
+   "picks": [
+    {
+     "symbol": "010060",
+     "name": "OCI홀딩스",
+     "price": 171300.0,
+     "chg_1d": -6.699346405228757,
+     "why": "외인 20D 779억 (시총의 2.26%), 공매도잔고 -24.9%"
+    },
+    {
+     "symbol": "080220",
+     "name": "제주반도체",
+     "price": 50600.0,
+     "chg_1d": -5.947955390334569,
+     "why": "외인 20D 338억 (시총의 1.91%), 공매도잔고 -10.1%"
+    },
+    {
+     "symbol": "001450",
+     "name": "현대해상",
+     "price": 36750.0,
+     "chg_1d": -5.648267008985874,
+     "why": "외인 20D 576억 (시총의 1.85%), 공매도잔고 -18.4%"
+    },
+    {
+     "symbol": "035760",
+     "name": "CJ ENM",
+     "price": 46200.0,
+     "chg_1d": -4.248704663212433,
+     "why": "외인 20D 176억 (시총의 1.73%), 공매도잔고 -17.1%"
+    },
+    {
+     "symbol": "175330",
+     "name": "JB금융지주",
+     "price": 23450.0,
+     "chg_1d": -2.697095435684649,
+     "why": "외인 20D 754억 (시총의 1.73%), 공매도잔고 0.0%"
+    },
+    {
+     "symbol": "087010",
+     "name": "펩트론",
+     "price": 68100.0,
+     "chg_1d": -0.2928257686676372,
+     "why": "외인 20D 301억 (시총의 1.71%), 공매도잔고 -7.4%"
+    },
+    {
+     "symbol": "000990",
+     "name": "DB하이텍",
+     "price": 75000.0,
+     "chg_1d": -6.132665832290362,
+     "why": "외인 20D 550억 (시총의 1.68%), 공매도잔고 3.4%"
+    },
+    {
+     "symbol": "097950",
+     "name": "CJ제일제당",
+     "price": 188400.0,
+     "chg_1d": -1.3095861707700385,
+     "why": "외인 20D 465억 (시총의 1.63%), 공매도잔고 1.9%"
+    }
+   ]
+  },
+  "Short Covering Candidates": {
+   "desc": "공매도 잔고 급감 + 주가 반등 → 숏커버 진행 중 (지속성은 잔고 추이로 확인)",
+   "picks": [
+    {
+     "symbol": "006260",
+     "name": "LS",
+     "price": 214500.0,
+     "chg_1d": -7.14285714285714,
+     "why": "공매도잔고 -100.0%, 1M 14.4%"
+    },
+    {
+     "symbol": "280360",
+     "name": "롯데웰푸드",
+     "price": 150900.0,
+     "chg_1d": 4.212707182320452,
+     "why": "공매도잔고 -100.0%, 1M 17.2%"
+    },
+    {
+     "symbol": "145020",
+     "name": "휴젤",
+     "price": 210500.0,
+     "chg_1d": -1.4051522248243575,
+     "why": "공매도잔고 -100.0%, 1M 7.2%"
+    },
+    {
+     "symbol": "032190",
+     "name": "다우데이타",
+     "price": 19060.0,
+     "chg_1d": -2.3565573770491843,
+     "why": "공매도잔고 -100.0%, 1M 19.8%"
+    },
+    {
+     "symbol": "211050",
+     "name": "인카금융서비스",
+     "price": 10730.0,
+     "chg_1d": 0.0,
+     "why": "공매도잔고 -100.0%, 1M 6.7%"
+    },
+    {
+     "symbol": "056190",
+     "name": "SFA",
+     "price": 28200.0,
+     "chg_1d": -1.9130434782608674,
+     "why": "공매도잔고 -100.0%, 1M 6.0%"
+    },
+    {
+     "symbol": "215200",
+     "name": "메가스터디교육",
+     "price": 41850.0,
+     "chg_1d": -0.23837902264600697,
+     "why": "공매도잔고 -76.8%, 1M 2.4%"
+    },
+    {
+     "symbol": "014820",
+     "name": "동원시스템즈",
+     "price": 21400.0,
+     "chg_1d": -0.92592592592593,
+     "why": "공매도잔고 -76.6%, 1M 2.9%"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "session": "preopen",
+ "date": "2026-12-15",
+ "generated": "2026-12-15T00:17+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "KOSPI +0.9% 출발 예상 (EWY·환율 implied)",
+ "takeaways": [
+  "SOX +1.8% → 삼성전자·SK하이닉스 외인 바스켓 매수 플로우 주목"
+ ],
+ "view": null,
+ "engine": "rule-based",
+ "metrics": {
+  "regime": "RISK-ON",
+  "spx": 0.6463179116825035,
+  "ndx": 1.1449447041937288,
+  "sox": 1.815225778632601,
+  "vix": 22.770000457763672,
+  "us10y": 4.888999938964844,
+  "us10y_bp": 0.6000041961669922,
+  "usdkrw": 1323.3499755859375,
+  "usdkrw_chg": -0.19307935891245132,
+  "kospi": 5064.31982421875,
+  "kospi_chg": -5.3590955843545345,
+  "kosdaq_chg": -3.529671479187091,
+  "kospi_implied": 0.9214135057248329,
+  "foreign_kospi_eok": -9637.90761309,
+  "foreign_date": "2026-12-14",
+  "es_fut": 1.5844385499558022
+ },
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-15 00:17\n\n**KOSPI +0.9% 출발 예상 (EWY·환율 implied)** [RISK-ON]\n\n### Key Takeaways\n1. SOX +1.8% → 삼성전자·SK하이닉스 외인 바스켓 매수 플로우 주목\n\n### Detail\n**🇺🇸 Overnight**\nS&P +0.6% · NDX +1.1% · SOX +1.8% · VIX 22.8\n10Y 4.89% (+1bp) · USDKRW 1,323 (-0.19%)\n\n**🔄 US Flow Color** _(tape-implied)_\n- **Real money/HF long 유입 (추정)**: MU +5.5%\n- **Technical 레벨**: JPM -0.7%\n\n**🇰🇷 Read-across**\n- MU +5.5% → SK하이닉스, 삼성전자\n- TSLA +4.2% → LG에너지솔루션, 삼성SDI\n- AMD +3.8% → SK하이닉스\n- AVGO +3.0% → SK하이닉스\n\n**📰 외국계 하우스 코멘트**\n- [GS] 월가 전문가 \"내년 달러 5% 하락…신흥국 통화 강세 폭 클 것\"\n\n**🧪 스크리너 신규 진입**\n- US · Quality-Value: lululemon athletica inc.\n- US · Momentum (12-1): Micron Technology, Inc.\n- US · Trend Template (Breakout): Cloudflare, Inc.\n- US · Pullback in Uptrend: Chevron Corporation, Gilead Sciences, Inc., S&P Global Inc., Automatic Data Processing, Inc.\n- US · Short Squeeze Setup: Datadog, Inc., Cloudflare, Inc., CrowdStrike Holdings, Inc.\n- US · Street Revision: Mastercard Incorporated, Visa Inc., Amgen Inc., Meta Platforms, Inc.",
+ "kr_open": false
+}

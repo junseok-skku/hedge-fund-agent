@@ -26,5 +26,32 @@
    "foreign_kospi_eok": -9637.90761309,
    "foreign_date": "2026-12-14"
   }
+ },
+ {
+  "date": "2026-12-15",
+  "session": "preopen",
+  "title": "🌅 Pre-Open Color",
+  "generated": "2026-12-15T00:17+09:00",
+  "call": "KOSPI +0.9% 출발 예상 (EWY·환율 implied)",
+  "takeaways": [
+   "SOX +1.8% → 삼성전자·SK하이닉스 외인 바스켓 매수 플로우 주목"
+  ],
+  "view": null,
+  "regime": "RISK-ON",
+  "engine": "rule-based",
+  "m": {
+   "spx": 0.6463179116825035,
+   "ndx": 1.1449447041937288,
+   "sox": 1.815225778632601,
+   "vix": 22.770000457763672,
+   "us10y": 4.888999938964844,
+   "usdkrw": 1323.3499755859375,
+   "kospi": 5064.31982421875,
+   "kospi_chg": -5.3590955843545345,
+   "kosdaq_chg": -3.529671479187091,
+   "kospi_implied": 0.9214135057248329,
+   "foreign_kospi_eok": -9637.90761309,
+   "foreign_date": "2026-12-14"
+  }
  }
 ]

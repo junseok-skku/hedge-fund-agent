@@ -161,7 +161,12 @@ def street_research(symbol: str, days: int = 45) -> list[dict]:
     if df is None or df.empty:
         log.info("no upgrades history %s", symbol)
         return []
+    idx = pd.to_datetime(df.index, errors="coerce")
+    if getattr(idx, "tz", None) is not None:
+        idx = idx.tz_convert(None)
+    df = df.set_axis(idx).sort_index()
     cutoff = pd.Timestamp.now() - pd.Timedelta(days=days)
+    log.info("upgrades %s: %d rows, latest %s", symbol, len(df), df.index.max())
     df = df[df.index >= cutoff]
     out = []
     for ts, r in df.iterrows():
@@ -220,6 +225,6 @@ def street_ups(symbol: str, days: int = 30) -> dict:
     try:
         ups = [s for s in street_research(symbol, days) if s.get("action") in ("up", "init") or s.get("pt_action") == "Raises"]
     except Exception as e:  # noqa: BLE001
-        log.info("street_ups failed %s: %s", symbol, e)
+        log.warning("street_ups failed %s: %s", symbol, e)
         ups = []
     return {"major_ups": len(ups), "major_houses": ", ".join(sorted({u["house"] for u in ups}))}

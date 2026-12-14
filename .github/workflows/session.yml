@@ -76,8 +76,10 @@ jobs:
           git add archive
           if git diff --cached --quiet; then echo "no archive change"; exit 0; fi
           git commit -m "archive: $(date '+%Y-%m-%d %H:%M') KST"
+          git checkout -- . 2>/dev/null || true   # 커밋 대상 아닌 작업트리 변경(줄바꿈 등) 정리
           for i in 1 2 3; do
-            if git pull --rebase --autostash -q && git push; then exit 0; fi
+            if git push; then exit 0; fi
+            git fetch -q origin main && git rebase -q origin/main
             sleep 5
           done
           echo "::error::archive push failed"; exit 1

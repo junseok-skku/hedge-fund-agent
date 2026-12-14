@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-14 23:14",
+ "asof": "2026-12-14 23:17",
  "US": {
   "Quality-Value": {
    "desc": "펀더멘털 롱숏 롱북 스타일: ROE 15%↑ 중 EV/EBITDA·Fwd PER 저평가 상위 (퀄리티를 싸게)",
@@ -246,8 +246,58 @@
    ]
   },
   "Short Squeeze Setup": {
-   "desc": "숏 크라우딩: SI%float 높고 DTC 긴데 20일선 회복 → 숏커버 랠리 위험(기회)",
-   "picks": []
+   "desc": "숏 크라우딩: 유니버스 내 SI%float·DTC 상위인데 20일선 회복 → 숏커버 랠리 위험(기회)",
+   "picks": [
+    {
+     "symbol": "ACN",
+     "name": "Accenture plc",
+     "price": 238.92999267578125,
+     "chg_1d": -0.4665737811863635,
+     "why": "SI 3.8% float, DTC 4.0일, 1M -5.8%"
+    },
+    {
+     "symbol": "PANW",
+     "name": "Palo Alto Networks, Inc.",
+     "price": 439.82000732421875,
+     "chg_1d": 0.15941251020565872,
+     "why": "SI 2.9% float, DTC 2.9일, 1M 31.5%"
+    },
+    {
+     "symbol": "REGN",
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "price": 1041.0999755859375,
+     "chg_1d": 0.5310930986540452,
+     "why": "SI 2.8% float, DTC 2.5일, 1M 8.5%"
+    },
+    {
+     "symbol": "SNPS",
+     "name": "Synopsys, Inc.",
+     "price": 435.0,
+     "chg_1d": -1.6660250917866049,
+     "why": "SI 2.8% float, DTC 3.1일, 1M -5.9%"
+    },
+    {
+     "symbol": "AMGN",
+     "name": "Amgen Inc.",
+     "price": 472.32000732421875,
+     "chg_1d": 0.13780691542393253,
+     "why": "SI 2.8% float, DTC 5.0일, 1M 0.9%"
+    },
+    {
+     "symbol": "META",
+     "name": "Meta Platforms, Inc.",
+     "price": 687.3400268554688,
+     "chg_1d": 5.852095732342422,
+     "why": "SI 2.7% float, DTC 3.4일, 1M 9.3%"
+    },
+    {
+     "symbol": "HON",
+     "name": "Honeywell International Inc.",
+     "price": 227.75999450683594,
+     "chg_1d": 0.2641269744030339,
+     "why": "SI 2.6% float, DTC 2.9일, 1M 0.1%"
+    }
+   ]
   },
   "Street Revision": {
    "desc": "셀사이드 모멘텀: 메이저 하우스 최근 30일 상향/커버리지 개시 + 목표가 괴리",
@@ -392,7 +442,7 @@
      "name": "대한항공",
      "price": 32900.0,
      "chg_1d": 5.111821086261981,
-     "why": "고점 대비 -2.9%, RS 87, 거래량 2.8x"
+     "why": "고점 대비 -2.9%, RS 87, 거래량 2.7x"
     },
     {
      "symbol": "021240",

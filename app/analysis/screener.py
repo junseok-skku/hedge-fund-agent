@@ -93,7 +93,7 @@ def us_screens() -> dict:
         fnds = dict(zip(US_UNIVERSE, ex.map(us.screen_fundamentals, US_UNIVERSE)))
     for s in US_UNIVERSE:  # yfinance 내부 캐시(sqlite) 잠금 회피: 투자의견 이력은 순차 조회
         fnds.setdefault(s, {}).update(us.street_ups(s))
-    log.warning("screener street: %d/%d names with major-house upgrades (30d)",
+    log.warning("screener street: %d/%d names with major-house upgrades (60d)",
                 sum(1 for v in fnds.values() if v.get("major_ups")), len(US_UNIVERSE))
     rows = []
     for s in US_UNIVERSE:
@@ -141,7 +141,7 @@ def us_screens() -> dict:
                 f"SI {_fmt(r['si'])}% float, DTC {_fmt(r['dtc'])}일, 1M {_fmt(r['ret_1m'])}%")),
         },
         "Street Revision": {
-            "desc": "셀사이드 모멘텀: 메이저 하우스 최근 30일 상향/커버리지 개시 + 목표가 괴리",
+            "desc": "셀사이드 모멘텀: 메이저 하우스 최근 60일 상향·개시·목표가 상향 + 컨센서스 목표가 괴리 (Yahoo 무료 데이터는 수 주 지연)",
             "picks": _rows(_pick(df, pd.to_numeric(df.get("major_ups"), errors="coerce").fillna(0) > 0, "upside"), lambda r: (
                 f"메이저 상향 {int(r.get('major_ups') or 0)}건 ({r.get('major_houses') or ''}), 목표가 괴리 {_fmt(r['upside'])}%")),
         },

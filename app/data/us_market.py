@@ -166,7 +166,7 @@ def street_research(symbol: str, days: int = 45) -> list[dict]:
         idx = idx.tz_convert(None)
     df = df.set_axis(idx).sort_index()
     cutoff = pd.Timestamp.now() - pd.Timedelta(days=days)
-    log.info("upgrades %s: %d rows, latest %s", symbol, len(df), df.index.max())
+    log.debug("upgrades %s: %d rows, latest %s", symbol, len(df), df.index.max())
     df = df[df.index >= cutoff]
     out = []
     for ts, r in df.iterrows():
@@ -220,7 +220,7 @@ def screen_fundamentals(symbol: str) -> dict:
     }
 
 
-def street_ups(symbol: str, days: int = 30) -> dict:
+def street_ups(symbol: str, days: int = 60) -> dict:
     """최근 N일 메이저 하우스 상향/개시/목표가 상향 건수."""
     try:
         ups = [s for s in street_research(symbol, days) if s.get("action") in ("up", "init") or s.get("pt_action") == "Raises"]

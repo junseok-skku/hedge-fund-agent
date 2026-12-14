@@ -26,9 +26,22 @@ OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "32768"))  # 프롬프트가 �
 OLLAMA_TEMPERATURE = float(os.getenv("OLLAMA_TEMPERATURE", "0.3"))
 
 
+# 무료 클라우드 LLM: Google Gemini API 무료 티어 (aistudio.google.com 에서 키 발급, 카드 불필요)
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "")  # 비우면 사용 가능한 최신 Flash 모델 자동 선택
+# 기타 OpenAI 호환 무료/저가 API (Groq, OpenRouter 등)
+OPENAI_COMPAT_BASE_URL = os.getenv("OPENAI_COMPAT_BASE_URL", "")
+OPENAI_COMPAT_API_KEY = os.getenv("OPENAI_COMPAT_API_KEY", "")
+OPENAI_COMPAT_MODEL = os.getenv("OPENAI_COMPAT_MODEL", "")
+
+
 def llm_provider() -> str:
     if ANTHROPIC_API_KEY:
         return "claude"
+    if GEMINI_API_KEY:
+        return "gemini"
+    if OPENAI_COMPAT_BASE_URL and OPENAI_COMPAT_API_KEY and OPENAI_COMPAT_MODEL:
+        return "openai_compat"
     if OLLAMA_MODEL:
         return "ollama"
     return "none"

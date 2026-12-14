@@ -1,0 +1,138 @@
+"""스케줄 작업 CLI (GitHub Actions 에서 실행).
+
+  python -m app.jobs session preopen|lunch|close|auto [--no-wait] [--no-send]
+  python -m app.jobs alerts [--dry]
+  python -m app.jobs screens        # 스크리너만 갱신
+
+session: (preopen 은 스크리너 먼저 갱신) → 목표 시각 직전까지 대기 → 다이제스트 생성 → 정각 발송 → archive/ 저장
+GitHub Actions 크론은 5~30분씩 늦게 시작하는 경우가 많아, 워크플로를 일찍 시작시키고 여기서 정각까지 기다린다.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import logging
+import sys
+import time
+
+from . import archive as A
+from . import digest as D
+from . import telegram as T
+
+log = logging.getLogger("jobs")
+KST = dt.timezone(dt.timedelta(hours=9))
+BUILD_LEAD_MIN = {"preopen": 6, "lunch": 4, "close": 4}
+
+
+def _now():
+    return dt.datetime.now(KST)
+
+
+def _sleep_until(t: dt.datetime, why: str) -> None:
+    sec = (t - _now()).total_seconds()
+    if sec > 0:
+        print(f"[jobs] {why}: {t:%H:%M} KST 까지 {sec / 60:.1f}분 대기")
+        time.sleep(sec)
+
+
+def auto_session(now: dt.datetime) -> str:
+    h = now.hour + now.minute / 60
+    return "preopen" if h < 10 else "lunch" if h < 14 else "close"
+
+
+def update_screens() -> list[str]:
+    """스크리너 갱신 → archive 저장 → 신규 진입 종목 HTML 줄 반환."""
+    from .analysis import screener
+
+    today = _now().strftime("%Y-%m-%d")
+    try:
+        sc = screener.all_screens()
+    except Exception as e:  # noqa: BLE001
+        log.warning("screener failed: %s", e)
+        return []
+    if not (sc.get("US") or sc.get("KR")):
+        return []
+    prev = A.previous_screens(today)
+    A.save_screens(sc, today)
+    new = A.new_entrants(sc, prev)
+    if not new:
+        return []
+    out = ["\n<b>🧪 스크리너 신규 진입</b>"]
+    for style, picks in list(new.items())[:6]:
+        out.append(f"• {html.escape(style)}: " + ", ".join(html.escape(p.get("name") or p["symbol"]) for p in picks[:4]))
+    return out
+
+
+def run_session(session: str, wait: bool = True, send: bool = True) -> int:
+    now = _now()
+    if session == "auto":
+        session = auto_session(now)
+    hh, mm = D.SESSIONS[session]["time"]
+    target = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+    extra = update_screens() if session == "preopen" else []
+    if wait:
+        _sleep_until(target - dt.timedelta(minutes=BUILD_LEAD_MIN[session]), "데이터 수집 시작")
+    link = T.pages_url() or None
+    dg = D.build(session, extra=extra, link=link)
+    if session != "preopen" and not dg["kr_open"]:
+        print(f"[jobs] 오늘 한국장 휴장 — {session} 발송 생략")
+        return 0
+    if wait:
+        _sleep_until(target, "발송")
+    print(dg["telegram_html"])
+    if send:
+        T.send(dg["telegram_html"])
+    A.save(dg)
+    if session == "close" and _now().weekday() == 4:  # 금요일: 주간 정리
+        wk = D.weekly(A.index(), link=link)
+        if wk:
+            if send:
+                T.send(wk["telegram_html"])
+            A.save(wk)
+    return 0
+
+
+def run_alerts(dry: bool = False) -> int:
+    from . import alerts
+
+    res = alerts.run(dry=dry)
+    if not res:
+        print("[alerts] 새 알림 없음")
+        return 0
+    msg, silent = res
+    print(msg)
+    if not dry:
+        T.send(msg, silent=silent)
+    return 0
+
+
+def main(argv=None) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("session")
+    s.add_argument("which", nargs="?", default="auto", choices=["auto", *D.SESSIONS])
+    s.add_argument("--no-wait", action="store_true")
+    s.add_argument("--no-send", action="store_true")
+    a = sub.add_parser("alerts")
+    a.add_argument("--dry", action="store_true")
+    sub.add_parser("screens")
+    sub.add_parser("weekly")
+    ns = ap.parse_args(argv)
+    if ns.cmd == "session":
+        return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send)
+    if ns.cmd == "alerts":
+        return run_alerts(ns.dry)
+    if ns.cmd == "weekly":
+        wk = D.weekly(A.index(), link=T.pages_url() or None)
+        if wk:
+            T.send(wk["telegram_html"])
+            A.save(wk)
+        return 0
+    print(update_screens())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

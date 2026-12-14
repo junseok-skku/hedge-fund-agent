@@ -1,0 +1,52 @@
+name: Desk alerts (30분 간격)
+
+# 중요 이벤트만 텔레그램으로: 경제지표 예고/발표 후 반응, 선물·VIX·금리·환율·KOSPI 급변, 워치리스트 ±5%, 주요 뉴스
+on:
+  schedule:
+    - cron: "*/30 * * * 1-5"     # 월 09:00 ~ 토 08:59 KST
+    - cron: "*/30 22-23 * * 0"   # 월 07:00 ~ 09:00 KST
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "발송하지 않고 로그만"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desk-alerts
+  cancel-in-progress: false
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Seoul
+      ALERT_STATE: .state/alerts.json
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TG_BOT_TKN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '930798173' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore alert state (중복 발송 방지)
+        uses: actions/cache/restore@v4
+        with:
+          path: .state
+          key: alerts-state-${{ github.run_id }}
+          restore-keys: alerts-state-
+      - name: Check & send alerts
+        run: python -m app.jobs alerts ${{ inputs.dry && '--dry' || '' }}
+      - name: Save alert state
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .state
+          key: alerts-state-${{ github.run_id }}

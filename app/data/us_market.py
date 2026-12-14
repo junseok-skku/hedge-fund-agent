@@ -190,3 +190,27 @@ def chart(symbol: str, period: str = "6mo") -> dict:
         c = c.resample("W").last().dropna()
     return {"symbol": symbol, "period": period,
             "points": [{"d": str(i.date()), "c": _f(v)} for i, v in c.items()]}
+
+
+@ttl_cache(ttl=6 * 3600)
+def screen_fundamentals(symbol: str) -> dict:
+    """스크리너용 펀더멘털 (yfinance .info) + 최근 30일 메이저 하우스 상향."""
+    try:
+        info = yf.Ticker(symbol).info or {}
+    except Exception as e:  # noqa: BLE001
+        log.info("screen info failed %s: %s", symbol, e)
+        info = {}
+    pct = lambda k: _f((info.get(k) or 0) * 100) if info.get(k) is not None else None  # noqa: E731
+    price, tgt = info.get("currentPrice") or info.get("regularMarketPrice"), info.get("targetMeanPrice")
+    ups = [s for s in street_research(symbol, 30) if s.get("action") in ("up", "init") or s.get("pt_action") == "Raises"]
+    return {
+        "name": info.get("shortName") or symbol,
+        "sector": info.get("sector"),
+        "forward_pe": info.get("forwardPE"), "trailing_pe": info.get("trailingPE"),
+        "ev_ebitda": info.get("enterpriseToEbitda"),
+        "roe": pct("returnOnEquity"), "profit_margin": pct("profitMargins"),
+        "rev_growth": pct("revenueGrowth"), "eps_growth": pct("earningsGrowth"),
+        "short_pct_float": pct("shortPercentOfFloat"), "short_ratio": info.get("shortRatio"),
+        "target_upside": _f((tgt / price - 1) * 100) if tgt and price else None,
+        "major_ups": len(ups), "major_houses": ", ".join(sorted({u["house"] for u in ups})),
+    }

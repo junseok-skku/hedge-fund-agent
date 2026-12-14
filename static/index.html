@@ -10,10 +10,12 @@
 <header>
   <div class="brand">HF AGENT <span>· Agency S&amp;T Desk</span></div>
   <nav>
-    <button data-tab="overnight" class="active">① Overnight Feed</button>
-    <button data-tab="us">② US Market</button>
-    <button data-tab="kr">③ Korea Market</button>
-    <button data-tab="color">④ Market Color</button>
+    <button data-tab="color" class="active">① Market Color</button>
+    <button data-tab="archive">② Archive</button>
+    <button data-tab="screener">③ Screener</button>
+    <button data-tab="overnight">④ Overnight</button>
+    <button data-tab="us">⑤ US</button>
+    <button data-tab="kr">⑥ Korea</button>
   </nav>
   <div class="right">
     <span id="status"></span>
@@ -23,7 +25,7 @@
 
 <main>
   <!-- Module 1 -->
-  <section id="tab-overnight" class="tab active">
+  <section id="tab-overnight" class="tab">
     <div class="grid two">
       <div class="card">
         <div class="card-h">Overnight Desk Note <span id="on-engine" class="pill"></span></div>
@@ -95,13 +97,46 @@
     </div>
   </section>
 
-  <!-- Module 4 -->
-  <section id="tab-color" class="tab">
-    <div class="card color-card">
-      <div class="card-h">Market Color <span id="color-engine" class="pill"></span>
-        <button id="color-copy" class="small">Copy</button></div>
-      <div id="color-note" class="note loading">마켓 컬러 작성 중… (미국·한국 데이터를 모두 모아서 30초~1분)</div>
+  <!-- Market Color: 오늘 텔레그램으로 나간 세션 다이제스트 -->
+  <section id="tab-color" class="tab active">
+    <div class="color-card">
+      <div class="card">
+        <div class="card-h"><span id="dg-date">Today's Color</span> <span id="dg-engine" class="pill"></span>
+          <div class="seg" id="dg-sess"></div><button id="dg-copy" class="small">Copy</button></div>
+        <div id="dg-note" class="note loading">불러오는 중…</div>
+      </div>
+      <details class="card" id="color-more">
+        <summary class="card-h" style="cursor:pointer">Full Desk Note — 미국·한국 전체 데이터 기반 상세 컬러 <span id="color-engine" class="pill"></span>
+          <button id="color-copy" class="small">Copy</button></summary>
+        <div id="color-note" class="note loading">펼치면 불러옵니다</div>
+      </details>
     </div>
+  </section>
+
+  <!-- Archive: 일자별 해석 기록 + 추세 -->
+  <section id="tab-archive" class="tab">
+    <div class="tiles" id="ar-stats"></div>
+    <div class="card">
+      <div class="card-h">추세 <div class="seg" id="ar-metric"></div><div class="seg" id="ar-range"></div></div>
+      <div id="ar-chart" class="chart"></div>
+      <div id="ar-regime" class="regime-strip"></div>
+      <p class="hint">마감(Close) 세션 기준. 색 띠 = 그날 데스크가 판단한 레짐 (마우스를 올리면 그날의 콜).</p>
+    </div>
+    <div class="card">
+      <div class="card-h">Timeline — 그날 어떻게 해석했나 <div class="seg" id="ar-sess"></div></div>
+      <table id="ar-table" class="wl"></table>
+      <p class="hint">행 클릭 → 그 세션 전문. 매 세션 결과는 GitHub repo 의 archive/ 폴더에도 누적 저장됩니다.</p>
+    </div>
+  </section>
+
+  <!-- Screener -->
+  <section id="tab-screener" class="tab">
+    <div class="card">
+      <div class="card-h">HF 스타일별 스크리닝 <span id="sc-asof" class="pill"></span><div class="seg" id="sc-mkt"></div></div>
+      <p class="hint" style="margin:0">US: 가격·펀더멘털·공매도·목표가 = Yahoo Finance(yfinance) · KR: 가격 = Yahoo, PER/PBR/EPS/BPS·외국인 순매수·공매도 잔고 = KRX(pykrx).
+        유니버스: US 대형주 ~120 / KR KOSPI200+KOSDAQ150. 매일 아침 갱신. 종목명 클릭 → 네이버 증권 / Yahoo.</p>
+    </div>
+    <div id="sc-body" class="sc-grid"></div>
   </section>
 </main>
 

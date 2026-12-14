@@ -1,6 +1,6 @@
 # 휴대폰으로 받아보기 (GitHub Actions + Pages + Telegram)
 
-PC 가 꺼져 있어도 매일 07:00 / 16:00 (KST, 월–금) 에 GitHub 가 데이터를 모아
+PC 가 꺼져 있어도 매일 08:00 / 12:00 / 16:00 (KST, 월–금) 에 GitHub 가 데이터를 모아
 ① 전체 대시보드를 웹페이지(GitHub Pages)로 올리고 ② Market Color + 링크를 텔레그램으로 보냅니다.
 (GitHub 무료 스케줄은 혼잡 시 5–30분 늦게 실행될 수 있습니다.)
 
@@ -27,9 +27,19 @@ PC 가 꺼져 있어도 매일 07:00 / 16:00 (KST, 월–금) 에 GitHub 가 데
 Settings → Pages → Build and deployment → Source: **GitHub Actions**
 
 ## 5. 첫 실행
-Actions 탭 → "Daily snapshot" → **Run workflow**. 5–10분 후 텔레그램 도착 + `https://<아이디>.github.io/<저장소>/` 에서 대시보드 확인.
+Actions 탭 → "Desk sessions" → **Run workflow**. 5–10분 후 텔레그램 도착 + `https://<아이디>.github.io/<저장소>/` 에서 대시보드 확인.
 
 ## 참고
 - 스냅샷이라 티커 즉석 검색·Refresh 는 PC 버전에서만.
 - GitHub 서버(미국)에서 KRX/Yahoo 접속이 막히면 해당 패널이 비어 있을 수 있음 → Actions 로그 확인.
 - Public 저장소는 60일간 커밋이 없으면 스케줄이 자동 중지됨 → Actions 탭에서 다시 Enable.
+
+## 무료 LLM (Gemini) 연결 — 텔레그램 문장 품질 향상
+1. https://aistudio.google.com 접속 → 구글 로그인 → **Get API key → Create API key**
+2. 저장소 → Settings → Secrets and variables → Actions → New repository secret
+   - Name: `GEMINI_API_KEY` / Secret: 발급받은 키
+3. Actions → **Desk sessions** → Run workflow 로 테스트 (session: auto, wait: 끔)
+
+## 스케줄
+- Desk sessions: 08:00 / 12:00 / 16:00 KST (일찍 시작해서 정각에 발송)
+- Desk alerts: 30분 간격, 중요 이벤트만. 01:00–07:00 은 무음 알림

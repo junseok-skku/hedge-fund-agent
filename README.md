@@ -4,6 +4,23 @@
 간밤 미국장과 한국장을 읽는 개인용 웹 대시보드입니다.
 "뉴스 X → 주가 상승"이 아니라 **"이 움직임은 누가 만들었나? (숏커버 / 신규 롱 / 베타 / 프로그램 / 개인)"** 에 초점을 둡니다.
 
+## 핵심: 텔레그램 Market Color (하루 3회 + 이벤트 알림)
+
+| 시간 (KST, 평일) | 메시지 | 내용 |
+|---|---|---|
+| 08:00 | 🌅 Pre-Open Color | 한 줄 콜 · Key Takeaways 3 · 간밤 미국 · US Flow Color · Street · 한국 read-across · 오늘 일정 · 스크리너 신규 진입 |
+| 12:00 | 🍱 Lunch Digest | 오전장 vs 아침 예상 · 워치리스트 강/약세 · 미 선물/환율 |
+| 16:00 | 🔔 Close Wrap | 마감 · 투자자별 수급 · 숏커버/외인 플로우 · 오늘 밤 일정 (금요일엔 🗂 Weekly Wrap 추가) |
+| 30분마다 | 🚨 Desk Alert | 고중요 지표 30분 전 예고 → 발표 후 ES·10Y·환율 반응, 선물·VIX·금리·환율·KOSPI 급변, 워치리스트 ±5%, 매크로/기업 뉴스 |
+
+- LLM: `GEMINI_API_KEY`(무료) → 데스크 톤 문장. 없으면 규칙 기반(수치는 동일).
+- 휴장일엔 Lunch/Close 생략. 각 세션 결과는 `archive/` 에 커밋되어 웹 **Archive** 탭에서 추세·적중률과 함께 볼 수 있음.
+- 워크플로: `.github/workflows/session.yml`, `alerts.yml`. 로컬 테스트: `python -m app.jobs session preopen --no-wait --no-send`, `python -m app.jobs alerts --dry`.
+
+## 스크리너 (HF 스타일)
+US 대형주 ~120 / KR KOSPI200+KOSDAQ150 에서 Quality-Value · Momentum(12-1) · Trend Template · Pullback · Short Squeeze(US) · Street Revision(US) · Foreign Accumulation(KR) · Short Covering(KR).
+데이터: US 펀더멘털 = Yahoo Finance(yfinance), KR PER/PBR/EPS/BPS·외국인 순매수·공매도 잔고 = KRX(pykrx). 상세 재무(매출·영업이익 성장)는 DART OpenAPI(무료 키)로 확장 가능.
+
 ## 모듈
 
 | 탭 | 내용 | 데이터 |

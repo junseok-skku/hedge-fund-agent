@@ -182,3 +182,72 @@ def market_movers(market: str = "KOSPI", n: int = 10) -> dict:
         "top_gainers": pick(liquid.sort_values("chg_pct", ascending=False)),
         "top_losers": pick(liquid.sort_values("chg_pct")),
     }
+
+
+# ---------------------------------------------------------------------------
+# Screener 용 일괄 데이터 (KRX 로그인 필요)
+# ---------------------------------------------------------------------------
+@ttl_cache(ttl=6 * 3600)
+def screen_universe() -> dict:
+    """KOSPI200 + KOSDAQ150 구성종목 {code: (name, market)}."""
+    if krx is None:
+        return {}
+    out = {}
+    for idx, mkt in (("1028", "KOSPI"), ("2203", "KOSDAQ")):
+        try:
+            for c in krx.get_index_portfolio_deposit_file(idx, alternative=True):
+                out[c] = (krx.get_market_ticker_name(c), mkt)
+        except Exception as ex:  # noqa: BLE001
+            log.warning("universe %s failed: %s", idx, ex)
+    return out
+
+
+@ttl_cache(ttl=6 * 3600)
+def screen_fundamentals() -> dict:
+    if krx is None:
+        return {}
+    d = last_business_day()
+    out: dict = {}
+    try:
+        f = krx.get_market_fundamental(d, market="ALL")
+        cap = krx.get_market_cap(d, market="ALL")
+    except Exception as ex:  # noqa: BLE001
+        log.warning("kr fundamentals failed: %s", ex)
+        return {}
+    for c, r in f.iterrows():
+        bps, eps = r.get("BPS") or 0, r.get("EPS") or 0
+        out[c] = {"per": _f(r.get("PER")) or None, "pbr": _f(r.get("PBR")) or None, "div": _f(r.get("DIV")),
+                  "roe": _f(eps / bps * 100) if bps else None}
+    for c, r in cap.iterrows():
+        out.setdefault(c, {})["mcap_eok"] = _f(r.get("시가총액", 0) / 1e8)
+    return out
+
+
+@ttl_cache(ttl=6 * 3600)
+def screen_flows() -> dict:
+    """외국인 20영업일 순매수(억) + 공매도 잔고 5영업일 변화(%)."""
+    if krx is None:
+        return {}
+    end = last_business_day()
+    start = _ymd(dt.datetime.strptime(end, "%Y%m%d").date() - dt.timedelta(days=30))
+    out: dict = {}
+    for mkt in ("KOSPI", "KOSDAQ"):
+        try:
+            df = krx.get_market_net_purchases_of_equities(start, end, mkt, "외국인")
+            for c, r in df.iterrows():
+                out.setdefault(c, {})["foreign_20d_eok"] = _f(r["순매수거래대금"] / 1e8)
+        except Exception as ex:  # noqa: BLE001
+            log.warning("foreign net %s failed: %s", mkt, ex)
+        try:  # 공매도 잔고는 T+2 공시 → 2영업일 전 기준, 5영업일 비교
+            days = krx.get_previous_business_days(fromdate=_ymd(dt.date.today() - dt.timedelta(days=20)),
+                                                  todate=end)
+            days = [_ymd(pd.Timestamp(x).date()) for x in days]
+            if len(days) >= 8:
+                b1 = krx.get_shorting_balance_by_ticker(days[-3], mkt)["공매도잔고"]
+                b0 = krx.get_shorting_balance_by_ticker(days[-8], mkt)["공매도잔고"]
+                chg = (b1 / b0.replace(0, pd.NA) - 1) * 100
+                for c, v in chg.dropna().items():
+                    out.setdefault(c, {})["short_bal_chg_pct"] = _f(v)
+        except Exception as ex:  # noqa: BLE001
+            log.warning("short balance %s failed: %s", mkt, ex)
+    return out

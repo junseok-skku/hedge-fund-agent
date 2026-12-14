@@ -11,8 +11,11 @@ import requests
 
 import re
 
-from ..config import (ANTHROPIC_API_KEY, LLM_EFFORT, LLM_MODEL, OLLAMA_MODEL, OLLAMA_NUM_CTX,
-                      OLLAMA_TEMPERATURE, OLLAMA_URL, llm_provider)
+import time
+
+from ..config import (ANTHROPIC_API_KEY, GEMINI_API_KEY, GEMINI_MODEL, LLM_EFFORT, LLM_MODEL, OLLAMA_MODEL,
+                      OLLAMA_NUM_CTX, OLLAMA_TEMPERATURE, OLLAMA_URL, OPENAI_COMPAT_API_KEY,
+                      OPENAI_COMPAT_BASE_URL, OPENAI_COMPAT_MODEL, llm_provider)
 
 log = logging.getLogger(__name__)
 FALLBACK_MODELS = {"claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5", "claude-fable-5-2", "claude-fable-5-1"}
@@ -101,14 +104,77 @@ def _call_ollama(task: str, payload: dict) -> str | None:
     return txt.strip() or None
 
 
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
+_gemini_model_cache: dict = {}
+
+
+def _version_key(mid: str):
+    nums = re.findall(r"\d+(?:\.\d+)?", mid.split("/")[-1])
+    return [float(n) for n in nums[:2]] or [0.0]
+
+
+def gemini_model() -> str:
+    """GEMINI_MODEL 미지정 시: 사용 가능한 모델 중 최신 'flash' (lite/image/tts/live 제외, preview 후순위)."""
+    if GEMINI_MODEL:
+        return GEMINI_MODEL
+    if "m" in _gemini_model_cache:
+        return _gemini_model_cache["m"]
+    pick = "gemini-2.5-flash"
+    try:
+        r = requests.get(f"{GEMINI_BASE}/models", headers={"Authorization": f"Bearer {GEMINI_API_KEY}"}, timeout=20)
+        ids = [m.get("id", "") for m in r.json().get("data", [])]
+        bad = ("lite", "image", "tts", "audio", "live", "embedding", "exp", "native", "computer")
+        cands = [i for i in ids if "gemini" in i and "flash" in i and not any(b in i for b in bad)]
+        if cands:
+            cands.sort(key=lambda i: (_version_key(i), "preview" not in i), reverse=True)
+            pick = cands[0].replace("models/", "")
+    except Exception as e:  # noqa: BLE001
+        log.info("gemini model list failed: %s", e)
+    _gemini_model_cache["m"] = pick
+    log.info("Gemini model: %s", pick)
+    return pick
+
+
+def _call_openai_compat(base: str, key: str, model: str, task: str, payload: dict) -> str | None:
+    """OpenAI 호환 chat/completions (Gemini 무료 티어, Groq, OpenRouter 등)."""
+    body = {
+        "model": model,
+        "temperature": 0.4,
+        "messages": [
+            {"role": "system", "content": DESK_SYSTEM},
+            {"role": "user", "content": task + json.dumps(payload, ensure_ascii=False, default=str)},
+        ],
+    }
+    for attempt in range(3):
+        r = requests.post(f"{base.rstrip('/')}/chat/completions", json=body,
+                          headers={"Authorization": f"Bearer {key}"}, timeout=180)
+        if r.status_code == 429 and attempt < 2:  # 무료 티어 분당 한도 → 잠시 대기 후 재시도
+            time.sleep(25)
+            continue
+        r.raise_for_status()
+        break
+    txt = r.json()["choices"][0]["message"]["content"] or ""
+    txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.S)
+    return txt.strip() or None
+
+
 def call_llm(task: str, payload: dict) -> tuple[str | None, str]:
     """(markdown, engine). 키/모델 없으면 (None, 'rule-based')."""
     prov = llm_provider()
     if prov == "none":
         return None, "rule-based"
     try:
-        txt = _call_claude(task, payload) if prov == "claude" else _call_ollama(task, payload)
-        return txt, (f"claude:{LLM_MODEL}" if prov == "claude" else f"ollama:{OLLAMA_MODEL}") if txt else "rule-based"
+        if prov == "claude":
+            txt, name = _call_claude(task, payload), f"claude:{LLM_MODEL}"
+        elif prov == "gemini":
+            m = gemini_model()
+            txt, name = _call_openai_compat(GEMINI_BASE, GEMINI_API_KEY, m, task, payload), f"gemini:{m}"
+        elif prov == "openai_compat":
+            txt = _call_openai_compat(OPENAI_COMPAT_BASE_URL, OPENAI_COMPAT_API_KEY, OPENAI_COMPAT_MODEL, task, payload)
+            name = f"api:{OPENAI_COMPAT_MODEL}"
+        else:
+            txt, name = _call_ollama(task, payload), f"ollama:{OLLAMA_MODEL}"
+        return txt, name if txt else "rule-based"
     except Exception as e:  # noqa: BLE001
         log.warning("LLM call failed (%s): %s", prov, e)
         return None, f"rule-based (LLM 오류: {str(e)[:80]})"
@@ -182,7 +248,7 @@ DRAFT:
 
 def _with_draft(task: str, draft: str) -> str:
     # 로컬 소형 모델은 원 데이터에서 바로 추론하는 것보다 초안을 다듬을 때 품질이 훨씬 좋다
-    return task.replace("DATA:\n", REWRITE_HINT.format(draft=draft) + "DATA:\n") if llm_provider() == "ollama" else task
+    return task.replace("DATA:\n", REWRITE_HINT.format(draft=draft) + "DATA:\n") if llm_provider() != "claude" else task
 
 
 def overnight_note(payload: dict) -> dict:

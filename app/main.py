@@ -48,7 +48,8 @@ def index():
 def status():
     return {
         "llm": C.llm_provider() != "none", "llm_provider": C.llm_provider(),
-        "llm_model": C.LLM_MODEL if C.llm_provider() == "claude" else C.OLLAMA_MODEL,
+        "llm_model": {"claude": C.LLM_MODEL, "gemini": C.GEMINI_MODEL or "gemini-flash (auto)",
+                      "openai_compat": C.OPENAI_COMPAT_MODEL, "ollama": C.OLLAMA_MODEL}.get(C.llm_provider(), ""),
         "krx_login": bool(C.KRX_ID), "krx_openapi": bool(C.KRX_OPENAPI_KEY),
     }
 
@@ -121,3 +122,44 @@ def color():
 def refresh():
     clear_all()
     return {"ok": True}
+
+
+# Archive / Screener / Digest
+@app.get("/api/archive")
+def archive_index():
+    from . import archive as A
+    return A.index()
+
+
+@app.get("/api/archive/{date}/{session}")
+def archive_entry(date: str, session: str):
+    from fastapi import HTTPException
+
+    from . import archive as A
+    e = A.load(date, session)
+    if not e:
+        raise HTTPException(404, "not found")
+    return e
+
+
+@app.get("/api/screens")
+def screens(live: bool = False):
+    """저장된 최신 스크리너(매일 아침 갱신). live=true 면 지금 계산 (US 120종목 + KR 350종목, 수 분 소요)."""
+    from . import archive as A
+    from .analysis import screener
+    if not live:
+        sc = A.latest_screens()
+        if sc:
+            return sc
+    return screener.all_screens()
+
+
+@app.get("/api/digest/{session}")
+def digest(session: str):
+    from fastapi import HTTPException
+
+    from . import digest as D
+    if session not in D.SESSIONS:
+        raise HTTPException(404, "preopen | lunch | close")
+    d = D.build(session)
+    return {k: v for k, v in d.items() if k != "telegram_html"}

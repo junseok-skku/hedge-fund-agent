@@ -269,17 +269,192 @@ async function loadKR() {
   }).catch((e) => ($("#kr-note").innerHTML = `<span class="warn">${e}</span>`));
 }
 
-// ---------------------------------------------------------------- Module 4
+// ---------------------------------------------------------------- Market Color (today's session digests)
+const SESS = { preopen: "🌅 08:00 Pre-Open", lunch: "🍱 12:00 Lunch", close: "🔔 Close", weekly: "🗂 Weekly" };
+const SESS_SHORT = { preopen: "Pre-Open", lunch: "Lunch", close: "Close", weekly: "Weekly" };
+let ARCHIVE = null;
+const getArchive = async () => (ARCHIVE ??= await api("/api/archive").catch(() => []));
+const naver = (code) => `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(code)}`;
+const yahoo = (sym) => `https://finance.yahoo.com/quote/${encodeURIComponent(sym)}`;
+
+async function openEntry(date, session) {
+  $("#drawer-body").innerHTML = '<p class="mute">불러오는 중…</p>';
+  $("#drawer").classList.remove("hidden");
+  try {
+    const e = await api(`/api/archive/${date}/${session}`);
+    $("#drawer-body").innerHTML = `<div class="mute">${esc(e.generated)} · ${esc(e.engine)}</div>` + md(e.markdown);
+  } catch (err) { $("#drawer-body").innerHTML = `<p class="warn">${err}</p>`; }
+}
+
 async function loadColor() {
-  $("#color-note").classList.add("loading");
+  const idx = await getArchive();
+  if (!idx.length) {
+    $("#dg-note").classList.remove("loading");
+    $("#dg-note").innerHTML = '<p class="mute">아직 저장된 세션이 없습니다. 첫 텔레그램 발송(08:00 / 12:00 / 16:00 KST) 후 여기에 쌓입니다. 아래 Full Desk Note 를 펼쳐 지금 컬러를 볼 수 있어요.</p>';
+  } else {
+    const last = idx[idx.length - 1].date;
+    const today = idx.filter((r) => r.date === last);
+    const render = async (sess) => {
+      document.querySelectorAll("#dg-sess button").forEach((b) => b.classList.toggle("on", b.dataset.s === sess));
+      $("#dg-note").classList.add("loading");
+      try {
+        const e = await api(`/api/archive/${last}/${sess}`);
+        $("#dg-engine").textContent = e.engine;
+        $("#dg-note").classList.remove("loading");
+        $("#dg-note").innerHTML = md(e.markdown);
+        $("#dg-copy").onclick = () => navigator.clipboard.writeText(e.markdown).then(() => ($("#dg-copy").textContent = "Copied ✓"));
+      } catch (err) { $("#dg-note").innerHTML = `<span class="warn">${err}</span>`; }
+    };
+    $("#dg-date").textContent = `Market Color · ${last}`;
+    $("#dg-sess").innerHTML = today.map((r) => `<button data-s="${r.session}">${SESS[r.session] || r.session}</button>`).join("");
+    $("#dg-sess").onclick = (ev) => { if (ev.target.dataset.s) render(ev.target.dataset.s); };
+    render(today[today.length - 1].session);
+  }
+  $("#color-more").addEventListener("toggle", () => { if ($("#color-more").open && !loaded.colorMore) { loaded.colorMore = true; loadColorNote(); } });
+}
+
+async function loadColorNote() {
   $("#color-note").textContent = "마켓 컬러 작성 중… (미국·한국 데이터를 모두 모아서 30초~1분)";
   try {
     const c = await api("/api/color");
     $("#color-engine").textContent = c.engine;
     $("#color-note").classList.remove("loading");
     $("#color-note").innerHTML = md(c.markdown);
-    $("#color-copy").onclick = () => navigator.clipboard.writeText(c.markdown).then(() => ($("#color-copy").textContent = "Copied ✓"));
+    $("#color-copy").onclick = (ev) => { ev.preventDefault(); navigator.clipboard.writeText(c.markdown).then(() => ($("#color-copy").textContent = "Copied ✓")); };
   } catch (e) { $("#color-note").innerHTML = `<span class="warn">${e}</span>`; }
+}
+
+// ---------------------------------------------------------------- Archive
+// 단일 시리즈 line / bar (diverging: 0 기준 상승=빨강, 하락=파랑) + 호버 툴팁
+function drawSeries(el, pts, { type = "line", fmt = (v) => num(v), label = "" } = {}) {
+  if (pts.length < 1) { el.innerHTML = '<p class="mute" style="padding:12px">데이터가 쌓이면 표시됩니다 (마감 세션 기준)</p>'; return; }
+  const W = el.clientWidth || 900, H = el.clientHeight || 300, m = { l: 8, r: 70, t: 12, b: 22 };
+  const vs = pts.map((p) => p.v);
+  let y0 = Math.min(...vs), y1 = Math.max(...vs);
+  if (type === "bar") { y0 = Math.min(0, y0); y1 = Math.max(0, y1); }
+  const pad = (y1 - y0) * 0.08 || Math.abs(y1) * 0.05 || 1; y0 -= type === "bar" && y0 === 0 ? 0 : pad; y1 += pad;
+  const n = pts.length, iw = (W - m.l - m.r);
+  const X = (i) => type === "bar" ? m.l + (i + 0.5) * (iw / n) : m.l + (n === 1 ? iw / 2 : (i / (n - 1)) * iw);
+  const Y = (v) => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+  const ticks = [...Array(5)].map((_, i) => y0 + ((y1 - y0) * i) / 4);
+  const xt = [...new Set([0, Math.round((n - 1) / 2), n - 1])];
+  let marks = "";
+  if (type === "line") {
+    const col = vs[n - 1] >= vs[0] ? "var(--up)" : "var(--down)";
+    marks = `<path d="${pts.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join("")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` +
+      (n <= 40 ? pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="3" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`).join("") : "");
+  } else {
+    const bw = Math.max(2, Math.min(28, iw / n - 2));
+    marks = pts.map((p, i) => { const y = Y(Math.max(0, p.v)), h = Math.max(1, Math.abs(Y(p.v) - Y(0)));
+      return `<rect x="${X(i) - bw / 2}" y="${y}" width="${bw}" height="${h}" rx="${Math.min(4, bw / 2)}" fill="${p.v >= 0 ? "var(--up)" : "var(--down)"}"/>`; }).join("") +
+      `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-width="1"/>`;
+  }
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+    <g class="grid">${ticks.map((t) => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/>`).join("")}</g>
+    <g class="axis">${ticks.map((t) => `<text x="${W - m.r + 6}" y="${Y(t) + 3}">${fmt(t)}</text>`).join("")}
+      ${xt.map((i) => `<text x="${X(i)}" y="${H - 6}" text-anchor="${n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${pts[i].d.slice(5)}</text>`).join("")}</g>
+    ${marks}<line class="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--mute)" stroke-dasharray="3 3" style="display:none"/>
+    <rect x="${m.l}" y="0" width="${iw}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), xh = svg.querySelector(".xh");
+  svg.addEventListener("mousemove", (ev) => {
+    const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * W;
+    const i = type === "bar" ? Math.max(0, Math.min(n - 1, Math.floor((x - m.l) / (iw / n)))) : Math.max(0, Math.min(n - 1, Math.round(((x - m.l) / iw) * (n - 1))));
+    const p = pts[i], px = X(i);
+    xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.style.display = "";
+    tip.innerHTML = `${p.d} · <b>${fmt(p.v)}</b>${p.note ? `<br><span class="mute">${esc(p.note)}</span>` : ""}`;
+    tip.style.display = "block";
+    tip.style.left = `${Math.min((px / W) * r.width + 12, r.width - 260)}px`; tip.style.top = "8px";
+  });
+  svg.addEventListener("mouseleave", () => { tip.style.display = "none"; xh.style.display = "none"; });
+}
+
+const REGIME_CLS = (r) => /risk-on/i.test(r || "") ? "on" : /risk-off/i.test(r || "") ? "off" : "mixed";
+async function loadArchive() {
+  const idx = await getArchive();
+  const st = { sess: "all", metric: "kospi", range: "3M" };
+  const METRICS = {
+    kospi: { name: "KOSPI 종가", type: "line", get: (r) => r.m.kospi, fmt: (v) => num(v, 0) },
+    foreign: { name: "외국인 순매수(억)", type: "bar", get: (r) => r.m.foreign_kospi_eok, fmt: (v) => Math.round(v).toLocaleString() },
+    cumf: { name: "외국인 누적(억)", type: "line", get: null, fmt: (v) => Math.round(v).toLocaleString() },
+    usdkrw: { name: "USD/KRW", type: "line", get: (r) => r.m.usdkrw, fmt: (v) => num(v, 0) },
+    vix: { name: "VIX", type: "line", get: (r) => r.m.vix, fmt: (v) => num(v, 1) },
+  };
+  const RANGES = { "1M": 31, "3M": 92, "1Y": 366, All: 1e5 };
+  const since = () => new Date(Date.now() - RANGES[st.range] * 864e5).toISOString().slice(0, 10);
+  const closes = () => idx.filter((r) => r.session === "close" && r.date >= since());
+
+  // stats
+  const cl = closes(); let hit = 0, tot = 0;
+  for (const c of cl) {
+    const p = idx.find((r) => r.date === c.date && r.session === "preopen");
+    if (p && p.m.kospi_implied != null && c.m.kospi_chg != null) { tot++; hit += (p.m.kospi_implied >= 0) === (c.m.kospi_chg >= 0); }
+  }
+  const fsum = cl.reduce((a, r) => a + (r.m.foreign_kospi_eok || 0), 0);
+  const kchg = cl.length > 1 && cl[0].m.kospi ? (cl[cl.length - 1].m.kospi / cl[0].m.kospi - 1) * 100 : null;
+  $("#ar-stats").innerHTML = [
+    ["기록된 세션", `${idx.length}`, `${new Set(idx.map((r) => r.date)).size}거래일`],
+    ["아침 방향 예상 적중", tot ? `${hit}/${tot}` : "—", tot ? `${Math.round((hit / tot) * 100)}% (EWY·환율 implied vs 실제 마감)` : "데이터 쌓이는 중"],
+    ["외국인 누적 (선택 구간)", eok(fsum) + "억", `${cl.length}일 합계`],
+    ["KOSPI (선택 구간)", kchg == null ? "—" : pct(kchg), cl.length ? `${cl[0].date} → ${cl[cl.length - 1].date}` : ""],
+  ].map(([n, v, c]) => `<div class="tile" style="cursor:default"><div class="n">${n}</div><div class="v">${v}</div><div class="c mute">${c}</div></div>`).join("");
+
+  const renderChart = () => {
+    document.querySelectorAll("#ar-metric button").forEach((b) => b.classList.toggle("on", b.dataset.m === st.metric));
+    document.querySelectorAll("#ar-range button").forEach((b) => b.classList.toggle("on", b.dataset.r === st.range));
+    const M = METRICS[st.metric], rows = closes();
+    let pts;
+    if (st.metric === "cumf") { let c = 0; pts = rows.filter((r) => r.m.foreign_kospi_eok != null).map((r) => ({ d: r.date, v: (c += r.m.foreign_kospi_eok), note: r.call })); }
+    else pts = rows.filter((r) => M.get(r) != null).map((r) => ({ d: r.date, v: M.get(r), note: r.call }));
+    drawSeries($("#ar-chart"), pts, { type: M.type, fmt: M.fmt, label: M.name });
+    $("#ar-regime").innerHTML = rows.map((r) => `<span class="rg ${REGIME_CLS(r.regime)}" title="${esc(r.date + " · " + (r.regime || "") + " — " + (r.call || ""))}"></span>`).join("") +
+      (rows.length ? `<div class="rg-legend"><span class="rg on"></span>Risk-on <span class="rg mixed"></span>Mixed <span class="rg off"></span>Risk-off</div>` : "");
+  };
+  $("#ar-metric").innerHTML = Object.entries(METRICS).map(([k, v]) => `<button data-m="${k}">${v.name}</button>`).join("");
+  $("#ar-range").innerHTML = Object.keys(RANGES).map((k) => `<button data-r="${k}">${k}</button>`).join("");
+  $("#ar-metric").onclick = (e) => { if (e.target.dataset.m) { st.metric = e.target.dataset.m; renderChart(); } };
+  $("#ar-range").onclick = (e) => { if (e.target.dataset.r) { st.range = e.target.dataset.r; renderChart(); } };
+  renderChart();
+
+  const renderTable = () => {
+    document.querySelectorAll("#ar-sess button").forEach((b) => b.classList.toggle("on", b.dataset.s === st.sess));
+    const rows = idx.filter((r) => st.sess === "all" || r.session === st.sess).slice().reverse().slice(0, 150);
+    $("#ar-table").innerHTML = `<tr><th>Date</th><th>Session</th><th>Regime</th><th>Call / Key Takeaways</th><th class="num">KOSPI</th><th class="num">외인(억)</th></tr>` +
+      (rows.map((r) => `<tr data-d="${r.date}" data-s="${r.session}">
+        <td>${r.date.slice(5)} ${"일월화수목금토"[new Date(r.date + "T12:00:00Z").getUTCDay()]}</td><td>${SESS_SHORT[r.session] || r.session}</td>
+        <td><span class="badge rgb ${REGIME_CLS(r.regime)}">${esc(r.regime || "—")}</span></td>
+        <td class="label"><b>${esc(r.call)}</b>${(r.takeaways || []).length ? `<div class="ev">${r.takeaways.map(esc).join(" · ")}</div>` : ""}</td>
+        <td class="num">${r.session === "preopen" ? `<span class="mute">예상</span> ${pct(r.m.kospi_implied, 1)}` : pct(r.m.kospi_chg)}</td>
+        <td class="num">${r.session === "close" || r.session === "weekly" ? eok(r.m.foreign_kospi_eok) : ""}</td></tr>`).join("") ||
+        '<tr><td colspan="6" class="mute">아직 기록 없음 — 첫 세션 발송 후 쌓입니다.</td></tr>');
+    document.querySelectorAll("#ar-table tr[data-d]").forEach((tr) => tr.addEventListener("click", () => openEntry(tr.dataset.d, tr.dataset.s)));
+  };
+  $("#ar-sess").innerHTML = [["all", "All"], ...Object.entries(SESS_SHORT)].map(([k, v]) => `<button data-s="${k}">${v}</button>`).join("");
+  $("#ar-sess").onclick = (e) => { if (e.target.dataset.s) { st.sess = e.target.dataset.s; renderTable(); } };
+  renderTable();
+}
+
+// ---------------------------------------------------------------- Screener
+async function loadScreener() {
+  let sc;
+  try { sc = await api("/api/screens"); }
+  catch (e) { $("#sc-body").innerHTML = `<div class="card mute">스크리너 결과가 아직 없습니다 — 매일 아침 Pre-Open 세션에서 갱신됩니다. (${esc(e.message)})</div>`; return; }
+  $("#sc-asof").textContent = `as of ${sc.asof || ""}`;
+  let mkt = "US";
+  const render = () => {
+    document.querySelectorAll("#sc-mkt button").forEach((b) => b.classList.toggle("on", b.dataset.m === mkt));
+    const S = sc[mkt] || {};
+    if (S._note) { $("#sc-body").innerHTML = `<div class="card warn">${esc(S._note)}</div>`; return; }
+    $("#sc-body").innerHTML = Object.entries(S).map(([style, v]) => `<div class="card">
+      <div class="card-h">${esc(style)} <span class="pill">${(v.picks || []).length}</span></div>
+      <p class="hint" style="margin:0 0 8px">${esc(v.desc)}</p>
+      <table><tr><th>종목</th><th class="num">가격</th><th class="num">1D</th><th>근거</th></tr>
+      ${(v.picks || []).map((p) => `<tr><td><a class="lnk" href="${mkt === "KR" ? naver(p.symbol) : yahoo(p.symbol)}" target="_blank">${esc(mkt === "KR" ? p.name : p.symbol)}</a>${mkt === "KR" ? ` <span class="mute">${esc(p.symbol)}</span>` : ""}</td>
+        <td class="num">${num(p.price, mkt === "KR" ? 0 : 2)}</td><td class="num">${pct(p.chg_1d)}</td><td class="ev">${esc(p.why)}</td></tr>`).join("") || '<tr><td colspan="4" class="mute">조건 충족 종목 없음</td></tr>'}
+      </table></div>`).join("") || '<div class="card mute">결과 없음</div>';
+  };
+  $("#sc-mkt").innerHTML = ["US", "KR"].map((m) => `<button data-m="${m}">${m === "US" ? "🇺🇸 US" : "🇰🇷 KR"}</button>`).join("");
+  $("#sc-mkt").onclick = (e) => { if (e.target.dataset.m) { mkt = e.target.dataset.m; render(); } };
+  render();
 }
 
 // ---------------------------------------------------------------- wiring
@@ -287,8 +462,8 @@ const loaded = {};
 function show(tab) {
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("active", s.id === `tab-${tab}`));
-  if (!loaded[tab]) { loaded[tab] = true; ({ overnight: loadOvernight, us: () => loadUS(), kr: loadKR, color: loadColor })[tab](); }
-  location.hash = tab;
+  if (!loaded[tab]) { loaded[tab] = true; ({ overnight: loadOvernight, us: () => loadUS(), kr: loadKR, color: loadColor, archive: loadArchive, screener: loadScreener })[tab](); }
+  history.replaceState(null, "", `#${tab}`);
 }
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
 $("#drawer-x").onclick = () => $("#drawer").classList.add("hidden");
@@ -297,11 +472,14 @@ $("#us-form").onsubmit = (e) => { e.preventDefault(); loadUS($("#us-syms").value
 $("#refresh").onclick = async () => {
   await api("/api/refresh", { method: "POST" });
   Object.keys(loaded).forEach((k) => delete loaded[k]);
-  show((location.hash || "#overnight").slice(1));
+  ARCHIVE = null;
+  show((location.hash || "#color").slice(1));
 };
 if (STATIC) { $("#refresh").style.display = "none"; $("#us-form").style.display = "none"; }
 api("/api/status").then((s) => {
   if (s.static) { $("#status").innerHTML = `📸 Snapshot ${esc(s.generated)}`; return; }
-  $("#status").innerHTML = `LLM ${s.llm ? "✅ " + s.llm_provider : "❌ (rule-based)"} · KRX 로그인 ${s.krx_login ? "✅" : "❌"} · KRX OpenAPI ${s.krx_openapi ? "✅" : "❌"}`;
+  $("#status").innerHTML = `LLM ${s.llm ? "✅ " + s.llm_provider + " " + (s.llm_model || "") : "❌ (rule-based)"} · KRX 로그인 ${s.krx_login ? "✅" : "❌"} · KRX OpenAPI ${s.krx_openapi ? "✅" : "❌"}`;
 });
-show((location.hash || "#overnight").slice(1) || "overnight");
+const TABS = ["color", "archive", "screener", "overnight", "us", "kr"];
+const initTab = (location.hash || "").slice(1);
+show(TABS.includes(initTab) ? initTab : "color");

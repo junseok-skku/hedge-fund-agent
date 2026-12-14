@@ -1,0 +1,90 @@
+name: Desk sessions (08:00 · 12:00 · 16:00 KST)
+
+# 텔레그램 다이제스트 3회 + 아카이브 커밋 + 대시보드(Pages) 갱신
+# GitHub 크론은 늦게 시작하는 경우가 많아 45~60분 일찍 시작하고, 스크립트가 정각까지 기다렸다가 발송한다.
+on:
+  schedule:
+    - cron: "0 22 * * 0-4"    # 07:00 KST (월–금) 시작 → 08:00 Pre-Open
+    - cron: "15 2 * * 1-5"    # 11:15 KST 시작 → 12:00 Lunch Digest
+    - cron: "15 6 * * 1-5"    # 15:15 KST 시작 → 16:00 Close Wrap (+금요일 Weekly)
+  workflow_dispatch:
+    inputs:
+      session:
+        description: "세션 (auto = 지금 시각 기준)"
+        type: choice
+        options: [auto, preopen, lunch, close]
+        default: auto
+      wait:
+        description: "정각까지 기다렸다가 발송"
+        type: boolean
+        default: false
+      send:
+        description: "텔레그램 발송"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write     # archive/ 커밋
+  pages: write
+  id-token: write
+
+concurrency:
+  group: desk-session
+  cancel-in-progress: false
+
+jobs:
+  session:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TZ: Asia/Seoul
+      # LLM (무료): Gemini API 키가 있으면 자동 사용. 없으면 규칙 기반.
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LLM_MODEL: ${{ vars.LLM_MODEL || 'claude-sonnet-5-5' }}
+      KRX_ID: ${{ secrets.KRX_ID }}
+      KRX_PW: ${{ secrets.KRX_PW }}
+      KRX_OPENAPI_KEY: ${{ secrets.KRX_OPENAPI_KEY || secrets.KRX_OPENAPI }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TG_BOT_TKN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '930798173' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Build & send session digest
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.wait }}" != "true" ]; then ARGS="$ARGS --no-wait"; fi
+            if [ "${{ inputs.send }}" = "false" ]; then ARGS="$ARGS --no-send"; fi
+          fi
+          python -m app.jobs session "${{ inputs.session || 'auto' }}" $ARGS
+
+      - name: Commit archive
+        run: |
+          git config user.name "hf-agent-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive
+          if git diff --cached --quiet; then echo "no archive change"; exit 0; fi
+          git commit -m "archive: $(date '+%Y-%m-%d %H:%M') KST"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+      - name: Build dashboard snapshot
+        run: python -m app.export
+      - uses: actions/configure-pages@v5
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true

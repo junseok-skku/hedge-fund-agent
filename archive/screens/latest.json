@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-14 23:23",
+ "asof": "2026-12-14 23:26",
  "US": {
   "Quality-Value": {
    "desc": "펀더멘털 롱숏 롱북 스타일: ROE 15%↑ 중 EV/EBITDA·Fwd PER 저평가 상위 (퀄리티를 싸게)",
@@ -300,8 +300,65 @@
    ]
   },
   "Street Revision": {
-   "desc": "셀사이드 모멘텀: 메이저 하우스 최근 30일 상향/커버리지 개시 + 목표가 괴리",
-   "picks": []
+   "desc": "셀사이드 모멘텀: 메이저 하우스 최근 60일 상향·개시·목표가 상향 + 컨센서스 목표가 괴리 (Yahoo 무료 데이터는 수 주 지연)",
+   "picks": [
+    {
+     "symbol": "NOW",
+     "name": "ServiceNow, Inc.",
+     "price": 75.55000305175781,
+     "chg_1d": -5.503432225685801,
+     "why": "메이저 상향 2건 (JPM, Macquarie), 목표가 괴리 102.0%"
+    },
+    {
+     "symbol": "COIN",
+     "name": "Coinbase Global, Inc.",
+     "price": 97.52999877929688,
+     "chg_1d": -3.042049577489747,
+     "why": "메이저 상향 1건 (JPM), 목표가 괴리 81.8%"
+    },
+    {
+     "symbol": "HOOD",
+     "name": "Robinhood Markets, Inc.",
+     "price": 67.12999725341797,
+     "chg_1d": -2.9913291706825773,
+     "why": "메이저 상향 1건 (JPM), 목표가 괴리 79.1%"
+    },
+    {
+     "symbol": "TSM",
+     "name": "Taiwan Semiconductor Manufactur",
+     "price": 330.9700012207031,
+     "chg_1d": 2.0693243856768184,
+     "why": "메이저 상향 2건 (Barclays, Bernstein), 목표가 괴리 78.3%"
+    },
+    {
+     "symbol": "DDOG",
+     "name": "Datadog, Inc.",
+     "price": 165.35000610351562,
+     "chg_1d": -5.194654760827822,
+     "why": "메이저 상향 4건 (Bernstein, Evercore, UBS, WFC), 목표가 괴리 62.2%"
+    },
+    {
+     "symbol": "UBER",
+     "name": "Uber Technologies, Inc.",
+     "price": 60.369998931884766,
+     "chg_1d": -0.297275487107862,
+     "why": "메이저 상향 1건 (UBS), 목표가 괴리 59.3%"
+    },
+    {
+     "symbol": "AMD",
+     "name": "Advanced Micro Devices, Inc.",
+     "price": 420.2799987792969,
+     "chg_1d": 3.148849230061268,
+     "why": "메이저 상향 3건 (JPM, MS), 목표가 괴리 53.8%"
+    },
+    {
+     "symbol": "KLAC",
+     "name": "KLA Corporation",
+     "price": 142.10000610351562,
+     "chg_1d": 4.293582461295875,
+     "why": "메이저 상향 1건 (JPM), 목표가 괴리 49.3%"
+    }
+   ]
   }
  },
  "KR": {

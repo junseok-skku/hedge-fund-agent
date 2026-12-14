@@ -156,9 +156,10 @@ def street_research(symbol: str, days: int = 45) -> list[dict]:
     try:
         df = yf.Ticker(symbol).upgrades_downgrades
     except Exception as e:  # noqa: BLE001
-        log.info("upgrades failed %s: %s", symbol, e)
+        log.warning("upgrades failed %s: %s", symbol, e)
         return []
     if df is None or df.empty:
+        log.info("no upgrades history %s", symbol)
         return []
     cutoff = pd.Timestamp.now() - pd.Timedelta(days=days)
     df = df[df.index >= cutoff]

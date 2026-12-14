@@ -93,6 +93,8 @@ def us_screens() -> dict:
         fnds = dict(zip(US_UNIVERSE, ex.map(us.screen_fundamentals, US_UNIVERSE)))
     for s in US_UNIVERSE:  # yfinance 내부 캐시(sqlite) 잠금 회피: 투자의견 이력은 순차 조회
         fnds.setdefault(s, {}).update(us.street_ups(s))
+    log.warning("screener street: %d/%d names with major-house upgrades (30d)",
+                sum(1 for v in fnds.values() if v.get("major_ups")), len(US_UNIVERSE))
     rows = []
     for s in US_UNIVERSE:
         pf = _price_feats(hist.get(s))

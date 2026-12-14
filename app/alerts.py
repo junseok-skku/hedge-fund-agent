@@ -50,6 +50,10 @@ CORP_PAT = re.compile(
     r"stake|SEC|probe|antitrust|lawsuit|halt\w*|recall|downgrade\w*|upgrade\w*|price target|layoffs?|CEO)\b"
     r"|실적|어닝|가이던스|영업이익|인수|합병|유상증자|무상증자|자사주|공시|수주|계약|리콜|소송|상한가|하한가|급등|급락|목표가",
     re.I)
+# 클릭베이트/칼럼성 기사 제외 (Motley Fool 류)
+JUNK_PAT = re.compile(
+    r"Prediction:|Here[’']s Why|Should (Be )?Buy|to Buy (Now|Right Now|in)|Millionaire|Billionaire|Forever|No-Brainer|"
+    r"Could Soar|Too Late to Buy|Best .{0,20}Stocks?|Stocks? to Watch|\?$", re.I)
 US_NAMES = {
     "NVDA": "Nvidia", "AAPL": "Apple", "MSFT": "Microsoft", "AMZN": "Amazon", "GOOGL": "Alphabet|Google",
     "META": "Meta", "TSLA": "Tesla", "AVGO": "Broadcom", "AMD": "AMD", "MU": "Micron", "TSM": "TSMC|Taiwan Semi",
@@ -206,7 +210,7 @@ def calendar_alerts(st: dict, now: dt.datetime, q: dict) -> list[str]:
     return lines
 
 
-def news_alerts(st: dict, now: dt.datetime, limit: int = 4) -> list[str]:
+def news_alerts(st: dict, now: dt.datetime, limit: int = 3) -> list[str]:
     items = N.collect(tuple(C.US_NEWS_FEEDS.items()), hours=1, limit=60) + \
         N.collect(tuple(C.KR_NEWS_FEEDS.items()), hours=1, limit=60)
     names_us = {s: re.compile(rf"\b({s}|{n})\b", re.I) for s, n in US_NAMES.items()
@@ -225,6 +229,8 @@ def news_alerts(st: dict, now: dt.datetime, limit: int = 4) -> list[str]:
         if h in seen:
             continue
         tag = None
+        if JUNK_PAT.search(title):
+            continue
         if MACRO_PAT.search(title):
             tag = "매크로"
         else:

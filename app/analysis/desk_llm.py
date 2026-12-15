@@ -132,10 +132,15 @@ def _version_key(mid: str):
     return [float(n) for n in nums[:2]] or [0.0]
 
 
+# Gemini 4 세대는 원소 이름(Hydrogen/Neon/Carbon/Argon)으로 나온다. 2026-12 기준 무료 API 는 Hydrogen 만 가능,
+# Carbon/Neon/Argon 은 유료 전용이라 후보에서 뺀다. (모르는 새 이름이 생기면 일단 후보에 넣고, 무료 한도 0이면 즉시 건너뜀)
+PAID_ONLY = ("carbon", "neon", "argon")
+
+
 def gemini_models() -> list[str]:
-    """GEMINI_MODEL 미지정 시 후보 순서 (항상 '가장 좋은 최신 모델'부터):
-    최신 Pro → 최신 Flash → 그 이전 Flash → 최신 Flash-Lite.
-    무료 티어에서 Pro 는 한도가 0일 수 있고(429), 최신 Flash 는 과부하(503)·지연이 잦아서 실패 시 다음 후보로 넘어간다."""
+    """GEMINI_MODEL 미지정 시 후보 순서 (항상 '무료로 쓸 수 있는 가장 최신 모델'부터):
+    최신 세대(Gemini 4 Hydrogen 등) → 최신 3.x Flash 2개 → (마지막 보험) Flash-Lite.
+    무료 티어는 최신 모델이 과부하(503)·지연이 잦아서, 실패하면 다음 후보로 넘어간다."""
     if GEMINI_MODEL:
         return [GEMINI_MODEL]
     if "list" in _gemini_model_cache:
@@ -145,12 +150,15 @@ def gemini_models() -> list[str]:
         r = requests.get(f"{GEMINI_BASE}/models", headers={"Authorization": f"Bearer {GEMINI_API_KEY}"}, timeout=20)
         ids = [m.get("id", "").replace("models/", "") for m in r.json().get("data", [])]
         log.info("Gemini models available: %s", [i for i in ids if "gemini" in i])
-        bad = ("image", "tts", "audio", "live", "embedding", "exp", "native", "computer", "preview", "thinking")
-        ok = sorted([i for i in ids if "gemini" in i and not any(b in i for b in bad)], key=_version_key, reverse=True)
-        pro = [i for i in ok if "pro" in i][:1]
+        bad = ("image", "tts", "audio", "live", "embedding", "exp", "native", "computer", "preview",
+               "thinking", "transcribe", "translate", "robotics", "omni", "banana", "decision", "latest")
+        ok = sorted([i for i in ids if i.startswith("gemini-") and not any(b in i for b in bad)],
+                    key=_version_key, reverse=True)
+        nextgen = [i for i in ok if _version_key(i)[0] >= 4 and "flash" not in i and "pro" not in i
+                   and not any(p in i for p in PAID_ONLY)]
         flash = [i for i in ok if "flash" in i and "lite" not in i][:2]
         lite = [i for i in ok if "flash" in i and "lite" in i][:1]
-        out = pro + flash + lite
+        out = nextgen[:2] + flash + lite
         if not out:  # 정식 모델이 없으면 preview 라도
             out = [i for i in ids if "gemini" in i and "flash" in i][:3]
     except Exception as e:  # noqa: BLE001

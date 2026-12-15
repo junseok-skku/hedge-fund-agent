@@ -133,8 +133,9 @@ def _version_key(mid: str):
 
 
 def gemini_models() -> list[str]:
-    """GEMINI_MODEL 미지정 시 후보 순서: 최신 Flash → 최신 Flash-Lite → 그 이전 Flash → 이전 Flash-Lite.
-    무료 티어는 최신 모델이 과부하(503)·지연이 잦아서, 실패하면 다음 후보로 넘어간다."""
+    """GEMINI_MODEL 미지정 시 후보 순서 (항상 '가장 좋은 최신 모델'부터):
+    최신 Pro → 최신 Flash → 그 이전 Flash → 최신 Flash-Lite.
+    무료 티어에서 Pro 는 한도가 0일 수 있고(429), 최신 Flash 는 과부하(503)·지연이 잦아서 실패 시 다음 후보로 넘어간다."""
     if GEMINI_MODEL:
         return [GEMINI_MODEL]
     if "list" in _gemini_model_cache:
@@ -143,21 +144,18 @@ def gemini_models() -> list[str]:
     try:
         r = requests.get(f"{GEMINI_BASE}/models", headers={"Authorization": f"Bearer {GEMINI_API_KEY}"}, timeout=20)
         ids = [m.get("id", "").replace("models/", "") for m in r.json().get("data", [])]
-        bad = ("image", "tts", "audio", "live", "embedding", "exp", "native", "computer", "preview")
-        ok = [i for i in ids if "gemini" in i and "flash" in i and not any(b in i for b in bad)]
-        ok.sort(key=_version_key, reverse=True)
-        flash = [i for i in ok if "lite" not in i]
-        lite = [i for i in ok if "lite" in i]
-        for pair in zip(flash[:2] + [None], lite[:2] + [None]):
-            out += [x for x in pair if x]
+        log.info("Gemini models available: %s", [i for i in ids if "gemini" in i])
+        bad = ("image", "tts", "audio", "live", "embedding", "exp", "native", "computer", "preview", "thinking")
+        ok = sorted([i for i in ids if "gemini" in i and not any(b in i for b in bad)], key=_version_key, reverse=True)
+        pro = [i for i in ok if "pro" in i][:1]
+        flash = [i for i in ok if "flash" in i and "lite" not in i][:2]
+        lite = [i for i in ok if "flash" in i and "lite" in i][:1]
+        out = pro + flash + lite
         if not out:  # 정식 모델이 없으면 preview 라도
             out = [i for i in ids if "gemini" in i and "flash" in i][:3]
     except Exception as e:  # noqa: BLE001
         log.info("gemini model list failed: %s", e)
     out = out or ["gemini-flash-latest"]
-    good = _good_model()
-    if good and good in out:
-        out = [good] + [x for x in out if x != good]
     _gemini_model_cache["list"] = out
     log.info("Gemini model candidates: %s", out)
     return out
@@ -167,27 +165,31 @@ def gemini_model() -> str:
     return gemini_models()[0]
 
 
-GEMINI_BUDGET_SEC = 300  # 한 번의 노트 생성에 쓰는 최대 시간 (넘으면 규칙 기반으로)
+GEMINI_BUDGET_SEC = 480  # 한 번의 노트 생성에 쓰는 최대 시간 (넘으면 규칙 기반으로)
+
+
+_gemini_failed: set = set()  # 이번 실행에서 실패한 모델 → 같은 실행의 다음 호출에선 뒤로 미룸 (시간 낭비 방지)
 
 
 def _call_gemini(task: str, payload: dict) -> tuple[str | None, str]:
     last = None
     t0 = time.monotonic()
-    for m in gemini_models():
+    models = gemini_models()
+    for m in [x for x in models if x not in _gemini_failed] + [x for x in models if x in _gemini_failed]:
         if time.monotonic() - t0 > GEMINI_BUDGET_SEC:
             log.warning("Gemini 시간 예산 초과 → 규칙 기반")
             break
         try:
-            # 요약 작업이라 깊은 추론 불필요: reasoning_effort=low → 빠르고 타임아웃/과부하 줄어듦
+            # 큰 모델(Pro/Flash)은 응답이 느릴 수 있어 넉넉히 기다리고, Lite 는 짧게
             txt = _call_openai_compat(GEMINI_BASE, GEMINI_API_KEY, m, task, payload,
-                                      extra={"reasoning_effort": "low"}, timeout=60, retries_5xx=1)
+                                      extra={"reasoning_effort": "low"},
+                                      timeout=60 if "lite" in m else 150, retries_5xx=1)
             if txt:
                 _save_good_model(m)
-                if _gemini_model_cache.get("list", [m])[0] != m:  # 성공한 모델을 다음 호출부터 우선
-                    _gemini_model_cache["list"] = [m] + [x for x in _gemini_model_cache["list"] if x != m]
                 return txt, f"gemini:{m}"
         except (requests.HTTPError, requests.Timeout, requests.ConnectionError) as e:
             last = e
+            _gemini_failed.add(m)
             log.warning("Gemini %s failed: %s → 다음 모델 시도", m, e)
     if last:
         raise last
@@ -211,6 +213,8 @@ def _call_openai_compat(base: str, key: str, model: str, task: str, payload: dic
         if r.status_code == 400 and extra and attempt == 0:  # reasoning_effort 미지원 모델 → 옵션 빼고 재시도
             body = {k: v for k, v in body.items() if k not in extra}
             continue
+        if r.status_code == 429 and re.search(r"limit:\s*0\b", r.text):
+            r.raise_for_status()  # 무료 티어에서 이 모델은 사용 불가 → 바로 다음 모델로
         if r.status_code == 429 and attempt < 2:  # 무료 티어 분당 한도 → 잠시 대기 후 재시도
             time.sleep(25)
             continue

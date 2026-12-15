@@ -22,7 +22,7 @@ from . import telegram as T
 
 log = logging.getLogger("jobs")
 KST = dt.timezone(dt.timedelta(hours=9))
-BUILD_LEAD_MIN = {"preopen": 6, "lunch": 4, "close": 4}
+BUILD_LEAD_MIN = {"preopen": 12, "lunch": 12, "close": 12}  # 최신 Gemini 모델 응답 대기 여유
 
 
 def _now():

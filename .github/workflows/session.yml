@@ -1,12 +1,8 @@
 name: Desk sessions (08:00 · 12:00 · 16:00 KST)
 
 # 텔레그램 다이제스트 3회 + 아카이브 커밋 + 대시보드(Pages) 갱신
-# GitHub 크론은 늦게 시작하는 경우가 많아 45~60분 일찍 시작하고, 스크립트가 정각까지 기다렸다가 발송한다.
+# 실행 시점은 tick.yml(15분마다)이 판단해서 여기로 dispatch 한다. 정각 전에 시작되면 정각까지 기다렸다 발송.
 on:
-  schedule:
-    - cron: "0 22 * * 0-4"    # 07:00 KST (월–금) 시작 → 08:00 Pre-Open
-    - cron: "15 2 * * 1-5"    # 11:15 KST 시작 → 12:00 Lunch Digest
-    - cron: "15 6 * * 1-5"    # 15:15 KST 시작 → 16:00 Close Wrap (+금요일 Weekly)
   workflow_dispatch:
     inputs:
       session:
@@ -20,6 +16,10 @@ on:
         default: false
       send:
         description: "텔레그램 발송"
+        type: boolean
+        default: true
+      force:
+        description: "오늘 이미 보낸 세션이어도 다시 실행"
         type: boolean
         default: true
 
@@ -62,10 +62,9 @@ jobs:
       - name: Build & send session digest
         run: |
           ARGS=""
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.wait }}" != "true" ]; then ARGS="$ARGS --no-wait"; fi
-            if [ "${{ inputs.send }}" = "false" ]; then ARGS="$ARGS --no-send"; fi
-          fi
+          if [ "${{ inputs.wait }}" != "true" ]; then ARGS="$ARGS --no-wait"; fi
+          if [ "${{ inputs.send }}" = "false" ]; then ARGS="$ARGS --no-send"; fi
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
           if [ "${{ inputs.session }}" = "screens" ]; then python -m app.jobs screens; exit 0; fi
           if [ "${{ inputs.session }}" = "llmtest" ]; then python -m app.jobs llmtest; exit $?; fi
           python -m app.jobs session "${{ inputs.session || 'auto' }}" $ARGS

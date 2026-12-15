@@ -88,3 +88,21 @@ def new_entrants(cur: dict, prev: dict | None) -> dict:
             if new and prev:
                 out[f"{mkt} · {style}"] = new
     return out
+
+
+# ---------------------------------------------------------------------------
+# 세션 발송 상태 (tick 이 중복 발송을 막는 데 사용)
+# ---------------------------------------------------------------------------
+def status() -> dict:
+    return _read(DIR / "status.json", {}) or {}
+
+
+def session_done(date: str, session: str) -> str | None:
+    return (status().get(date) or {}).get(session)
+
+
+def mark(date: str, session: str, state: str) -> None:
+    st = status()
+    st.setdefault(date, {})[session] = state
+    keep = sorted(st)[-60:]  # 최근 60일만
+    _write(DIR / "status.json", {k: st[k] for k in keep})

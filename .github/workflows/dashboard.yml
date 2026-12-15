@@ -2,10 +2,8 @@ name: Dashboard refresh (장중 30분)
 
 # 대시보드(GitHub Pages)만 다시 굽는다. 텔레그램 발송 없음.
 # Gemini 무료 한도를 텔레그램 다이제스트용으로 아끼기 위해 여기서는 LLM 없이(규칙 기반 노트) 생성.
+# 실행 시점: tick.yml 이 장중 30분마다 dispatch
 on:
-  schedule:
-    - cron: "*/30 0-6 * * 1-5"     # 09:00–15:30 KST 한국장
-    - cron: "*/30 14-21 * * 1-5"   # 23:00–06:30 KST 미국장 (서머타임 포함 커버)
   workflow_dispatch: {}
 
 permissions:

@@ -64,10 +64,15 @@ def update_screens() -> list[str]:
     return out
 
 
-def run_session(session: str, wait: bool = True, send: bool = True) -> int:
+def run_session(session: str, wait: bool = True, send: bool = True, force: bool = False) -> int:
     now = _now()
     if session == "auto":
         session = auto_session(now)
+    today = now.strftime("%Y-%m-%d")
+    done = A.session_done(today, session)
+    if done and not force:
+        print(f"[jobs] {today} {session} 이미 처리됨 ({done}) — 생략 (재발송은 force)")
+        return 0
     hh, mm = D.SESSIONS[session]["time"]
     target = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
     extra = update_screens() if session == "preopen" else []
@@ -77,13 +82,15 @@ def run_session(session: str, wait: bool = True, send: bool = True) -> int:
     dg = D.build(session, extra=extra, link=link)
     if session != "preopen" and not dg["kr_open"]:
         print(f"[jobs] 오늘 한국장 휴장 — {session} 발송 생략")
+        A.mark(today, session, "skipped-holiday")
         return 0
     if wait:
         _sleep_until(target, "발송")
     print(dg["telegram_html"])
-    if send:
-        T.send(dg["telegram_html"])
+    ok = T.send(dg["telegram_html"]) if send else False
     A.save(dg)
+    if send:
+        A.mark(today, session, "sent" if ok else "send-failed")
     if session == "close" and _now().weekday() == 4:  # 금요일: 주간 정리
         wk = D.weekly(A.index(), link=link)
         if wk:
@@ -115,6 +122,7 @@ def main(argv=None) -> int:
     s.add_argument("which", nargs="?", default="auto", choices=["auto", *D.SESSIONS])
     s.add_argument("--no-wait", action="store_true")
     s.add_argument("--no-send", action="store_true")
+    s.add_argument("--force", action="store_true", help="이미 발송한 세션도 다시 실행")
     a = sub.add_parser("alerts")
     a.add_argument("--dry", action="store_true")
     sub.add_parser("screens")
@@ -122,7 +130,7 @@ def main(argv=None) -> int:
     sub.add_parser("llmtest")
     ns = ap.parse_args(argv)
     if ns.cmd == "session":
-        return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send)
+        return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send, force=ns.force)
     if ns.cmd == "alerts":
         return run_alerts(ns.dry)
     if ns.cmd == "llmtest":

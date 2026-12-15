@@ -53,7 +53,7 @@ CORP_PAT = re.compile(
 # 클릭베이트/칼럼성 기사 제외 (Motley Fool 류)
 JUNK_PAT = re.compile(
     r"Prediction:|Here[’']s Why|Should (Be )?Buy|to Buy (Now|Right Now|in)|Millionaire|Billionaire|Forever|No-Brainer|"
-    r"Could Soar|Too Late to Buy|Best .{0,20}Stocks?|Stocks? to Watch|\?$", re.I)
+    r"Could Soar|Too Late to Buy|Best .{0,20}Stocks?|Stocks? to Watch|\bIs .{0,40}\ba Buy\b|I[’']m Watching|Here[’']s What|\?$", re.I)
 US_NAMES = {
     "NVDA": "Nvidia", "AAPL": "Apple", "MSFT": "Microsoft", "AMZN": "Amazon", "GOOGL": "Alphabet|Google",
     "META": "Meta", "TSLA": "Tesla", "AVGO": "Broadcom", "AMD": "AMD", "MU": "Micron", "TSM": "TSMC|Taiwan Semi",

@@ -28,6 +28,30 @@ KR_CHARTS = ["^KS11", "^KQ11", "^KS200", "KRW=X", "EWY"]
 PERIODS = ["1mo", "3mo", "6mo", "1y", "5y"]
 
 
+LLM_PATHS = ("/api/brief/overnight", "/api/kr/brief", "/api/color")  # LLM 이 쓰는 노트
+NOTES = ROOT / "archive" / "notes"
+
+
+def _note(p: str, data: dict) -> dict:
+    """LLM 노트 처리: LLM 이 쓴 노트는 저장, LLM 없이 돌 때(30분 갱신)는 18시간 이내 저장본을 재사용."""
+    f = NOTES / f"{key(p)}.json"
+    eng = str(data.get("engine", ""))
+    if eng and not eng.startswith("rule"):
+        NOTES.mkdir(parents=True, exist_ok=True)
+        saved = {**data, "_saved": dt.datetime.now(KST).isoformat(timespec="minutes")}
+        f.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
+        return data
+    try:
+        saved = json.loads(f.read_text(encoding="utf-8"))
+        t = dt.datetime.fromisoformat(saved.pop("_saved"))
+        if dt.datetime.now(KST) - t < dt.timedelta(hours=18):
+            saved["engine"] = f"{saved.get('engine')} · {t:%m/%d %H:%M} 작성"
+            return saved
+    except Exception:  # noqa: BLE001
+        pass
+    return data
+
+
 def key(path: str) -> str:
     """app.js 의 staticKey() 와 동일 규칙."""
     return re.sub(r"[^A-Za-z0-9]+", "_", path).strip("_")
@@ -56,7 +80,8 @@ def main() -> int:
         try:
             r = client.get(p)
             r.raise_for_status()
-            (OUT / "data" / f"{key(p)}.json").write_text(json.dumps(r.json(), ensure_ascii=False), encoding="utf-8")
+            data = _note(p, r.json()) if p in LLM_PATHS else r.json()
+            (OUT / "data" / f"{key(p)}.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             ok += 1
         except Exception as e:  # noqa: BLE001
             log.warning("export failed %s: %s", p, e)
@@ -67,6 +92,8 @@ def main() -> int:
 
     html = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
     html = html.replace("<head>", "<head>\n<script>window.STATIC_MODE = true;</script>", 1)
+    v = dt.datetime.now(KST).strftime("%Y%m%d%H%M")  # 브라우저 캐시 무효화: 배포마다 새 버전으로 인식
+    html = html.replace('static/app.js"', f'static/app.js?v={v}"').replace('static/style.css"', f'static/style.css?v={v}"')
     (OUT / "index.html").write_text(html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
     print(f"[export] {ok}/{len(paths)} endpoints → {OUT}")

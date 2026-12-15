@@ -106,6 +106,25 @@ def _call_ollama(task: str, payload: dict) -> str | None:
 
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
 _gemini_model_cache: dict = {}
+# 마지막으로 성공한 모델을 저장 → 다음 실행부터 바로 그 모델 사용 (타임아웃 나는 모델에서 시간 낭비 방지)
+from pathlib import Path as _Path
+_GOOD_MODEL_FILE = _Path(__file__).resolve().parents[2] / "archive" / "llm_model.json"
+
+
+def _good_model() -> str | None:
+    try:
+        return json.loads(_GOOD_MODEL_FILE.read_text(encoding="utf-8")).get("gemini")
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _save_good_model(m: str) -> None:
+    try:
+        if _good_model() != m:
+            _GOOD_MODEL_FILE.parent.mkdir(parents=True, exist_ok=True)
+            _GOOD_MODEL_FILE.write_text(json.dumps({"gemini": m}), encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _version_key(mid: str):
@@ -136,6 +155,9 @@ def gemini_models() -> list[str]:
     except Exception as e:  # noqa: BLE001
         log.info("gemini model list failed: %s", e)
     out = out or ["gemini-flash-latest"]
+    good = _good_model()
+    if good and good in out:
+        out = [good] + [x for x in out if x != good]
     _gemini_model_cache["list"] = out
     log.info("Gemini model candidates: %s", out)
     return out
@@ -160,6 +182,7 @@ def _call_gemini(task: str, payload: dict) -> tuple[str | None, str]:
             txt = _call_openai_compat(GEMINI_BASE, GEMINI_API_KEY, m, task, payload,
                                       extra={"reasoning_effort": "low"}, timeout=60, retries_5xx=1)
             if txt:
+                _save_good_model(m)
                 if _gemini_model_cache.get("list", [m])[0] != m:  # 성공한 모델을 다음 호출부터 우선
                     _gemini_model_cache["list"] = [m] + [x for x in _gemini_model_cache["list"] if x != m]
                 return txt, f"gemini:{m}"

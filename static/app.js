@@ -57,8 +57,8 @@ const newsList = (items) => (items || []).map((n) => `
   <div class="meta">${esc(n.source)} · ${timeAgo(n.published)}</div>
   ${n.summary ? `<div class="sum">${esc(n.summary)}</div>` : ""}</li>`).join("") || '<li class="mute">뉴스 없음</li>';
 
-const tiles = (rows) => rows.map((r) => `
-  <div class="tile"><div class="n">${esc(r.name)}</div>
+const tiles = (rows) => rows.filter((r) => r.last != null).map((r) => `
+  <div class="tile" data-s="${esc(r.symbol)}"><div class="n">${esc(r.name)}</div>
   <div class="v">${num(r.last)}</div>
   <div class="c">${pct(r.chg_pct)} <span class="mute">5D</span> ${pct(r.chg_5d_pct, 1)}</div>${spark(r.spark, 140, 26)}</div>`).join("");
 
@@ -167,7 +167,7 @@ async function loadUS(symbols) {
     .catch((e) => ($("#us-street").innerHTML = `<p class="warn">${e}</p>`));
   api("/api/us/overview").then((o) => {
     $("#us-indices").innerHTML = tiles(o.indices);
-    document.querySelectorAll("#us-indices .tile").forEach((t, i) => (t.onclick = () => usChartGo(o.indices[i].symbol)));
+    document.querySelectorAll("#us-indices .tile").forEach((t) => (t.onclick = () => usChartGo(t.dataset.s)));
     $("#us-macro").innerHTML = mini(o.macro);
     $("#us-sectors").innerHTML = mini(o.sectors);
     $("#us-proxies").innerHTML = mini([...o.korea_proxies, ...o.futures]);
@@ -229,7 +229,7 @@ async function loadKR() {
   api("/api/kr/overview").then((o) => {
     const kt = [...o.indices, ...o.fx];
     $("#kr-indices").innerHTML = tiles(kt);
-    document.querySelectorAll("#kr-indices .tile").forEach((t, i) => (t.onclick = () => krChartGo(kt[i].symbol)));
+    document.querySelectorAll("#kr-indices .tile").forEach((t) => (t.onclick = () => krChartGo(t.dataset.s)));
     let h = "";
     for (const [mkt, rows] of Object.entries(o.market_flows || {})) {
       if (!rows.length) continue;

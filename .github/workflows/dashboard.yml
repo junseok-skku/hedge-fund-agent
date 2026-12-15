@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     env:
       TZ: Asia/Seoul
       KRX_ID: ${{ secrets.KRX_ID }}
@@ -44,4 +44,10 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
-        continue-on-error: true   # 세션 배포와 겹치면 다음 회차에 반영
+        continue-on-error: true
+      - name: Retry deploy (GitHub 일시 오류 대비)
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4

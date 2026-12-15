@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 120
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     env:
       TZ: Asia/Seoul
       # LLM (무료): Gemini API 키가 있으면 자동 사용. 없으면 규칙 기반.
@@ -69,6 +69,8 @@ jobs:
           if [ "${{ inputs.session }}" = "llmtest" ]; then python -m app.jobs llmtest; exit $?; fi
           python -m app.jobs session "${{ inputs.session || 'auto' }}" $ARGS
 
+      - name: Build dashboard snapshot (LLM 노트 작성·저장 → 30분 갱신 때 재사용)
+        run: python -m app.export
       - name: Commit archive
         run: |
           git config user.name "hf-agent-bot"
@@ -85,10 +87,6 @@ jobs:
           done
           echo "::error::archive push failed"; exit 1
 
-      - name: Build dashboard snapshot
-        env:
-          NO_LLM: "1"   # LLM 은 텔레그램 다이제스트에만 사용 (대시보드 상세 노트는 규칙 기반)
-        run: python -m app.export
       - uses: actions/configure-pages@v5
         continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
@@ -98,3 +96,9 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v4
         continue-on-error: true
+      - name: Retry deploy (GitHub 일시 오류 대비)
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4

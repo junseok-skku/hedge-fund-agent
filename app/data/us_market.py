@@ -32,6 +32,19 @@ def history(symbols: tuple[str, ...], period: str = "1y") -> dict[str, pd.DataFr
                 out[s] = df
         except KeyError:
             continue
+    # yfinance 병렬 다운로드 중 내부 캐시 잠금('database is locked') 등으로 빠진 심볼은 한 번 더 순차 재시도
+    missing = [s for s in symbols if s not in out]
+    if missing and len(missing) <= 40:
+        for s in missing:
+            try:
+                df = yf.download(s, period=period, interval="1d", auto_adjust=False, progress=False, threads=False)
+                if isinstance(df.columns, pd.MultiIndex):
+                    df.columns = df.columns.get_level_values(0)
+                df = df.dropna(subset=["Close"])
+                if not df.empty:
+                    out[s] = df
+            except Exception as e:  # noqa: BLE001
+                log.info("retry download failed %s: %s", s, e)
     return out
 
 

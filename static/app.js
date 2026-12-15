@@ -5,7 +5,8 @@ const staticKey = (p) => p.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, ""
 const api = async (p, opt) => {
   if (STATIC) {
     if (opt && opt.method === "POST") return {};
-    const r = await fetch(`data/${staticKey(p)}.json`, { cache: "no-store" });
+    // 내보낼 때(Python)는 원래 경로 기준으로 파일명을 만들므로, URL 인코딩(^ → %5E 등)을 풀고 키를 계산
+    const r = await fetch(`data/${staticKey(decodeURIComponent(p))}.json`, { cache: "no-store" });
     if (!r.ok) throw new Error("스냅샷에 없는 데이터 (PC 버전에서 확인)");
     return r.json();
   }

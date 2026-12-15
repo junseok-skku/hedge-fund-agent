@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+import re
 
 from . import config as C
 from . import service as S
@@ -229,6 +230,40 @@ DATA:
 """
 
 
+_NUM = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?")
+
+
+def _nums(text: str) -> set[str]:
+    out = set()
+    for t in _NUM.findall(text or ""):
+        try:
+            v = abs(float(t.replace(",", "").lstrip("+")))
+        except ValueError:
+            continue
+        out.add(f"{v:.2f}")
+    return out
+
+
+def _allowed(*sources) -> set[str]:
+    """DATA/DRAFT 에 있는 숫자 + 반올림 변형(정수·소수 1~2자리). 10 미만 정수는 항상 허용(순번·'3일' 등)."""
+    ok = {f"{i:.2f}" for i in range(10)}
+    for src in sources:
+        for t in _NUM.findall(src or ""):
+            try:
+                v = abs(float(t.replace(",", "").lstrip("+")))
+            except ValueError:
+                continue
+            for nd in (0, 1, 2):
+                ok.add(f"{round(v, nd):.2f}")
+            ok.add(f"{round(v * 100):.2f}")  # 10Y 0.05 → 5bp 같은 단위 변환
+    return ok
+
+
+def verify_numbers(lines: list[str], allowed: set[str]) -> list[bool]:
+    """LLM 문장 속 숫자가 모두 데이터에 있는지 (환각 수치 차단)."""
+    return [_nums(x) <= allowed for x in lines]
+
+
 def _parse_llm(txt: str) -> tuple[str | None, list[str], str | None]:
     call, tk, view = None, [], None
     for line in (txt or "").splitlines():
@@ -260,8 +295,25 @@ def build(session: str, extra: list[str] | None = None, link: str | None = None)
                "headlines": [n["title"] for n in (d["us_news"][:12] + d["kr_news"][:12])]}
     txt, engine = call_llm(DIGEST_TASK.format(title=title, draft=draft), payload)
     call, tk, view = _parse_llm(txt) if txt else (None, [], None)
+    if tk:  # 수치 검증: 데이터에 없는 숫자가 들어간 문장은 버리고 규칙 기반 문장으로 대체
+        import json as _json
+        allowed = _allowed(draft, _json.dumps(payload, ensure_ascii=False, default=str))
+        ok = verify_numbers(tk, allowed)
+        bad = ok.count(False) + (0 if not call or verify_numbers([call], allowed)[0] else 1)
+        if bad:
+            log.warning("LLM 수치 검증 실패 %d건 → 해당 문장 제외", bad)
+        tk = [x for x, good in zip(tk, ok) if good]
+        if call and not verify_numbers([call], allowed)[0]:
+            call = None
+        if view and not verify_numbers([view], allowed)[0]:
+            view = None
+        if len(tk) < 2:  # 남은 게 거의 없으면 규칙 기반으로
+            tk, call, view = [], None, None
+            engine = f"rule-based ({engine} 수치 검증 실패)"
+        elif bad:
+            engine = f"{engine} · 검증 {bad}건 제외"
     if not tk:
-        tk, engine = rule_tk, "rule-based" if not txt else engine
+        tk, engine = rule_tk, engine if engine.startswith("rule") else "rule-based"
     if not call:
         call = rule_tk[0]
         if tk is rule_tk and len(tk) > 1:  # 콜과 1번 takeaway 중복 방지

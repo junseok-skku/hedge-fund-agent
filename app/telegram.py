@@ -87,8 +87,10 @@ def post_welcome() -> bool:
         try:
             pin = (requests.get(f"{_api()}/getChat", params={"chat_id": target}, timeout=20)
                    .json().get("result", {}).get("pinned_message") or {})
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            print(f"[telegram] getChat 오류: {e}")
             pin = {}
+        print(f"[telegram] pinned now: message {pin.get('message_id')} ({(pin.get('text') or '')[:20]!r})")
         if "환영합니다" in (pin.get("text") or ""):
             e = requests.post(f"{_api()}/editMessageText", timeout=20, data={
                 "chat_id": target, "message_id": pin["message_id"], "text": text, "parse_mode": "HTML",
@@ -110,6 +112,14 @@ def post_welcome() -> bool:
             "chat_id": target, "message_id": mid, "disable_notification": "true"})
         print(f"[telegram] pin → {'ok' if p.ok else 'failed: ' + p.text[:200]}")
     return ok_all
+
+
+def delete_channel_messages(ids: list[int]) -> None:
+    """채널에서 봇이 올린 글 삭제 (예: 예전 환영 메시지)."""
+    for target in [t for t in targets() if _is_channel(t)]:
+        for mid in ids:
+            r = requests.post(f"{_api()}/deleteMessage", timeout=20, data={"chat_id": target, "message_id": mid})
+            print(f"[telegram] delete {target} message {mid} → {'ok' if r.ok else r.text[:150]}")
 
 
 def find_channels() -> list[tuple[str, str, str]]:

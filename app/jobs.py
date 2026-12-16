@@ -131,17 +131,27 @@ def main(argv=None) -> int:
     sub.add_parser("tgtest")
     sub.add_parser("tgfind")
     sub.add_parser("tgwelcome")
+    d_ = sub.add_parser("tgdelete")
+    d_.add_argument("ids", nargs="*", type=int)
     ns = ap.parse_args(argv)
     if ns.cmd == "session":
         return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send, force=ns.force)
     if ns.cmd == "alerts":
         return run_alerts(ns.dry)
+    if ns.cmd == "tgdelete":  # 채널에서 봇이 올린 글 삭제
+        T.delete_channel_messages(ns.ids)
+        return 0
     if ns.cmd == "tgwelcome":  # 채널 환영 메시지 올리고 고정
         return 0 if T.post_welcome() else 1
     if ns.cmd == "tgfind":  # 봇이 관리자로 추가된 채널/그룹의 chat id 찾기 (비공개 채널용)
         found = T.find_channels()
         for cid, kind, title in found:
             print(f"[tgfind] {kind} id={cid} title={title}")
+        for t in T.targets():
+            if t.startswith(("-", "@")):
+                r = T.requests.get(f"{T._api()}/getChat", params={"chat_id": t}, timeout=20).json()
+                pin = (r.get("result") or {}).get("pinned_message") or {}
+                print(f"[tgfind] {t} ok={r.get('ok')} pinned={pin.get('message_id')} {(pin.get('text') or '')[:25]!r} {r.get('description', '')}")
         if not found:
             print("[tgfind] 채널을 못 찾음: 봇을 채널 관리자로 추가한 뒤(24시간 이내) 채널에 아무 글이나 하나 올리고 다시 실행")
         return 0

@@ -131,6 +131,7 @@ def main(argv=None) -> int:
     sub.add_parser("tgtest")
     sub.add_parser("tgfind")
     sub.add_parser("tgwelcome")
+    sub.add_parser("dataprobe")
     rp = sub.add_parser("tgrepost")
     rp.add_argument("date")
     rp.add_argument("session")
@@ -154,6 +155,23 @@ def main(argv=None) -> int:
         ampm = "오전" if hh < 12 else "낮" if hh == 12 else "오후"
         note = f"📌 <i>채널 개설 전, {when} {ampm} {hh if hh <= 12 else hh - 12}시에 나간 {e.get('title', '')} 입니다.</i>"
         return 0 if T.send(note + "\n\n" + D.entry_html(e, link=T.pages_url() or None), channels_only=True) else 1
+    if ns.cmd == "dataprobe":  # 원/달러·EWY 등 원본 시세 점검용 (데이터 이상치 조사)
+        import yfinance as yf
+        from .data import us_market as US
+        syms = ("KRW=X", "EWY", "^KS11", "^KQ11")
+        hist = US.history(syms, "3mo")
+        for sym in syms:
+            df = hist.get(sym)
+            print(f"[probe] {sym} via history(): " + ("none" if df is None else df["Close"].tail(6).round(2).to_string().replace("\n", " | ")))
+            try:
+                t = yf.Ticker(sym)
+                h = t.history(period="10d", interval="1d", auto_adjust=False)["Close"].tail(6).round(2)
+                print(f"[probe] {sym} via Ticker.history: " + h.to_string().replace("\n", " | "))
+                fi = t.fast_info
+                print(f"[probe] {sym} fast_info last={fi.get('lastPrice')} prev={fi.get('previousClose')} regPrev={fi.get('regularMarketPreviousClose')}")
+            except Exception as e:  # noqa: BLE001
+                print(f"[probe] {sym} ticker failed: {e}")
+        return 0
     if ns.cmd == "tgwelcome":  # 채널 환영 메시지 올리고 고정
         return 0 if T.post_welcome() else 1
     if ns.cmd == "tgfind":  # 봇이 관리자로 추가된 채널/그룹의 chat id 찾기 (비공개 채널용)

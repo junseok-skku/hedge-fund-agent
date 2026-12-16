@@ -141,7 +141,7 @@ def us_screens() -> dict:
                 f"SI {_fmt(r['si'])}% float, DTC {_fmt(r['dtc'])}일, 1M {_fmt(r['ret_1m'])}%")),
         },
         "Street Revision": {
-            "desc": "셀사이드 모멘텀: 메이저 하우스 최근 60일 상향·개시·목표가 상향 + 컨센서스 목표가 괴리 (Yahoo 무료 데이터는 수 주 지연)",
+            "desc": "셀사이드 모멘텀: 메이저 하우스 최근 60일 상향·개시·목표가 상향 + 컨센서스 목표가 괴리 (투자의견 변경은 수 주 늦게 반영될 수 있음)",
             "picks": _rows(df.assign(_ups=pd.to_numeric(df.get("major_ups"), errors="coerce").fillna(0))
                            .query("_ups > 0 and (upside != upside or upside <= 60)")  # 괴리 60%↑ = 분할 등 데이터 오류 가능
                            .sort_values(["_ups", "upside"], ascending=False).head(8), lambda r: (

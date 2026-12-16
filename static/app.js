@@ -1,6 +1,16 @@
 // Hedge Fund Agent dashboard — vanilla JS, 빌드 불필요
 const $ = (s) => document.querySelector(s);
 const STATIC = !!window.STATIC_MODE; // GitHub Pages 스냅샷 모드
+// 운영자 모드: 주소 뒤에 ?me=1 을 붙여 한 번 열면 그 기기에서 출처·엔진 등 내부 정보가 보임 (?me=0 으로 해제)
+const OWNER = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get("me");
+    if (q === "1") localStorage.setItem("hf_owner", "1");
+    if (q === "0") localStorage.removeItem("hf_owner");
+    return localStorage.getItem("hf_owner") === "1";
+  } catch (e) { return false; }
+})();
+document.documentElement.classList.toggle("owner", OWNER);
 const staticKey = (p) => p.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 const api = async (p, opt) => {
   if (STATIC) {
@@ -239,15 +249,15 @@ async function loadKR() {
         ["외국인합계", "기관합계", "개인", "기타법인"].map((k) => bar(k.replace("합계", ""), last[k] || 0, mx, null, true)).join("") +
         `<div class="mute" style="font-size:11px">외국인 5일 누적: ${eok(rows.slice(-5).reduce((s, r) => s + (r["외국인합계"] || 0), 0))}억</div></div>`;
     }
-    $("#kr-flows").innerHTML = h || `<p class="warn">수급 데이터 없음 — .env 에 KRX_ID / KRX_PW (data.krx.co.kr 계정) 설정 필요</p>`;
+    $("#kr-flows").innerHTML = h || `<p class="warn">수급 데이터 없음${OWNER ? " — .env 에 KRX_ID / KRX_PW (data.krx.co.kr 계정) 설정 필요" : ""}</p>`;
     const tb = (d) => d && d.buy ? `<table><tr><th>순매수</th><th class="num">억</th><th>순매도</th><th class="num">억</th></tr>` +
       d.buy.map((b, i) => `<tr><td>${esc(b.name)}</td><td class="num">${eok(b.net_buy_eok)}</td><td>${esc(d.sell[i]?.name)}</td><td class="num">${eok(d.sell[i]?.net_buy_eok)}</td></tr>`).join("") + "</table>"
-      : '<p class="warn">데이터 없음 (KRX 로그인 필요)</p>';
+      : `<p class="warn">데이터 없음${OWNER ? " (KRX 로그인 필요)" : ""}</p>`;
     $("#kr-foreign").innerHTML = tb(o.foreign_top);
     $("#kr-inst").innerHTML = tb(o.inst_top);
   }).catch((e) => ($("#kr-indices").innerHTML = `<div class="warn">${e}</div>`));
 
-  $("#kr-wl").innerHTML = '<tr><td class="mute">수급·공매도 분석 중… (KRX 조회로 30초 이상 걸릴 수 있음)</td></tr>';
+  $("#kr-wl").innerHTML = '<tr><td class="mute">수급·공매도 분석 중… (30초 이상 걸릴 수 있음)</td></tr>';
   api("/api/kr/watchlist").then((rows) => {
     $("#kr-wl").innerHTML = `<tr><th>종목</th><th class="num">가격</th><th class="num">1D</th><th class="num">5D</th><th class="num">Vol x</th><th class="num">외국인 1D(억)</th><th class="num">외국인 5D</th><th class="num">연속</th><th class="num">기관 1D</th><th class="num">금투</th><th class="num">개인</th><th class="num">공매도잔고 Δ5D</th><th>30D</th><th>Flow Read</th></tr>` +
       rows.map((r) => { const f = r.flows || {}; return `<tr class="krrow">
@@ -283,7 +293,7 @@ async function openEntry(date, session) {
   $("#drawer").classList.remove("hidden");
   try {
     const e = await api(`/api/archive/${date}/${session}`);
-    $("#drawer-body").innerHTML = `<div class="mute">${esc(e.generated)} · ${esc(e.engine)}</div>` + md(e.markdown);
+    $("#drawer-body").innerHTML = `<div class="mute">${esc(e.generated)}${OWNER ? " · " + esc(e.engine) : ""}</div>` + md(e.markdown);
   } catch (err) { $("#drawer-body").innerHTML = `<p class="warn">${err}</p>`; }
 }
 

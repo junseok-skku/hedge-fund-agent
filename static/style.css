@@ -91,3 +91,7 @@ details.card > summary { list-style: none; margin-bottom: 0; } details.card[open
 #ar-table td.label { min-width: 360px; }
 @media (max-width: 700px) { .sc-grid { grid-template-columns: 1fr; } #ar-table td.label { min-width: 240px; } }
 @media (max-width: 700px) { #ar-table th:nth-child(3), #ar-table td:nth-child(3) { display: none; } #ar-table td.label { min-width: 200px; } }
+
+/* 운영자 모드(?me=1)에서만 보이는 내부 정보(출처·엔진), 일반 방문자용 문구 */
+html:not(.owner) .ownly { display: none !important; }
+html.owner .pubonly { display: none !important; }

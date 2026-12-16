@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Hedge Fund Agent · Agency S&T Desk</title>
+<title>J’s Market Color · S&amp;T Desk</title>
 <link rel="stylesheet" href="static/style.css" />
 </head>
 <body>
 <header>
-  <div class="brand">HF AGENT <span>· Agency S&amp;T Desk</span></div>
+  <div class="brand">J’S MARKET COLOR <span>· S&amp;T Desk</span></div>
   <nav>
     <button data-tab="color" class="active">① Market Color</button>
     <button data-tab="archive">② Archive</button>
@@ -28,7 +28,7 @@
   <section id="tab-overnight" class="tab">
     <div class="grid two">
       <div class="card">
-        <div class="card-h">Overnight Desk Note <span id="on-engine" class="pill"></span></div>
+        <div class="card-h">Overnight Desk Note <span id="on-engine" class="pill ownly"></span></div>
         <div id="implied" class="implied"></div>
         <div id="on-note" class="note loading">노트 생성 중… (첫 로딩은 30초~1분 소요)</div>
       </div>
@@ -63,7 +63,8 @@
     <div class="card">
       <div class="card-h">Street Research — 외국계 메이저 하우스 (최근 30일, 워치리스트)</div>
       <div id="us-street"></div>
-      <p class="hint">출처: Yahoo Finance 투자의견 변경 이력 (GS/MS/JPM/BofA/Citi/UBS/Barclays/DB/Jefferies/Bernstein/HSBC/Nomura/Macquarie 등만 필터). 리포트 원문은 유료라 투자의견·목표가 변경만 제공.</p>
+      <p class="hint pubonly">GS · MS · JPM · BofA · Citi · UBS 등 외국계 메이저 하우스의 투자의견·목표가 변경만 정리 (리포트 원문 제외).</p>
+      <p class="hint ownly">출처: Yahoo Finance 투자의견 변경 이력 (GS/MS/JPM/BofA/Citi/UBS/Barclays/DB/Jefferies/Bernstein/HSBC/Nomura/Macquarie 등만 필터). 리포트 원문은 유료라 투자의견·목표가 변경만 제공.</p>
     </div>
   </section>
 
@@ -86,7 +87,7 @@
     </div>
     <div class="grid two">
       <div class="card">
-        <div class="card-h">Korea Desk Note <span id="kr-engine" class="pill"></span></div>
+        <div class="card-h">Korea Desk Note <span id="kr-engine" class="pill ownly"></span></div>
         <div id="kr-note" class="note loading">노트 생성 중…</div>
       </div>
       <div class="card"><div class="card-h">국내 증시 뉴스</div><ul id="kr-news" class="news"></ul></div>
@@ -101,12 +102,12 @@
   <section id="tab-color" class="tab active">
     <div class="color-card">
       <div class="card">
-        <div class="card-h"><span id="dg-date">Today's Color</span> <span id="dg-engine" class="pill"></span>
+        <div class="card-h"><span id="dg-date">Today's Color</span> <span id="dg-engine" class="pill ownly"></span>
           <div class="seg" id="dg-sess"></div><button id="dg-copy" class="small">Copy</button></div>
         <div id="dg-note" class="note loading">불러오는 중…</div>
       </div>
       <details class="card" id="color-more">
-        <summary class="card-h" style="cursor:pointer">Full Desk Note — 미국·한국 전체 데이터 기반 상세 컬러 <span id="color-engine" class="pill"></span>
+        <summary class="card-h" style="cursor:pointer">Full Desk Note — 미국·한국 전체 데이터 기반 상세 컬러 <span id="color-engine" class="pill ownly"></span>
           <button id="color-copy" class="small">Copy</button></summary>
         <div id="color-note" class="note loading">펼치면 불러옵니다</div>
       </details>
@@ -125,7 +126,7 @@
     <div class="card">
       <div class="card-h">Timeline — 그날 어떻게 해석했나 <div class="seg" id="ar-sess"></div></div>
       <table id="ar-table" class="wl"></table>
-      <p class="hint">행 클릭 → 그 세션 전문. 매 세션 결과는 GitHub repo 의 archive/ 폴더에도 누적 저장됩니다.</p>
+      <p class="hint">행 클릭 → 그 세션 전문.<span class="ownly"> 매 세션 결과는 GitHub repo 의 archive/ 폴더에도 누적 저장됩니다.</span></p>
     </div>
   </section>
 
@@ -133,7 +134,8 @@
   <section id="tab-screener" class="tab">
     <div class="card">
       <div class="card-h">HF 스타일별 스크리닝 <span id="sc-asof" class="pill"></span><div class="seg" id="sc-mkt"></div></div>
-      <p class="hint" style="margin:0">US: 가격·펀더멘털·공매도·목표가 = Yahoo Finance(yfinance) · KR: 가격 = Yahoo, PER/PBR/EPS/BPS·외국인 순매수·공매도 잔고 = KRX(pykrx).
+      <p class="hint pubonly" style="margin:0">유니버스: US 대형주 ~120 / KR KOSPI200+KOSDAQ150. 매일 아침 갱신. 종목명 클릭 → 상세 시세.</p>
+      <p class="hint ownly" style="margin:0">US: 가격·펀더멘털·공매도·목표가 = Yahoo Finance(yfinance) · KR: 가격 = Yahoo, PER/PBR/EPS/BPS·외국인 순매수·공매도 잔고 = KRX(pykrx).
         유니버스: US 대형주 ~120 / KR KOSPI200+KOSDAQ150. 매일 아침 갱신. 종목명 클릭 → 네이버 증권 / Yahoo.</p>
     </div>
     <div id="sc-body" class="sc-grid"></div>

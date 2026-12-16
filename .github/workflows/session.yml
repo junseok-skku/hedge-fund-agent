@@ -8,7 +8,7 @@ on:
       session:
         description: "세션 (auto = 지금 시각 기준, screens = 스크리너만 갱신)"
         type: choice
-        options: [auto, preopen, lunch, close, screens, llmtest]
+        options: [auto, preopen, lunch, close, screens, llmtest, tgtest]
         default: auto
       wait:
         description: "정각까지 기다렸다가 발송"
@@ -67,11 +67,14 @@ jobs:
           if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
           if [ "${{ inputs.session }}" = "screens" ]; then python -m app.jobs screens; exit 0; fi
           if [ "${{ inputs.session }}" = "llmtest" ]; then python -m app.jobs llmtest; exit $?; fi
+          if [ "${{ inputs.session }}" = "tgtest" ]; then python -m app.jobs tgtest; exit $?; fi
           python -m app.jobs session "${{ inputs.session || 'auto' }}" $ARGS
 
       - name: Build dashboard snapshot (LLM 노트 작성·저장 → 30분 갱신 때 재사용)
+        if: inputs.session != 'tgtest'
         run: python -m app.export
       - name: Commit archive
+        if: inputs.session != 'tgtest'
         run: |
           git config user.name "hf-agent-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -88,12 +91,15 @@ jobs:
           echo "::error::archive push failed"; exit 1
 
       - uses: actions/configure-pages@v5
+        if: inputs.session != 'tgtest'
         continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
+        if: inputs.session != 'tgtest'
         continue-on-error: true
         with:
           path: site
       - id: deploy
+        if: inputs.session != 'tgtest'
         uses: actions/deploy-pages@v4
         continue-on-error: true
       - name: Retry deploy (GitHub 일시 오류 대비)

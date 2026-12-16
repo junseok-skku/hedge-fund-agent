@@ -128,11 +128,16 @@ def main(argv=None) -> int:
     sub.add_parser("screens")
     sub.add_parser("weekly")
     sub.add_parser("llmtest")
+    sub.add_parser("tgtest")
     ns = ap.parse_args(argv)
     if ns.cmd == "session":
         return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send, force=ns.force)
     if ns.cmd == "alerts":
         return run_alerts(ns.dry)
+    if ns.cmd == "tgtest":  # 채널/친구 추가 후 연결 확인용
+        ok = T.send("✅ <b>Desk Market Color</b> 연결 테스트\n매일 평일 08:00 Pre-Open · 12:00 Lunch · 16:00 Close 에 마켓 칼라가 올라옵니다.\n"
+                    + (f'<a href="{T.pages_url()}">대시보드 보기</a>' if T.pages_url() else ""), silent=True)
+        return 0 if ok else 1
     if ns.cmd == "llmtest":
         from .analysis.desk_llm import call_llm
         t0 = time.monotonic()

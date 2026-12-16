@@ -158,7 +158,7 @@ def main(argv=None) -> int:
     if ns.cmd == "dataprobe":  # 원/달러·EWY 등 원본 시세 점검용 (데이터 이상치 조사)
         import yfinance as yf
         from .data import us_market as US
-        syms = ("KRW=X", "EWY", "^KS11", "^KQ11")
+        syms = ("KRW=X", "EWY", "^KS11", "^GSPC", "SPY", "NVDA", "005930.KS", "ES=F", "^TNX")
         hist = US.history(syms, "3mo")
         for sym in syms:
             df = hist.get(sym)
@@ -168,7 +168,8 @@ def main(argv=None) -> int:
                 h = t.history(period="10d", interval="1d", auto_adjust=False)["Close"].tail(6).round(2)
                 print(f"[probe] {sym} via Ticker.history: " + h.to_string().replace("\n", " | "))
                 fi = t.fast_info
-                print(f"[probe] {sym} fast_info last={fi.get('lastPrice')} prev={fi.get('previousClose')} regPrev={fi.get('regularMarketPreviousClose')}")
+                t0 = time.monotonic()
+                print(f"[probe] {sym} fast_info last={fi.get('lastPrice')} prev={fi.get('previousClose')} regPrev={fi.get('regularMarketPreviousClose')} ({time.monotonic() - t0:.1f}s)")
             except Exception as e:  # noqa: BLE001
                 print(f"[probe] {sym} ticker failed: {e}")
         return 0

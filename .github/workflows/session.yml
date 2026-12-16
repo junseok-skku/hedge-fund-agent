@@ -50,7 +50,7 @@ jobs:
       KRX_PW: ${{ secrets.KRX_PW }}
       KRX_OPENAPI_KEY: ${{ secrets.KRX_OPENAPI_KEY || secrets.KRX_OPENAPI }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TG_BOT_TKN }}
-      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '930798173' }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '930798173,-1005825971754' }}  # 본인 + 비공개 채널(J’s market color)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

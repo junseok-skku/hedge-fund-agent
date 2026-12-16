@@ -139,6 +139,8 @@ def korea_implied(macro: list[dict], proxies: list[dict]) -> dict:
     fx = next((r for r in macro if r["symbol"] == "KRW=X"), {}).get("chg_pct")
     if ewy is None or fx is None:
         return {}
+    if abs(ewy) > 8 or abs(fx) > 3:  # 분배락·시세 오류 등 비정상 값 → 예상치 생략 (2026-12-16 EWY -14% 이상치)
+        return {"note": f"EWY {ewy:+.1f}% / USDKRW {fx:+.2f}% 비정상 변동 → implied 생략"}
     return {
         "ewy_pct": ewy, "usdkrw_pct": fx,
         "kospi_implied_pct": ((1 + ewy / 100) * (1 + fx / 100) - 1) * 100,

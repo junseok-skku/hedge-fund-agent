@@ -140,7 +140,7 @@ def find_channels() -> list[tuple[str, str, str]]:
     return list(out.values())
 
 
-def send(text_html: str, silent: bool = False) -> bool:
+def send(text_html: str, silent: bool = False, channels_only: bool = False) -> bool:
     """HTML 메시지 발송 (4096자 제한 → 자동 분할, HTML 파싱 실패 시 plain text 재시도)."""
     if not _token():
         print("[telegram] TELEGRAM_BOT_TOKEN 미설정 — 발송 생략")
@@ -150,6 +150,8 @@ def send(text_html: str, silent: bool = False) -> bool:
     if not tg:
         print("[telegram] chat id 없음 — 봇에게 /start 를 먼저 보내세요.")
         return False
+    if channels_only:
+        tg = [t for t in tg if _is_channel(t)]
     ok_all = True
     for target in tg:
         body = text_html

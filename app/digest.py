@@ -340,6 +340,34 @@ def build(session: str, extra: list[str] | None = None, link: str | None = None)
             "metrics": m, "telegram_html": tg, "markdown": md, "kr_open": kr_traded_today(d["kr_ov"])}
 
 
+def _md_to_html(md: str) -> str:
+    import html
+    s = html.escape(md, quote=False)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"(?<![\w])_(.+?)_(?![\w])", r"<i>\1</i>", s)
+    return re.sub(r"(?m)^- ", "• ", s)
+
+
+def entry_html(e: dict, link: str | None = None) -> str:
+    """아카이브 항목 → 텔레그램 HTML. 저장된 원문이 있으면 그대로, 없으면(2026-12-16 이전) 같은 형식으로 재구성."""
+    import html
+    if e.get("telegram_html"):
+        return e["telegram_html"]
+    now = dt.datetime.fromisoformat(e["generated"])
+    H = [f"<b>{e['title']}</b> | {now:%m/%d}({WD[now.weekday()]}) {now:%H:%M}", "━━━━━━━━━━━━",
+         f"🎯 <b>{html.escape(e.get('call') or '')}</b>  <i>[{(e.get('metrics') or {}).get('regime', '')}]</i>", "",
+         "<b>📌 Key Takeaways</b>"]
+    H += [f"{i}. {html.escape(x)}" for i, x in enumerate(e.get("takeaways") or [], 1)]
+    if e.get("view"):
+        H += ["", f"💬 <i>{html.escape(e['view'])}</i>"]
+    md = e.get("markdown") or ""
+    if "### Detail\n" in md:
+        H += ["", _md_to_html(md.split("### Detail\n", 1)[1]).strip()]
+    if link:
+        H += ["", f'👉 <a href="{html.escape(link)}#color">대시보드</a> · <a href="{html.escape(link)}#archive">아카이브</a> · <a href="{html.escape(link)}#screener">스크리너</a>']
+    return "\n".join(H)
+
+
 def _strip_html(s: str) -> str:
     import html
     import re

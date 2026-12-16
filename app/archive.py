@@ -41,7 +41,7 @@ def index() -> list[dict]:
 
 def save(dg: dict) -> dict:
     """digest.build() 결과 저장. 같은 날짜·세션은 덮어쓴다."""
-    full = {k: v for k, v in dg.items() if k != "telegram_html"}
+    full = dict(dg)  # telegram_html 도 저장 (나중에 채널 재전송용)
     _write(entry_path(dg["date"], dg["session"]), full)
     m = dg.get("metrics") or {}
     row = {"date": dg["date"], "session": dg["session"], "title": dg["title"], "generated": dg["generated"],

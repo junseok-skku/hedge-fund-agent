@@ -131,6 +131,9 @@ def main(argv=None) -> int:
     sub.add_parser("tgtest")
     sub.add_parser("tgfind")
     sub.add_parser("tgwelcome")
+    rp = sub.add_parser("tgrepost")
+    rp.add_argument("date")
+    rp.add_argument("session")
     d_ = sub.add_parser("tgdelete")
     d_.add_argument("ids", nargs="*", type=int)
     ns = ap.parse_args(argv)
@@ -141,6 +144,16 @@ def main(argv=None) -> int:
     if ns.cmd == "tgdelete":  # 채널에서 봇이 올린 글 삭제
         T.delete_channel_messages(ns.ids)
         return 0
+    if ns.cmd == "tgrepost":  # 아카이브 세션을 채널에만 다시 올림 (맨 위에 안내 한 줄)
+        e = A.load(ns.date, ns.session)
+        if not e:
+            print(f"[tgrepost] {ns.date} {ns.session} 없음")
+            return 1
+        hh, mm = D.SESSIONS[ns.session]["time"] if ns.session in D.SESSIONS else (16, 0)
+        when = "오늘" if ns.date == _now().strftime("%Y-%m-%d") else f"{ns.date[5:7]}/{ns.date[8:]}"
+        ampm = "오전" if hh < 12 else "낮" if hh == 12 else "오후"
+        note = f"📌 <i>채널 개설 전, {when} {ampm} {hh if hh <= 12 else hh - 12}시에 나간 {e.get('title', '')} 입니다.</i>"
+        return 0 if T.send(note + "\n\n" + D.entry_html(e, link=T.pages_url() or None), channels_only=True) else 1
     if ns.cmd == "tgwelcome":  # 채널 환영 메시지 올리고 고정
         return 0 if T.post_welcome() else 1
     if ns.cmd == "tgfind":  # 봇이 관리자로 추가된 채널/그룹의 chat id 찾기 (비공개 채널용)

@@ -51,6 +51,24 @@ def targets() -> list[str]:
     return [c.strip() for c in cid.split(",") if c.strip()]
 
 
+def find_channels() -> list[tuple[str, str, str]]:
+    """최근 24시간 업데이트에서 봇이 들어간 채널·그룹의 (id, 종류, 이름). 개인 채팅은 제외(로그가 공개라서).
+    offset 을 주지 않으므로 업데이트를 소비하지 않는다."""
+    out: dict[str, tuple[str, str, str]] = {}
+    try:
+        r = requests.get(f"{_api()}/getUpdates", timeout=20).json()
+        if not r.get("ok"):
+            print(f"[telegram] getUpdates 실패: {r.get('description')}")
+        for u in r.get("result", []):
+            for key in ("my_chat_member", "channel_post", "edited_channel_post", "message"):
+                chat = (u.get(key) or {}).get("chat") or {}
+                if chat.get("type") in ("channel", "group", "supergroup") and chat.get("id"):
+                    out[str(chat["id"])] = (str(chat["id"]), chat["type"], chat.get("title", ""))
+    except Exception as e:  # noqa: BLE001
+        print(f"[telegram] getUpdates 오류: {e}")
+    return list(out.values())
+
+
 def send(text_html: str, silent: bool = False) -> bool:
     """HTML 메시지 발송 (4096자 제한 → 자동 분할, HTML 파싱 실패 시 plain text 재시도)."""
     if not _token():

@@ -129,11 +129,19 @@ def main(argv=None) -> int:
     sub.add_parser("weekly")
     sub.add_parser("llmtest")
     sub.add_parser("tgtest")
+    sub.add_parser("tgfind")
     ns = ap.parse_args(argv)
     if ns.cmd == "session":
         return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send, force=ns.force)
     if ns.cmd == "alerts":
         return run_alerts(ns.dry)
+    if ns.cmd == "tgfind":  # 봇이 관리자로 추가된 채널/그룹의 chat id 찾기 (비공개 채널용)
+        found = T.find_channels()
+        for cid, kind, title in found:
+            print(f"[tgfind] {kind} id={cid} title={title}")
+        if not found:
+            print("[tgfind] 채널을 못 찾음: 봇을 채널 관리자로 추가한 뒤(24시간 이내) 채널에 아무 글이나 하나 올리고 다시 실행")
+        return 0
     if ns.cmd == "tgtest":  # 채널/친구 추가 후 연결 확인용
         ok = T.send("✅ <b>Desk Market Color</b> 연결 테스트\n매일 평일 08:00 Pre-Open · 12:00 Lunch · 16:00 Close 에 마켓 칼라가 올라옵니다.\n"
                     + (f'<a href="{T.pages_url()}">대시보드 보기</a>' if T.pages_url() else ""), silent=True)

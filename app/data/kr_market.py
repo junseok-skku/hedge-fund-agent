@@ -119,6 +119,8 @@ def top_net_buys(market: str = "KOSPI", investor: str = "외국인", n: int = 10
     except Exception as ex:  # noqa: BLE001
         log.warning("net buys failed: %s", ex)
         return {}
+    if df is None or df.empty or "순매수거래대금" not in df.columns:  # 장중엔 당일 집계가 비어 있음
+        return {}
     df = df.sort_values("순매수거래대금", ascending=False)
     head, tail = df.head(n), df.tail(n).iloc[::-1]
     conv = lambda d: [  # noqa: E731

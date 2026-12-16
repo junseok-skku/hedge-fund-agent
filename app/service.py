@@ -80,18 +80,28 @@ def us_ticker(sym: str) -> dict:
 # ---------------------------------------------------------------------------
 # Module 3: Korea market
 # ---------------------------------------------------------------------------
+def _safe(fn, *args, default=None):
+    """데이터 소스 하나가 깨져도 다이제스트 전체가 멈추지 않게."""
+    try:
+        return fn(*args)
+    except Exception as e:  # noqa: BLE001
+        log.warning("%s%s failed: %s", getattr(fn, "__name__", fn), args, e)
+        return default
+
+
 def kr_overview() -> dict:
     return {
         "asof": kr.last_business_day(),
-        "indices": us.quote_table(C.KR_INDICES_YF),
-        "fx": us.quote_table({"KRW=X": "USD/KRW"}),
+        "indices": _safe(us.quote_table, C.KR_INDICES_YF, default=[]),
+        "fx": _safe(us.quote_table, {"KRW=X": "USD/KRW"}, default=[]),
         "market_flows": {
-            "KOSPI": kr.market_investor_flows("KOSPI"),
-            "KOSDAQ": kr.market_investor_flows("KOSDAQ"),
+            "KOSPI": _safe(kr.market_investor_flows, "KOSPI", default=[]),
+            "KOSDAQ": _safe(kr.market_investor_flows, "KOSDAQ", default=[]),
         },
-        "foreign_top": kr.top_net_buys("KOSPI", "외국인"),
-        "inst_top": kr.top_net_buys("KOSPI", "기관합계"),
-        "movers": {"KOSPI": kr.market_movers("KOSPI"), "KOSDAQ": kr.market_movers("KOSDAQ")},
+        "foreign_top": _safe(kr.top_net_buys, "KOSPI", "외국인", default={}),
+        "inst_top": _safe(kr.top_net_buys, "KOSPI", "기관합계", default={}),
+        "movers": {"KOSPI": _safe(kr.market_movers, "KOSPI", default={}),
+                   "KOSDAQ": _safe(kr.market_movers, "KOSDAQ", default={})},
         "krx_login": bool(C.KRX_ID),
         "krx_openapi": bool(C.KRX_OPENAPI_KEY),
     }

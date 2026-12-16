@@ -33,7 +33,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: desk-session
+  # 텔레그램 관리 명령(tg*)은 세션 실행을 기다리지 않도록 별도 그룹
+  group: ${{ startsWith(inputs.session, 'tg') && 'desk-tg' || 'desk-session' }}
   cancel-in-progress: false
 
 jobs:

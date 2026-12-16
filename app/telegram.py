@@ -51,6 +51,49 @@ def targets() -> list[str]:
     return [c.strip() for c in cid.split(",") if c.strip()]
 
 
+WELCOME_HTML = """👋 <b>J’s Market Color 에 오신 걸 환영합니다</b>
+
+글로벌 IB 세일즈&amp;트레이딩 데스크가 아침마다 돌리는 <b>"마켓 칼라"</b> 스타일로, 오늘 시장에서 <b>무엇이 · 왜 · 누구 돈으로</b> 움직였는지 짧게 정리해 드리는 채널입니다.
+
+🌅 <b>평일 08:00 Pre-Open</b>
+밤사이 미국장 · 금리 · 환율, 월가 투자의견 변화, 한국장 read-across
+
+🍱 <b>12:00 Lunch</b>
+오전장 흐름, 강세·약세 종목, 선물·환율
+
+🔔 <b>16:00 Close</b>
+마감 정리, 외국인·기관·개인 수급, 내일 일정, 외국계 하우스 코멘트
+
+📅 <b>금요일 16:00 Weekly Wrap</b> 한 주 정리
+<i>(한국 휴장일에는 Lunch · Close 쉬어요)</i>
+
+📊 차트 · 스크리너 · 지난 칼라 아카이브는 대시보드에서
+{link}
+
+ℹ️ 공개 데이터(Yahoo Finance, KRX, 뉴스)를 바탕으로 AI(Gemini)가 초안을 쓰고, 데이터에 없는 숫자는 자동으로 걸러냅니다. 공부·참고용이며 <b>투자 권유가 아닙니다.</b>"""
+
+
+def post_welcome() -> bool:
+    """채널(id 가 -100… 또는 @… 인 대상)에만 환영 메시지를 올리고 상단 고정."""
+    link = pages_url()
+    text = WELCOME_HTML.replace("{link}", f'<a href="{link}">{link}</a>' if link else "")
+    ok_all = True
+    for target in [t for t in targets() if t.startswith(("-", "@"))]:
+        r = requests.post(f"{_api()}/sendMessage", timeout=20, data={
+            "chat_id": target, "text": text, "parse_mode": "HTML",
+            "disable_web_page_preview": "true", "disable_notification": "true"})
+        if not r.ok:
+            print(f"[telegram] {target} 환영 메시지 실패: {r.text[:200]}")
+            ok_all = False
+            continue
+        mid = r.json()["result"]["message_id"]
+        print(f"[telegram] welcome sent → {target} (message {mid})")
+        p = requests.post(f"{_api()}/pinChatMessage", timeout=20, data={
+            "chat_id": target, "message_id": mid, "disable_notification": "true"})
+        print(f"[telegram] pin → {'ok' if p.ok else 'failed: ' + p.text[:200]}")
+    return ok_all
+
+
 def find_channels() -> list[tuple[str, str, str]]:
     """최근 24시간 업데이트에서 봇이 들어간 채널·그룹의 (id, 종류, 이름). 개인 채팅은 제외(로그가 공개라서).
     offset 을 주지 않으므로 업데이트를 소비하지 않는다."""

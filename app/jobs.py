@@ -130,11 +130,14 @@ def main(argv=None) -> int:
     sub.add_parser("llmtest")
     sub.add_parser("tgtest")
     sub.add_parser("tgfind")
+    sub.add_parser("tgwelcome")
     ns = ap.parse_args(argv)
     if ns.cmd == "session":
         return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send, force=ns.force)
     if ns.cmd == "alerts":
         return run_alerts(ns.dry)
+    if ns.cmd == "tgwelcome":  # 채널 환영 메시지 올리고 고정
+        return 0 if T.post_welcome() else 1
     if ns.cmd == "tgfind":  # 봇이 관리자로 추가된 채널/그룹의 chat id 찾기 (비공개 채널용)
         found = T.find_channels()
         for cid, kind, title in found:

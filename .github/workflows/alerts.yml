@@ -25,7 +25,8 @@ jobs:
       TZ: Asia/Seoul
       ALERT_STATE: .state/alerts.json
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TG_BOT_TKN }}
-      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '930798173' }}
+      # 수시 알림은 본인에게만 (다이제스트를 친구용 채널에 같이 보내도 알림 폭탄이 안 가게). 바꾸려면 Secret TELEGRAM_ALERT_CHAT_ID
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_ALERT_CHAT_ID || '930798173' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

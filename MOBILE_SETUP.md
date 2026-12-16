@@ -19,7 +19,8 @@ PC 가 꺼져 있어도 매일 08:00 / 12:00 / 16:00 (KST, 월–금) 에 GitHub
 | `KRX_ID`, `KRX_PW` | data.krx.co.kr 계정 (한국 수급·공매도) |
 | `KRX_OPENAPI_KEY` | KRX Open API 키 (선택) |
 | `ANTHROPIC_API_KEY` | Claude API 키 (선택, 없으면 규칙 기반 노트) |
-| `TELEGRAM_CHAT_ID` | (선택) 첫 실행 로그에 표시되는 chat id 로 고정 |
+| `TELEGRAM_CHAT_ID` | (선택) 08/12/16시 다이제스트 받는 곳. 콤마로 여러 곳 가능: `930798173,@내채널` |
+| `TELEGRAM_ALERT_CHAT_ID` | (선택) 수시 Desk alert 받는 곳. 비우면 본인에게만 |
 
 모델 변경은 Settings → Variables 에 `LLM_MODEL` (기본 `claude-sonnet-5-5`).
 
@@ -44,3 +45,14 @@ Actions 탭 → "Desk sessions" → **Run workflow**. 5–10분 후 텔레그램
 - Desk sessions: 08:00 / 12:00 / 16:00 KST (일찍 시작해서 정각에 발송)
 - Desk alerts: 30분 간격, 중요 이벤트만. 01:00–07:00 은 무음 알림
 - Dashboard refresh: 장중(09:00–15:30, 23:00–06:30 KST) 30분마다 대시보드만 갱신
+
+
+## 친구들도 받게 하기 (텔레그램 채널)
+
+1. 텔레그램 → 새 채널 만들기 → 공개 채널로 하고 주소(@아이디) 정하기
+2. 채널 설정 → 관리자 → 관리자 추가 → 내 봇 검색 → "메시지 게시" 권한 켜기
+3. GitHub repo → Settings → Secrets and variables → Actions → New repository secret
+   - Name: `TELEGRAM_CHAT_ID`
+   - Secret: `930798173,@채널아이디` (본인 + 채널 둘 다)
+4. 친구들에게 `t.me/채널아이디` 링크 공유 → 구독하면 08/12/16시 메시지가 감
+   (수시 알림은 기본적으로 본인에게만 감)

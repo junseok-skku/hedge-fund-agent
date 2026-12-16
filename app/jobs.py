@@ -64,7 +64,7 @@ def update_screens() -> list[str]:
     return out
 
 
-def run_session(session: str, wait: bool = True, send: bool = True, force: bool = False) -> int:
+def run_session(session: str, wait: bool = True, send: bool = True, force: bool = False, note: str = "") -> int:
     now = _now()
     if session == "auto":
         session = auto_session(now)
@@ -86,6 +86,8 @@ def run_session(session: str, wait: bool = True, send: bool = True, force: bool 
         return 0
     if wait:
         _sleep_until(target, "발송")
+    if note:  # 정정·재발송 안내 한 줄 (맨 위)
+        dg["telegram_html"] = f"📌 <i>{html.escape(note)}</i>\n\n" + dg["telegram_html"]
     print(dg["telegram_html"])
     ok = T.send(dg["telegram_html"]) if send else False
     A.save(dg)
@@ -123,6 +125,7 @@ def main(argv=None) -> int:
     s.add_argument("--no-wait", action="store_true")
     s.add_argument("--no-send", action="store_true")
     s.add_argument("--force", action="store_true", help="이미 발송한 세션도 다시 실행")
+    s.add_argument("--note", default="", help="메시지 맨 위에 붙일 안내 한 줄")
     a = sub.add_parser("alerts")
     a.add_argument("--dry", action="store_true")
     sub.add_parser("screens")
@@ -139,7 +142,7 @@ def main(argv=None) -> int:
     d_.add_argument("ids", nargs="*", type=int)
     ns = ap.parse_args(argv)
     if ns.cmd == "session":
-        return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send, force=ns.force)
+        return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send, force=ns.force, note=ns.note)
     if ns.cmd == "alerts":
         return run_alerts(ns.dry)
     if ns.cmd == "tgdelete":  # 채널에서 봇이 올린 글 삭제

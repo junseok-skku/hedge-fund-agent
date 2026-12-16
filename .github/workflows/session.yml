@@ -23,7 +23,7 @@ on:
         type: boolean
         default: true
       args:
-        description: "(tg 명령 전용) tgdelete: 메시지 번호들 / tgrepost: 날짜 세션 (예: 2026-12-16 preopen)"
+        description: "tgdelete: 메시지 번호들 / tgrepost: 날짜 세션 (예: 2026-12-16 preopen) / 세션: 맨 위 안내 문구"
         type: string
         default: ""
 
@@ -80,7 +80,7 @@ jobs:
           if [ "${{ inputs.session }}" = "dataprobe" ]; then python -m app.jobs dataprobe; exit $?; fi
           if [ "${{ inputs.session }}" = "tgdelete" ]; then python -m app.jobs tgdelete $(printf %s "$TG_ARGS" | tr -cd "0-9 "); exit $?; fi
           if [ "${{ inputs.session }}" = "tgrepost" ]; then python -m app.jobs tgrepost $(printf %s "$TG_ARGS" | tr -cd "0-9a-z- "); exit $?; fi
-          python -m app.jobs session "${{ inputs.session || 'auto' }}" $ARGS
+          python -m app.jobs session "${{ inputs.session || 'auto' }}" $ARGS ${TG_ARGS:+--note "$TG_ARGS"}
 
       - name: Build dashboard snapshot (LLM 노트 작성·저장 → 30분 갱신 때 재사용)
         if: ${{ !startsWith(inputs.session, 'tg') && inputs.session != 'dataprobe' }}

@@ -53,7 +53,7 @@ def targets() -> list[str]:
 
 WELCOME_HTML = """👋 <b>J’s Market Color 에 오신 걸 환영합니다</b>
 
-글로벌 IB 세일즈&amp;트레이딩 데스크가 아침마다 돌리는 <b>"마켓 칼라"</b> 스타일로, 오늘 시장에서 <b>무엇이 · 왜 · 누구 돈으로</b> 움직였는지 짧게 정리해 드리는 채널입니다.
+글로벌 IB 세일즈&amp;트레이딩 데스크의 <b>"마켓 칼라"</b> 스타일로, 오늘 시장에서 <b>무엇이 · 왜 · 누구 돈으로</b> 움직였는지 짧게 정리해 드리는 채널입니다.
 
 🌅 <b>평일 08:00 Pre-Open</b>
 밤사이 미국장 · 금리 · 환율, 월가 투자의견 변화, 한국장 read-across
@@ -70,15 +70,33 @@ WELCOME_HTML = """👋 <b>J’s Market Color 에 오신 걸 환영합니다</b>
 📊 차트 · 스크리너 · 지난 칼라 아카이브는 대시보드에서
 {link}
 
-ℹ️ 공개 데이터(Yahoo Finance, KRX, 뉴스)를 바탕으로 AI(Gemini)가 초안을 쓰고, 데이터에 없는 숫자는 자동으로 걸러냅니다. 공부·참고용이며 <b>투자 권유가 아닙니다.</b>"""
+ℹ️ 공개된 시장 데이터와 뉴스를 바탕으로 정리합니다. 공부·참고용이며 <b>투자 권유가 아닙니다.</b>"""
+
+
+def _is_channel(target: str) -> bool:
+    return target.startswith(("-", "@"))
 
 
 def post_welcome() -> bool:
-    """채널(id 가 -100… 또는 @… 인 대상)에만 환영 메시지를 올리고 상단 고정."""
+    """채널(id 가 -100… 또는 @… 인 대상)에 환영 메시지. 이미 고정된 환영 메시지가 있으면 그 글을 수정(고정 유지),
+    없으면 새로 올리고 상단 고정."""
     link = pages_url()
     text = WELCOME_HTML.replace("{link}", f'<a href="{link}">{link}</a>' if link else "")
     ok_all = True
-    for target in [t for t in targets() if t.startswith(("-", "@"))]:
+    for target in [t for t in targets() if _is_channel(t)]:
+        try:
+            pin = (requests.get(f"{_api()}/getChat", params={"chat_id": target}, timeout=20)
+                   .json().get("result", {}).get("pinned_message") or {})
+        except Exception:  # noqa: BLE001
+            pin = {}
+        if "환영합니다" in (pin.get("text") or ""):
+            e = requests.post(f"{_api()}/editMessageText", timeout=20, data={
+                "chat_id": target, "message_id": pin["message_id"], "text": text, "parse_mode": "HTML",
+                "disable_web_page_preview": "true"})
+            if e.ok or "not modified" in e.text:
+                print(f"[telegram] welcome edited → {target} (message {pin['message_id']})")
+                continue
+            print(f"[telegram] 수정 실패 → 새로 올림: {e.text[:200]}")
         r = requests.post(f"{_api()}/sendMessage", timeout=20, data={
             "chat_id": target, "text": text, "parse_mode": "HTML",
             "disable_web_page_preview": "true", "disable_notification": "true"})
@@ -124,7 +142,10 @@ def send(text_html: str, silent: bool = False) -> bool:
         return False
     ok_all = True
     for target in tg:
-        for part in chunks(text_html):
+        body = text_html
+        if _is_channel(target):  # 채널(구독자용)에는 내부 정보(engine 줄)를 빼고 보냄
+            body = re.sub(r"\n?<i>engine: [^<]*</i>", "", body)
+        for part in chunks(body):
             data = {"chat_id": target, "text": part, "parse_mode": "HTML",
                     "disable_web_page_preview": "true", "disable_notification": "true" if silent else "false"}
             r = requests.post(f"{_api()}/sendMessage", timeout=20, data=data)

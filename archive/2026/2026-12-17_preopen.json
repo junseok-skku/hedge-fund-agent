@@ -1,0 +1,35 @@
+{
+ "session": "preopen",
+ "date": "2026-12-17",
+ "generated": "2026-12-17T07:48+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "SOX +6.0% 급등 속 KOSPI +4.6% 갭업 출발 예상",
+ "takeaways": [
+  "SOX +6.0%·AMD +9.3% 급등, 미·중 기대감에 베타 랠리",
+  "META +3.1% real money/HF 롱 유입 추정, 10Y +6bp 부담",
+  "전일 외인 코스피 -8,888억 매도 불구 한미반도체 +5.2% 롱 유입"
+ ],
+ "view": "금일 시초가 갭업 후 삼성전자·SK하이닉스 중심 외인 패시브 바스켓 매수 및 숏커버링 유입이 예상됩니다. 다만 원/달러 +1.00%(1,355원) 및 10Y +6bp 상승으로 장중 외인 현물 차익실현 압력에 유의해야 합니다.",
+ "engine": "gemini:gemini-4-hydrogen",
+ "metrics": {
+  "regime": "RISK-ON",
+  "spx": 1.1695159998657,
+  "ndx": 2.0374354113594118,
+  "sox": 5.992396453740501,
+  "vix": 23.770000457763672,
+  "us10y": 4.894999980926514,
+  "us10y_bp": 5.5999755859375,
+  "usdkrw": 1354.719970703125,
+  "usdkrw_chg": 1.001269766381907,
+  "kospi": 5039.69,
+  "kospi_chg": 0.5918108579237691,
+  "kosdaq_chg": -1.0803245449480303,
+  "kospi_implied": 4.564924261308034,
+  "foreign_kospi_eok": -8887.99212872,
+  "foreign_date": "2026-12-16",
+  "es_fut": 2.0582693143933906
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/17(목) 07:48\n━━━━━━━━━━━━\n🎯 <b>SOX +6.0% 급등 속 KOSPI +4.6% 갭업 출발 예상</b>  <i>[RISK-ON]</i>\n\n<b>📌 Key Takeaways</b>\n1. SOX +6.0%·AMD +9.3% 급등, 미·중 기대감에 베타 랠리\n2. META +3.1% real money/HF 롱 유입 추정, 10Y +6bp 부담\n3. 전일 외인 코스피 -8,888억 매도 불구 한미반도체 +5.2% 롱 유입\n\n💬 <i>금일 시초가 갭업 후 삼성전자·SK하이닉스 중심 외인 패시브 바스켓 매수 및 숏커버링 유입이 예상됩니다. 다만 원/달러 +1.00%(1,355원) 및 10Y +6bp 상승으로 장중 외인 현물 차익실현 압력에 유의해야 합니다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P +1.2% · NDX +2.0% · SOX +6.0% · VIX 23.8\n10Y 4.89% (+6bp) · USDKRW 1,355 (+1.00%)\n\n<b>🔄 US Flow Color</b> <i>(tape-implied)</i>\n• <b>Real money/HF long 유입 (추정)</b>: META +3.1%\n\n<b>🇰🇷 Read-across</b>\n• AMD +9.3% → SK하이닉스\n• MU +7.9% → SK하이닉스, 삼성전자\n• TSM +5.0% → 삼성전자, 한미반도체\n• NVDA +3.4% → SK하이닉스, 삼성전자\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Momentum (12-1): Micron Technology, Inc., Advanced Micro Devices, Inc., Texas Instruments Incorporated\n• US · Pullback in Uptrend: BlackRock, Inc., Walt Disney Company (The)\n• US · Short Squeeze Setup: Arm Holdings plc\n• KR · Momentum (12-1): 피에스케이홀딩스, 심텍\n• KR · Trend Template (Breakout): 한국콜마\n• KR · Pullback in Uptrend: 한진칼\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-hydrogen</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-17 07:48\n\n**SOX +6.0% 급등 속 KOSPI +4.6% 갭업 출발 예상** [RISK-ON]\n\n### Key Takeaways\n1. SOX +6.0%·AMD +9.3% 급등, 미·중 기대감에 베타 랠리\n2. META +3.1% real money/HF 롱 유입 추정, 10Y +6bp 부담\n3. 전일 외인 코스피 -8,888억 매도 불구 한미반도체 +5.2% 롱 유입\n\n> 금일 시초가 갭업 후 삼성전자·SK하이닉스 중심 외인 패시브 바스켓 매수 및 숏커버링 유입이 예상됩니다. 다만 원/달러 +1.00%(1,355원) 및 10Y +6bp 상승으로 장중 외인 현물 차익실현 압력에 유의해야 합니다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P +1.2% · NDX +2.0% · SOX +6.0% · VIX 23.8\n10Y 4.89% (+6bp) · USDKRW 1,355 (+1.00%)\n\n**🔄 US Flow Color** _(tape-implied)_\n- **Real money/HF long 유입 (추정)**: META +3.1%\n\n**🇰🇷 Read-across**\n- AMD +9.3% → SK하이닉스\n- MU +7.9% → SK하이닉스, 삼성전자\n- TSM +5.0% → 삼성전자, 한미반도체\n- NVDA +3.4% → SK하이닉스, 삼성전자\n\n**🧪 스크리너 신규 진입**\n- US · Momentum (12-1): Micron Technology, Inc., Advanced Micro Devices, Inc., Texas Instruments Incorporated\n- US · Pullback in Uptrend: BlackRock, Inc., Walt Disney Company (The)\n- US · Short Squeeze Setup: Arm Holdings plc\n- KR · Momentum (12-1): 피에스케이홀딩스, 심텍\n- KR · Trend Template (Breakout): 한국콜마\n- KR · Pullback in Uptrend: 한진칼",
+ "kr_open": false
+}

@@ -172,6 +172,8 @@ def main(argv=None) -> int:
                 print(f"[probe] {sym} fast_info last={fi.get('lastPrice')} prev={fi.get('previousClose')} regPrev={fi.get('regularMarketPreviousClose')} ({time.monotonic() - t0:.1f}s)")
             except Exception as e:  # noqa: BLE001
                 print(f"[probe] {sym} ticker failed: {e}")
+        for r in US.quote_table({"KRW=X": "USD/KRW", "^KS11": "KOSPI", "^KQ11": "KOSDAQ", "^GSPC": "S&P", "EWY": "EWY", "ES=F": "ES"}):
+            print(f"[probe] quote_table {r['symbol']}: last={r.get('last')} chg_pct={r.get('chg_pct')}")
         return 0
     if ns.cmd == "tgwelcome":  # 채널 환영 메시지 올리고 고정
         return 0 if T.post_welcome() else 1

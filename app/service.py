@@ -39,11 +39,12 @@ def _us_one(sym: str, hist: dict, deep: bool) -> dict:
     fnd = us.fundamentals(sym)
     opt = us.options_positioning(sym) if deep else {}
     attr = flow.attribute_us(sym, tech, beta, fnd, opt)
+    last, _, chg_pct = us.day_change(sym, df["Close"] if df is not None else None)
     return {
         "symbol": sym,
         "name": fnd.get("name", sym),
-        "price": tech.get("close"),
-        "chg_pct": tech.get("chg_pct"),
+        "price": last if last is not None else tech.get("close"),
+        "chg_pct": chg_pct if chg_pct is not None else tech.get("chg_pct"),
         "chg_5d_pct": tech.get("chg_5d_pct"),
         "vol_ratio": tech.get("vol_ratio"),
         "rsi14": tech.get("rsi14"),
@@ -113,9 +114,11 @@ def _kr_one(code: str, name: str, hist: dict) -> dict:
     fl = kr.ticker_investor_flows(code)
     sh = kr.shorting(code)
     attr = flow.attribute_kr(code, tech, fl, sh, df)
+    last, _, chg_pct = us.day_change(kr.yf_symbol(code), df["Close"] if df is not None else None)
     return {
         "code": code, "name": name,
-        "price": tech.get("close"), "chg_pct": tech.get("chg_pct"), "chg_5d_pct": tech.get("chg_5d_pct"),
+        "price": last if last is not None else tech.get("close"),
+        "chg_pct": chg_pct if chg_pct is not None else tech.get("chg_pct"), "chg_5d_pct": tech.get("chg_5d_pct"),
         "vol_ratio": tech.get("vol_ratio"), "rsi14": tech.get("rsi14"),
         "label": attr["label"], "confidence": attr.get("confidence"), "scores": attr.get("scores", {}),
         "flows": attr.get("flows", {}), "evidence": attr["evidence"], "tags": tech.get("tags", []),

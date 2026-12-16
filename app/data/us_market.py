@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 
 import pandas as pd
 import yfinance as yf
@@ -10,6 +11,47 @@ from ..cache import ttl_cache
 from ..analysis.technicals import _f
 
 log = logging.getLogger(__name__)
+_live_lock = threading.Lock()
+
+
+def _ok(x) -> bool:
+    return isinstance(x, (int, float)) and x == x and x > 0
+
+
+@ttl_cache(ttl=300)
+def live_quote(sym: str) -> tuple[float, float] | None:
+    """(현재가, 전일 종가). 야후 일봉은 마지막 거래일 봉이 빠지거나(^KS11·SPY 등) 전일 봉이 이전 값으로
+    남는(KRW=X) 경우가 있어, 일간 등락률은 시세 요약(fast_info) 기준으로 계산한다.
+    - 환율(=X): 시간봉 기준 전일 종가(previousClose). 정규장 전일 종가 값이 하루 묵어 있는 경우가 있음
+    - 그 외: 정규장 전일 종가(regularMarketPreviousClose) → 없으면 previousClose
+    (2026-12-16: 일봉 기준으로 KOSPI -2.4%·원/달러 +2.1% 로 잘못 나가서 도입)"""
+    try:
+        with _live_lock:  # yfinance 캐시(sqlite) 동시 접근 오류 방지
+            fi = yf.Ticker(sym).fast_info
+            last = fi.get("lastPrice")
+            if sym.endswith("=X"):
+                prev = fi.get("previousClose")
+            else:
+                prev = fi.get("regularMarketPreviousClose")
+                if not _ok(prev):
+                    prev = fi.get("previousClose")
+        if _ok(last) and _ok(prev):
+            return float(last), float(prev)
+    except Exception as e:  # noqa: BLE001
+        log.info("live quote failed %s: %s", sym, e)
+    return None
+
+
+def day_change(sym: str, c: pd.Series | None) -> tuple[float | None, float | None, float | None]:
+    """(last, chg, chg_pct): 시세 요약 우선, 실패하면 일봉 마지막 두 개."""
+    lq = live_quote(sym)
+    if lq:
+        last, prev = lq
+    elif c is not None and len(c) >= 2:
+        last, prev = float(c.iloc[-1]), float(c.iloc[-2])
+    else:
+        return None, None, None
+    return _f(last), _f(last - prev), _f((last / prev - 1) * 100)
 
 
 @ttl_cache()
@@ -58,12 +100,13 @@ def quote_table(mapping: dict[str, str]) -> list[dict]:
             rows.append({"symbol": sym, "name": name, "error": "no data"})
             continue
         c = df["Close"]
+        last, chg, chg_pct = day_change(sym, c)
         rows.append({
             "symbol": sym,
             "name": name,
-            "last": _f(c.iloc[-1]),
-            "chg": _f(c.iloc[-1] - c.iloc[-2]),
-            "chg_pct": _f((c.iloc[-1] / c.iloc[-2] - 1) * 100),
+            "last": last,
+            "chg": chg,
+            "chg_pct": chg_pct,
             "chg_5d_pct": _f((c.iloc[-1] / c.iloc[-6] - 1) * 100) if len(c) > 6 else None,
             "chg_1m_pct": _f((c.iloc[-1] / c.iloc[-22] - 1) * 100) if len(c) > 22 else None,
             "asof": str(c.index[-1].date()),

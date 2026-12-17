@@ -121,10 +121,24 @@ def collect(now: dt.datetime, slot: str) -> dict:
     cross = D.S._safe(us.quote_table, CROSS, default=[]) or []
     asia = D.S._safe(us.quote_table, ASIA, default=[]) or []
     moves = _stock_moves()
-    news = N.collect(tuple(C.KR_NEWS_FEEDS.items()), hours=1.5, limit=20)
+    news = market_headlines(N.collect(tuple(C.KR_NEWS_FEEDS.items()), hours=1.5, limit=40))
     return dict(today=today, kix=kix, cross=cross, asia=asia, moves=moves, news=news,
                 flows={"KOSPI": _today_flows("KOSPI", today), "KOSDAQ": _today_flows("KOSDAQ", today)},
                 prev=_previous(today, slot))
+
+
+MARKET_KW = ("코스피", "코스닥", "증시", "외국인", "외인", "기관", "개인", "순매수", "순매도", "공매도", "환율", "원/달러", "원·달러",
+             "반도체", "2차전지", "배터리", "자동차", "조선", "방산", "원전", "전력", "바이오", "금융주", "은행주", "특징주",
+             "급등", "급락", "상한가", "목표가", "HBM", "AI", "엔비디아", "나스닥", "선물")
+
+
+def market_headlines(items: list[dict], n: int = 12) -> list[dict]:
+    """일반 경제 기사보다 주식시장·종목 관련 헤드라인을 우선 (바스켓 종목명·업종·시장 키워드 매칭 수 → 최신순)."""
+    names = {nm for b in SECTOR_BASKETS.values() for nm in b.values()} | set(C.KR_WATCHLIST.values())
+    kws = tuple(names) + MARKET_KW
+    scored = [(sum(k in (it.get("title") or "") for k in kws), i, it) for i, it in enumerate(items)]
+    hit = [it for sc, i, it in sorted(scored, key=lambda x: (-x[0], x[1])) if sc > 0]
+    return (hit or items[:2])[:n]
 
 
 def sectors(moves: dict) -> list[dict]:

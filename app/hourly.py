@@ -103,17 +103,19 @@ def _today_flows(market: str, today: str) -> dict | None:
     return None
 
 
-def _previous(today: str, now: dt.datetime) -> dict | None:
-    """오늘 장중에 나간 직전 노트(hourly 또는 lunch). Pre-Open 은 전일 수치라 비교 대상에서 제외."""
+def _previous(today: str, slot: str) -> dict | None:
+    """오늘 이 슬롯보다 앞서 나간 직전 장중 노트(hourly 또는 lunch). Pre-Open 은 전일 수치라 비교 대상에서 제외.
+    같은 슬롯 재실행(force·테스트)이 자기 자신과 비교하지 않도록 발송 순서(ORDER)로 거른다."""
+    cur = A.ORDER.get(slot, 99)
     rows = [r for r in A.index() if r["date"] == today and r["session"] not in ("preopen", "weekly")
-            and r.get("generated", "") < now.isoformat()]
+            and A.ORDER.get(r["session"], 99) < cur]
     if not rows:
         return None
-    rows.sort(key=lambda r: r.get("generated", ""))
+    rows.sort(key=lambda r: A.ORDER.get(r["session"], 99))
     return A.load(today, rows[-1]["session"])
 
 
-def collect(now: dt.datetime) -> dict:
+def collect(now: dt.datetime, slot: str) -> dict:
     today = now.strftime("%Y-%m-%d")
     kix = D.S._safe(us.quote_table, C.KR_INDICES_YF, default=[]) or []
     cross = D.S._safe(us.quote_table, CROSS, default=[]) or []
@@ -122,7 +124,7 @@ def collect(now: dt.datetime) -> dict:
     news = N.collect(tuple(C.KR_NEWS_FEEDS.items()), hours=1.5, limit=20)
     return dict(today=today, kix=kix, cross=cross, asia=asia, moves=moves, news=news,
                 flows={"KOSPI": _today_flows("KOSPI", today), "KOSDAQ": _today_flows("KOSDAQ", today)},
-                prev=_previous(today, now))
+                prev=_previous(today, slot))
 
 
 def sectors(moves: dict) -> list[dict]:
@@ -284,7 +286,7 @@ DATA:
 
 def build(slot: str, link: str | None = None) -> dict:
     now = dt.datetime.now(KST)
-    d = collect(now)
+    d = collect(now, slot)
     title = title_of(slot)
     kr_ov = {"indices": d["kix"]}
     if not D.kr_traded_today(kr_ov):

@@ -281,8 +281,10 @@ async function loadKR() {
 }
 
 // ---------------------------------------------------------------- Market Color (today's session digests)
-const SESS = { preopen: "🌅 08:00 Pre-Open", lunch: "🍱 12:00 Lunch", close: "🔔 Close", weekly: "🗂 Weekly" };
-const SESS_SHORT = { preopen: "Pre-Open", lunch: "Lunch", close: "Close", weekly: "Weekly" };
+const SESS = { preopen: "🌅 08:00 Pre-Open", h10: "⏱ 10:00", h11: "⏱ 11:00", lunch: "🍱 12:00 Lunch", h13: "⏱ 13:00", h14: "⏱ 14:00", h15: "⏱ 15:00", close: "🔔 Close", weekly: "🗂 Weekly" };
+const SESS_SHORT = { preopen: "Pre-Open", hourly: "Hourly", lunch: "Lunch", close: "Close", weekly: "Weekly" };
+const isHourly = (s) => /^h\d+$/.test(s);
+const sessShort = (s) => (isHourly(s) ? `${s.slice(1)}:00` : SESS_SHORT[s] || s);
 let ARCHIVE = null;
 const getArchive = async () => (ARCHIVE ??= await api("/api/archive").catch(() => []));
 const naver = (code) => `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(code)}`;
@@ -316,7 +318,7 @@ async function loadColor() {
         $("#dg-copy").onclick = () => navigator.clipboard.writeText(e.markdown).then(() => ($("#dg-copy").textContent = "Copied ✓"));
       } catch (err) { $("#dg-note").innerHTML = `<span class="warn">${err}</span>`; }
     };
-    $("#dg-date").textContent = `Market Color · ${last}`;
+    $("#dg-date").textContent = `Market Color · ${last}` + (today.some((r) => isHourly(r.session)) ? " · 오늘의 타임라인" : "");
     $("#dg-sess").innerHTML = today.map((r) => `<button data-s="${r.session}">${SESS[r.session] || r.session}</button>`).join("");
     $("#dg-sess").onclick = (ev) => { if (ev.target.dataset.s) render(ev.target.dataset.s); };
     render(today[today.length - 1].session);
@@ -428,10 +430,10 @@ async function loadArchive() {
 
   const renderTable = () => {
     document.querySelectorAll("#ar-sess button").forEach((b) => b.classList.toggle("on", b.dataset.s === st.sess));
-    const rows = idx.filter((r) => st.sess === "all" || r.session === st.sess).slice().reverse().slice(0, 150);
+    const rows = idx.filter((r) => st.sess === "all" || r.session === st.sess || (st.sess === "hourly" && isHourly(r.session))).slice().reverse().slice(0, 150);
     $("#ar-table").innerHTML = `<tr><th>Date</th><th>Session</th><th>Regime</th><th>Call / Key Takeaways</th><th class="num">KOSPI</th><th class="num">외인(억)</th></tr>` +
       (rows.map((r) => `<tr data-d="${r.date}" data-s="${r.session}">
-        <td>${r.date.slice(5)} ${"일월화수목금토"[new Date(r.date + "T12:00:00Z").getUTCDay()]}</td><td>${SESS_SHORT[r.session] || r.session}</td>
+        <td>${r.date.slice(5)} ${"일월화수목금토"[new Date(r.date + "T12:00:00Z").getUTCDay()]}</td><td>${sessShort(r.session)}</td>
         <td><span class="badge rgb ${REGIME_CLS(r.regime)}">${esc(r.regime || "—")}</span></td>
         <td class="label"><b>${esc(r.call)}</b>${(r.takeaways || []).length ? `<div class="ev">${r.takeaways.map(esc).join(" · ")}</div>` : ""}</td>
         <td class="num">${r.session === "preopen" ? `<span class="mute">예상</span> ${pct(r.m.kospi_implied, 1)}` : pct(r.m.kospi_chg)}</td>

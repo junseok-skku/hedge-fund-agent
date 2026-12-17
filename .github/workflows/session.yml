@@ -1,4 +1,4 @@
-name: Desk sessions (08:00 · 12:00 · 16:00 KST)
+name: Desk sessions (08:00 · 12:00 · 16:00 KST + hourly)
 
 # 텔레그램 다이제스트 3회 + 아카이브 커밋 + 대시보드(Pages) 갱신
 # 실행 시점은 tick.yml(15분마다)이 판단해서 여기로 dispatch 한다. 정각 전에 시작되면 정각까지 기다렸다 발송.
@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       session:
-        description: "세션 (auto = 지금 시각 기준, screens = 스크리너만 갱신)"
+        description: "세션 (auto = 지금 시각 기준, hourly/h10~h15 = 장중 매시 노트, screens = 스크리너만 갱신)"
         type: choice
-        options: [auto, preopen, lunch, close, screens, llmtest, tgtest, tgfind, tgwelcome, tgdelete, tgrepost, dataprobe]
+        options: [auto, preopen, lunch, close, hourly, h10, h11, h13, h14, h15, screens, llmtest, tgtest, tgfind, tgwelcome, tgdelete, tgrepost, dataprobe]
         default: auto
       wait:
         description: "정각까지 기다렸다가 발송"

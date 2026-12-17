@@ -1,0 +1,35 @@
+{
+ "session": "preopen",
+ "date": "2026-12-18",
+ "generated": "2026-12-18T07:48+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "미 반도체 랠리·원화 강세로 KOSPI +3.2% 갭업 출발 예상",
+ "takeaways": [
+  "SOX +8.6%·NVDA +11.8% 급등, 기관/HF 롱 유입 추정",
+  "원/달러 1,340원(-1.05%) 하락으로 외인 현물 유입 우호적",
+  "전일 삼성전자 외인 -3,903억 매도 속 숏커버·금투 매수 유입"
+ ],
+ "view": "오늘 장 초반 삼성전자·SK하이닉스 중심의 패시브 바스켓 및 외인 숏커버링 매수 플로우가 예상됩니다. 다만 미 10년물 4.97%(+8bp) 상승과 마이크론 시간외 급락 영향으로 장중 성장주 차익실현 매물 출회 여부에 유의해야 합니다.",
+ "engine": "gemini:gemini-4-hydrogen",
+ "metrics": {
+  "regime": "RISK-ON",
+  "spx": 3.1906719888291635,
+  "ndx": 4.39427612002703,
+  "sox": 8.64579051503689,
+  "vix": 20.3799991607666,
+  "us10y": 4.970999717712402,
+  "us10y_bp": 7.599973678588867,
+  "usdkrw": 1339.9000244140625,
+  "usdkrw_chg": -1.0501263369864344,
+  "kospi": 5153.66,
+  "kospi_chg": 2.2614498097862867,
+  "kosdaq_chg": 1.4934718747687814,
+  "kospi_implied": 3.1552233097738913,
+  "foreign_kospi_eok": -4258.67513916,
+  "foreign_date": "2026-12-17",
+  "es_fut": 3.9477930366811353
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/18(금) 07:48\n━━━━━━━━━━━━\n🎯 <b>미 반도체 랠리·원화 강세로 KOSPI +3.2% 갭업 출발 예상</b>  <i>[RISK-ON]</i>\n\n<b>📌 Key Takeaways</b>\n1. SOX +8.6%·NVDA +11.8% 급등, 기관/HF 롱 유입 추정\n2. 원/달러 1,340원(-1.05%) 하락으로 외인 현물 유입 우호적\n3. 전일 삼성전자 외인 -3,903억 매도 속 숏커버·금투 매수 유입\n\n💬 <i>오늘 장 초반 삼성전자·SK하이닉스 중심의 패시브 바스켓 및 외인 숏커버링 매수 플로우가 예상됩니다. 다만 미 10년물 4.97%(+8bp) 상승과 마이크론 시간외 급락 영향으로 장중 성장주 차익실현 매물 출회 여부에 유의해야 합니다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P +3.2% · NDX +4.4% · SOX +8.6% · VIX 20.4\n10Y 4.97% (+8bp) · USDKRW 1,340 (-1.05%)\n\n<b>🔄 US Flow Color</b> <i>(tape-implied)</i>\n• <b>Real money/HF long 유입 (추정)</b>: MU +7.2%, GOOGL +5.2%, AMZN +3.7%, JPM +3.0%\n\n<b>🇰🇷 Read-across</b>\n• NVDA +11.8% → SK하이닉스, 삼성전자\n• AMD +11.6% → SK하이닉스\n• AVGO +7.9% → SK하이닉스\n• MU +7.2% → SK하이닉스, 삼성전자\n\n<b>📰 외국계 하우스 코멘트</b>\n• [Citi] Citi upgrades this dollar store on low-income spending improvement as wealthy take hit from stagnant market\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Quality-Value: Home Depot, Inc. (The)\n• US · Trend Template (Breakout): Texas Instruments Incorporated, CrowdStrike Holdings, Inc.\n• US · Pullback in Uptrend: Union Pacific Corporation, Accenture plc\n• US · Short Squeeze Setup: Robinhood Markets, Inc., QUALCOMM Incorporated, Texas Instruments Incorporated, CrowdStrike Holdings, Inc.\n• KR · Trend Template (Breakout): 안랩\n• KR · Pullback in Uptrend: 코웨이, 대한항공\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-hydrogen</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-18 07:48\n\n**미 반도체 랠리·원화 강세로 KOSPI +3.2% 갭업 출발 예상** [RISK-ON]\n\n### Key Takeaways\n1. SOX +8.6%·NVDA +11.8% 급등, 기관/HF 롱 유입 추정\n2. 원/달러 1,340원(-1.05%) 하락으로 외인 현물 유입 우호적\n3. 전일 삼성전자 외인 -3,903억 매도 속 숏커버·금투 매수 유입\n\n> 오늘 장 초반 삼성전자·SK하이닉스 중심의 패시브 바스켓 및 외인 숏커버링 매수 플로우가 예상됩니다. 다만 미 10년물 4.97%(+8bp) 상승과 마이크론 시간외 급락 영향으로 장중 성장주 차익실현 매물 출회 여부에 유의해야 합니다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P +3.2% · NDX +4.4% · SOX +8.6% · VIX 20.4\n10Y 4.97% (+8bp) · USDKRW 1,340 (-1.05%)\n\n**🔄 US Flow Color** _(tape-implied)_\n- **Real money/HF long 유입 (추정)**: MU +7.2%, GOOGL +5.2%, AMZN +3.7%, JPM +3.0%\n\n**🇰🇷 Read-across**\n- NVDA +11.8% → SK하이닉스, 삼성전자\n- AMD +11.6% → SK하이닉스\n- AVGO +7.9% → SK하이닉스\n- MU +7.2% → SK하이닉스, 삼성전자\n\n**📰 외국계 하우스 코멘트**\n- [Citi] Citi upgrades this dollar store on low-income spending improvement as wealthy take hit from stagnant market\n\n**🧪 스크리너 신규 진입**\n- US · Quality-Value: Home Depot, Inc. (The)\n- US · Trend Template (Breakout): Texas Instruments Incorporated, CrowdStrike Holdings, Inc.\n- US · Pullback in Uptrend: Union Pacific Corporation, Accenture plc\n- US · Short Squeeze Setup: Robinhood Markets, Inc., QUALCOMM Incorporated, Texas Instruments Incorporated, CrowdStrike Holdings, Inc.\n- KR · Trend Template (Breakout): 안랩\n- KR · Pullback in Uptrend: 코웨이, 대한항공",
+ "kr_open": false
+}

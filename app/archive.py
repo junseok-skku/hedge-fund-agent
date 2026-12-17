@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "archive"
-ORDER = {"preopen": 0, "lunch": 1, "close": 2, "weekly": 3}
+ORDER = {"preopen": 0, "h10": 1, "h11": 2, "lunch": 3, "h13": 4, "h14": 5, "h15": 6, "close": 7, "weekly": 8}
 INDEX_METRICS = ("spx", "ndx", "sox", "vix", "us10y", "usdkrw", "kospi", "kospi_chg", "kosdaq_chg",
                  "kospi_implied", "foreign_kospi_eok", "foreign_date")
 

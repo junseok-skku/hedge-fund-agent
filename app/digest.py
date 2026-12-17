@@ -400,7 +400,7 @@ def weekly(rows: list[dict], link: str | None = None) -> dict | None:
 
     now = dt.datetime.now(KST)
     start = (now - dt.timedelta(days=now.weekday())).strftime("%Y-%m-%d")
-    wk = [r for r in rows if r["date"] >= start and r["session"] != "weekly"]
+    wk = [r for r in rows if r["date"] >= start and r["session"] in SESSIONS]  # 매시 노트는 제외
     closes = [r for r in wk if r["session"] == "close"]
     if not closes:
         return None

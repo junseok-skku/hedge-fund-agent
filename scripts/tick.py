@@ -7,7 +7,6 @@
 판단 규칙 (KST, 평일)
 - 세션: 창(window) 안에 있고, 오늘 그 세션을 아직 안 보냈고(archive/status.json), 실행 중인 세션이 없으면 → session.yml 실행
     preopen 07:15~10:30 (08:00 발송) / lunch 11:15~13:30 (12:00) / close 15:15~18:30 (16:00)
-    Hourly Color h10·h11·h13·h14·h15: 정각 20분 전 ~ 25분 후 (무음 발송, 늦으면 생략)
     창 시작 직후 실행되면 정각까지 기다렸다 발송, 늦게 깨어나면 즉시 발송
     한 번의 tick 에서는 하나만 실행 (발송 시각이 이른 것 우선)
 - 알림: 월 07:00 ~ 토 07:00 → alerts.yml (중복 방지는 alerts 쪽 상태 파일이 담당)
@@ -35,9 +34,6 @@ SESSIONS = {  # name: (window start, window end)
     "close": (dt.time(15, 15), dt.time(18, 30)),
 }
 SEND_AT = {"preopen": dt.time(8, 0), "lunch": dt.time(12, 0), "close": dt.time(16, 0)}
-for _h in (10, 11, 13, 14, 15):  # Hourly Color (장중 매시)
-    SESSIONS[f"h{_h}"] = (dt.time(_h - 1, 40), dt.time(_h, 25))
-    SEND_AT[f"h{_h}"] = dt.time(_h, 0)
 
 
 def api(method: str, path: str, body: dict | None = None):

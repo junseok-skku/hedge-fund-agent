@@ -1,7 +1,6 @@
 """스케줄 작업 CLI (GitHub Actions 에서 실행).
 
   python -m app.jobs session preopen|lunch|close|auto [--no-wait] [--no-send]
-  python -m app.jobs session h10|h11|h13|h14|h15|hourly [--no-wait] [--no-send]   # 장중 매시 노트 (무음)
   python -m app.jobs alerts [--dry]
   python -m app.jobs screens        # 스크리너만 갱신
 
@@ -19,14 +18,11 @@ import time
 
 from . import archive as A
 from . import digest as D
-from . import hourly as HR
 from . import telegram as T
 
 log = logging.getLogger("jobs")
 KST = dt.timezone(dt.timedelta(hours=9))
 BUILD_LEAD_MIN = {"preopen": 12, "lunch": 12, "close": 12}  # 최신 Gemini 모델 응답 대기 여유
-HOURLY_LEAD_MIN = 10
-HOURLY_STALE_MIN = 25  # 정각보다 이만큼 늦게 시작하면 이미 지난 정보라 발송 생략
 
 
 def _now():
@@ -106,44 +102,6 @@ def run_session(session: str, wait: bool = True, send: bool = True, force: bool 
     return 0
 
 
-def run_hourly(slot: str, wait: bool = True, send: bool = True, force: bool = False, note: str = "") -> int:
-    """장중 매시 노트 (무음 발송). slot: h10|h11|h13|h14|h15|hourly(지금 시각 기준)."""
-    now = _now()
-    if slot == "hourly":
-        slot = HR.slot_for(now) or ""
-        if not slot:
-            print(f"[hourly] {now:%H:%M} 은 장중 슬롯(10·11·13·14·15시 ±25분)이 아님 — 생략")
-            return 0
-    today = now.strftime("%Y-%m-%d")
-    done = A.session_done(today, slot)
-    if done and not force:
-        print(f"[hourly] {today} {slot} 이미 처리됨 ({done}) — 생략")
-        return 0
-    hh, mm = HR.SLOTS[slot]
-    target = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
-    if not force and now > target + dt.timedelta(minutes=HOURLY_STALE_MIN):
-        print(f"[hourly] {slot} 정각보다 {(now - target).seconds // 60}분 늦음 — 생략")
-        A.mark(today, slot, "skipped-late")
-        return 0
-    if wait:
-        _sleep_until(target - dt.timedelta(minutes=HOURLY_LEAD_MIN), "데이터 수집 시작")
-    dg = HR.build(slot, link=T.pages_url() or None)
-    if not dg["kr_open"]:
-        print(f"[hourly] 오늘 한국장 휴장 — {slot} 생략")
-        A.mark(today, slot, "skipped-holiday")
-        return 0
-    if wait:
-        _sleep_until(target, "발송")
-    if note:
-        dg["telegram_html"] = f"📌 <i>{html.escape(note)}</i>\n\n" + dg["telegram_html"]
-    print(dg["telegram_html"])
-    ok = T.send(dg["telegram_html"], silent=True) if send else False
-    A.save(dg)
-    if send:
-        A.mark(today, slot, "sent" if ok else "send-failed")
-    return 0
-
-
 def run_alerts(dry: bool = False) -> int:
     from . import alerts
 
@@ -163,7 +121,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("session")
-    s.add_argument("which", nargs="?", default="auto", choices=["auto", *D.SESSIONS, "hourly", *HR.SLOTS])
+    s.add_argument("which", nargs="?", default="auto", choices=["auto", *D.SESSIONS])
     s.add_argument("--no-wait", action="store_true")
     s.add_argument("--no-send", action="store_true")
     s.add_argument("--force", action="store_true", help="이미 발송한 세션도 다시 실행")
@@ -183,8 +141,6 @@ def main(argv=None) -> int:
     d_ = sub.add_parser("tgdelete")
     d_.add_argument("ids", nargs="*", type=int)
     ns = ap.parse_args(argv)
-    if ns.cmd == "session" and (ns.which == "hourly" or ns.which in HR.SLOTS):
-        return run_hourly(ns.which, wait=not ns.no_wait, send=not ns.no_send, force=ns.force, note=ns.note)
     if ns.cmd == "session":
         return run_session(ns.which, wait=not ns.no_wait, send=not ns.no_send, force=ns.force, note=ns.note)
     if ns.cmd == "alerts":
@@ -197,7 +153,7 @@ def main(argv=None) -> int:
         if not e:
             print(f"[tgrepost] {ns.date} {ns.session} 없음")
             return 1
-        hh, mm = D.SESSIONS[ns.session]["time"] if ns.session in D.SESSIONS else HR.SLOTS.get(ns.session, (16, 0))
+        hh, mm = D.SESSIONS[ns.session]["time"] if ns.session in D.SESSIONS else (16, 0)
         when = "오늘" if ns.date == _now().strftime("%Y-%m-%d") else f"{ns.date[5:7]}/{ns.date[8:]}"
         ampm = "오전" if hh < 12 else "낮" if hh == 12 else "오후"
         note = f"📌 <i>채널 개설 전, {when} {ampm} {hh if hh <= 12 else hh - 12}시에 나간 {e.get('title', '')} 입니다.</i>"

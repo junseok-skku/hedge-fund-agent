@@ -1,0 +1,35 @@
+{
+ "session": "preopen",
+ "date": "2026-12-21",
+ "generated": "2026-12-21T07:48+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "미 리스크온에도 MU 쇼크·환율 부담에 코스피 -2.3% 출발 예상",
+ "takeaways": [
+  "미 S&P +1.5%·NDX +1.5% 랠리, PLTR +4.9%·TSLA +4.6% 등 롱 유입 추정",
+  "MU -6.2%(이벤트 갭)에 SOX +0.1% 그쳐, 메모리·AI칩 규제 경계감 부각",
+  "USDKRW 1,344(+0.32%) 상승, 전일 외인 KOSPI -2,675억 매도세 지속 주의"
+ ],
+ "view": "개장 초 반도체(삼성전자·SK하이닉스) 중심의 외인 롱언와인딩 및 숏 압력과 2차전지(LG엔솔 등)로의 TSLA read-across 유입 여부가 핵심입니다. 환율 부담 속 패시브 바스켓 매도 출회 가능성에 대비해 장 초반 프로그램/금투 수급의 하방 방어력을 체크할 필요가 있습니다.",
+ "engine": "gemini:gemini-4-helium",
+ "metrics": {
+  "regime": "RISK-ON",
+  "spx": 1.4552702532805384,
+  "ndx": 1.5342124654896372,
+  "sox": 0.14125579616419692,
+  "vix": 17.389999389648438,
+  "us10y": 4.979000091552734,
+  "us10y_bp": 0.7999897003173828,
+  "usdkrw": 1344.27001953125,
+  "usdkrw_chg": 0.3216557747542259,
+  "kospi": 5150.47998046875,
+  "kospi_chg": -0.06170713017219498,
+  "kosdaq_chg": 0.46538627972483315,
+  "kospi_implied": -2.326999186777723,
+  "foreign_kospi_eok": -2675.10036414,
+  "foreign_date": "2026-12-18",
+  "es_fut": 2.442244224422452
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/21(월) 07:48\n━━━━━━━━━━━━\n🎯 <b>미 리스크온에도 MU 쇼크·환율 부담에 코스피 -2.3% 출발 예상</b>  <i>[RISK-ON]</i>\n\n<b>📌 Key Takeaways</b>\n1. 미 S&amp;P +1.5%·NDX +1.5% 랠리, PLTR +4.9%·TSLA +4.6% 등 롱 유입 추정\n2. MU -6.2%(이벤트 갭)에 SOX +0.1% 그쳐, 메모리·AI칩 규제 경계감 부각\n3. USDKRW 1,344(+0.32%) 상승, 전일 외인 KOSPI -2,675억 매도세 지속 주의\n\n💬 <i>개장 초 반도체(삼성전자·SK하이닉스) 중심의 외인 롱언와인딩 및 숏 압력과 2차전지(LG엔솔 등)로의 TSLA read-across 유입 여부가 핵심입니다. 환율 부담 속 패시브 바스켓 매도 출회 가능성에 대비해 장 초반 프로그램/금투 수급의 하방 방어력을 체크할 필요가 있습니다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P +1.5% · NDX +1.5% · SOX +0.1% · VIX 17.4\n10Y 4.98% (+1bp) · USDKRW 1,344 (+0.32%)\n\n<b>🔄 US Flow Color</b> <i>(tape-implied)</i>\n• <b>이벤트 갭 (뉴스 repricing)</b>: MU -6.2%\n• <b>Real money/HF long 유입 (추정)</b>: PLTR +4.9%, TSLA +4.6%, MSFT +2.9%, AAPL +2.7%\n• <b>Technical 레벨</b>: META +1.2%\n\n<b>🇰🇷 Read-across</b>\n• MU -6.2% → SK하이닉스, 삼성전자\n• TSLA +4.6% → LG에너지솔루션, 삼성SDI\n• AAPL +2.7% → LG이노텍, 삼성전기\n• NVDA +2.5% → SK하이닉스, 삼성전자\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Momentum (12-1): Coca-Cola Company (The)\n• US · Trend Template (Breakout): Thermo Fisher Scientific Inc\n• US · Pullback in Uptrend: Eli Lilly and Company\n• US · Short Squeeze Setup: Intuit Inc.\n• US · Street Revision: Tesla, Inc., Regeneron Pharmaceuticals, Inc.\n• KR · Momentum (12-1): 안랩\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-helium</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-21 07:48\n\n**미 리스크온에도 MU 쇼크·환율 부담에 코스피 -2.3% 출발 예상** [RISK-ON]\n\n### Key Takeaways\n1. 미 S&P +1.5%·NDX +1.5% 랠리, PLTR +4.9%·TSLA +4.6% 등 롱 유입 추정\n2. MU -6.2%(이벤트 갭)에 SOX +0.1% 그쳐, 메모리·AI칩 규제 경계감 부각\n3. USDKRW 1,344(+0.32%) 상승, 전일 외인 KOSPI -2,675억 매도세 지속 주의\n\n> 개장 초 반도체(삼성전자·SK하이닉스) 중심의 외인 롱언와인딩 및 숏 압력과 2차전지(LG엔솔 등)로의 TSLA read-across 유입 여부가 핵심입니다. 환율 부담 속 패시브 바스켓 매도 출회 가능성에 대비해 장 초반 프로그램/금투 수급의 하방 방어력을 체크할 필요가 있습니다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P +1.5% · NDX +1.5% · SOX +0.1% · VIX 17.4\n10Y 4.98% (+1bp) · USDKRW 1,344 (+0.32%)\n\n**🔄 US Flow Color** _(tape-implied)_\n- **이벤트 갭 (뉴스 repricing)**: MU -6.2%\n- **Real money/HF long 유입 (추정)**: PLTR +4.9%, TSLA +4.6%, MSFT +2.9%, AAPL +2.7%\n- **Technical 레벨**: META +1.2%\n\n**🇰🇷 Read-across**\n- MU -6.2% → SK하이닉스, 삼성전자\n- TSLA +4.6% → LG에너지솔루션, 삼성SDI\n- AAPL +2.7% → LG이노텍, 삼성전기\n- NVDA +2.5% → SK하이닉스, 삼성전자\n\n**🧪 스크리너 신규 진입**\n- US · Momentum (12-1): Coca-Cola Company (The)\n- US · Trend Template (Breakout): Thermo Fisher Scientific Inc\n- US · Pullback in Uptrend: Eli Lilly and Company\n- US · Short Squeeze Setup: Intuit Inc.\n- US · Street Revision: Tesla, Inc., Regeneron Pharmaceuticals, Inc.\n- KR · Momentum (12-1): 안랩",
+ "kr_open": false
+}

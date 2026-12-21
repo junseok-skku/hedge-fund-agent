@@ -31,5 +31,8 @@
   "h14": "sent",
   "h15": "sent",
   "close": "sent"
+ },
+ "2026-12-22": {
+  "preopen": "sent"
  }
 }

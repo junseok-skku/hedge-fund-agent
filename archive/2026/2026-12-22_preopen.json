@@ -1,0 +1,35 @@
+{
+ "session": "preopen",
+ "date": "2026-12-22",
+ "generated": "2026-12-22T07:48+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "원화 강세·미 증시 훈풍에 KOSPI +0.7% 출발 예상, 업종별 차별화",
+ "takeaways": [
+  "미 증시 S&P +0.7% 상승 속 AVGO +2.2%·AMZN +2.0% 등 HF/롱온리 유입 추정",
+  "SOX -0.7%·TSM +0.8% 분산 매도 출회, AI 칩 수출통제 이슈에 반도체 숨고르기",
+  "원/달러 1,332원(-0.87%) 하락으로 외인 수급 우호적, 전일 외인 -4,757억 매도"
+ ],
+ "view": "장 초반 환율 하락에 따른 외인 패시브·바스켓 매수 유입이 기대되나, SOX 약세 영향으로 반도체는 금투·외인 간 수급 공방이 예상됩니다. 전일 외인 롱이 유입된 현대차(+15.2%)·한화에어로(+11.5%) 등 주도주 모멘텀 추종 및 AVGO(+2.2%) read-across 대응이 유효합니다.",
+ "engine": "gemini:gemini-4-hydrogen",
+ "metrics": {
+  "regime": "RISK-ON",
+  "spx": 0.6550871911447986,
+  "ndx": 0.25571159056723136,
+  "sox": -0.6748202618699239,
+  "vix": 17.0,
+  "us10y": 5.009999752044678,
+  "us10y_bp": 3.099966049194336,
+  "usdkrw": 1332.3399658203125,
+  "usdkrw_chg": -0.8690386706450393,
+  "kospi": 5290.34,
+  "kospi_chg": 2.715475452028082,
+  "kosdaq_chg": 1.642748536735783,
+  "kospi_implied": 0.7359740204271326,
+  "foreign_kospi_eok": -4756.70524909,
+  "foreign_date": "2026-12-21",
+  "es_fut": 2.7850071901607265
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/22(화) 07:48\n━━━━━━━━━━━━\n🎯 <b>원화 강세·미 증시 훈풍에 KOSPI +0.7% 출발 예상, 업종별 차별화</b>  <i>[RISK-ON]</i>\n\n<b>📌 Key Takeaways</b>\n1. 미 증시 S&amp;P +0.7% 상승 속 AVGO +2.2%·AMZN +2.0% 등 HF/롱온리 유입 추정\n2. SOX -0.7%·TSM +0.8% 분산 매도 출회, AI 칩 수출통제 이슈에 반도체 숨고르기\n3. 원/달러 1,332원(-0.87%) 하락으로 외인 수급 우호적, 전일 외인 -4,757억 매도\n\n💬 <i>장 초반 환율 하락에 따른 외인 패시브·바스켓 매수 유입이 기대되나, SOX 약세 영향으로 반도체는 금투·외인 간 수급 공방이 예상됩니다. 전일 외인 롱이 유입된 현대차(+15.2%)·한화에어로(+11.5%) 등 주도주 모멘텀 추종 및 AVGO(+2.2%) read-across 대응이 유효합니다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P +0.7% · NDX +0.3% · SOX -0.7% · VIX 17.0\n10Y 5.01% (+3bp) · USDKRW 1,332 (-0.87%)\n\n<b>🔄 US Flow Color</b> <i>(tape-implied)</i>\n• <b>Real money/HF long 유입 (추정)</b>: AVGO +2.2%, AMZN +2.0%, AAPL +1.3%, JPM +0.6%\n• <b>Supply/분산 매도</b>: MSFT +1.5%, TSM +0.8%\n\n<b>🇰🇷 Read-across</b>\n• AVGO +2.2% → SK하이닉스\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Momentum (12-1): Chevron Corporation\n• US · Street Revision: Microsoft Corporation, Chevron Corporation\n• KR · Momentum (12-1): GST\n• KR · Trend Template (Breakout): HMM, 메리츠금융지주\n• KR · Foreign Accumulation: 두산테스나, 심텍, 브이티, 선익시스템\n• KR · Short Covering Candidates: 팬오션, 메가스터디교육, 브이엠, 큐리언트\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-hydrogen</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-22 07:48\n\n**원화 강세·미 증시 훈풍에 KOSPI +0.7% 출발 예상, 업종별 차별화** [RISK-ON]\n\n### Key Takeaways\n1. 미 증시 S&P +0.7% 상승 속 AVGO +2.2%·AMZN +2.0% 등 HF/롱온리 유입 추정\n2. SOX -0.7%·TSM +0.8% 분산 매도 출회, AI 칩 수출통제 이슈에 반도체 숨고르기\n3. 원/달러 1,332원(-0.87%) 하락으로 외인 수급 우호적, 전일 외인 -4,757억 매도\n\n> 장 초반 환율 하락에 따른 외인 패시브·바스켓 매수 유입이 기대되나, SOX 약세 영향으로 반도체는 금투·외인 간 수급 공방이 예상됩니다. 전일 외인 롱이 유입된 현대차(+15.2%)·한화에어로(+11.5%) 등 주도주 모멘텀 추종 및 AVGO(+2.2%) read-across 대응이 유효합니다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P +0.7% · NDX +0.3% · SOX -0.7% · VIX 17.0\n10Y 5.01% (+3bp) · USDKRW 1,332 (-0.87%)\n\n**🔄 US Flow Color** _(tape-implied)_\n- **Real money/HF long 유입 (추정)**: AVGO +2.2%, AMZN +2.0%, AAPL +1.3%, JPM +0.6%\n- **Supply/분산 매도**: MSFT +1.5%, TSM +0.8%\n\n**🇰🇷 Read-across**\n- AVGO +2.2% → SK하이닉스\n\n**🧪 스크리너 신규 진입**\n- US · Momentum (12-1): Chevron Corporation\n- US · Street Revision: Microsoft Corporation, Chevron Corporation\n- KR · Momentum (12-1): GST\n- KR · Trend Template (Breakout): HMM, 메리츠금융지주\n- KR · Foreign Accumulation: 두산테스나, 심텍, 브이티, 선익시스템\n- KR · Short Covering Candidates: 팬오션, 메가스터디교육, 브이엠, 큐리언트",
+ "kr_open": false
+}

@@ -1,0 +1,34 @@
+{
+ "session": "preopen",
+ "date": "2026-12-23",
+ "generated": "2026-12-23T07:48+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "SOX -4.6% 충격, 반도체 외국인 매도·헤지 압력 지속",
+ "takeaways": [
+  "미 반도체(SOX -4.6%, NVDA -4.6%) 급락, 수출통제 법안 통과에 따른 beta 매도 추정",
+  "방산·바이오(한화에어로 +3.9%·삼바 +2.9%) 외국인 short covering 및 롱 유입"
+ ],
+ "view": "금일 장초반 원화 약세(1,337원)와 SOX 급락 연동으로 삼성전자·SK하이닉스 중심의 외국인 패시브/헤지 매도 플로우가 지속될 전망입니다. 22:30 Core PCE 대기 속 반도체 비중 축소 및 방산·바이오 등 non-tech 롱 로테이션 수요에 주목할 필요가 있습니다.",
+ "engine": "gemini:gemini-4-hydrogen · 검증 1건 제외",
+ "metrics": {
+  "regime": "MIXED",
+  "spx": -0.4230460538379943,
+  "ndx": -1.3250595870057835,
+  "sox": -4.572414787481671,
+  "vix": 17.350000381469727,
+  "us10y": 5.011000156402588,
+  "us10y_bp": 0.09999275207519531,
+  "usdkrw": 1336.6700439453125,
+  "usdkrw_chg": 0.33554218114970613,
+  "kospi": 5173.41,
+  "kospi_chg": -2.210252029236659,
+  "kosdaq_chg": -1.9652527553611687,
+  "kospi_implied": -1.8694638327583224,
+  "foreign_kospi_eok": -11243.20286923,
+  "foreign_date": "2026-12-22",
+  "es_fut": -0.32367915303954664
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/23(수) 07:48\n━━━━━━━━━━━━\n🎯 <b>SOX -4.6% 충격, 반도체 외국인 매도·헤지 압력 지속</b>  <i>[MIXED]</i>\n\n<b>📌 Key Takeaways</b>\n1. 미 반도체(SOX -4.6%, NVDA -4.6%) 급락, 수출통제 법안 통과에 따른 beta 매도 추정\n2. 방산·바이오(한화에어로 +3.9%·삼바 +2.9%) 외국인 short covering 및 롱 유입\n\n💬 <i>금일 장초반 원화 약세(1,337원)와 SOX 급락 연동으로 삼성전자·SK하이닉스 중심의 외국인 패시브/헤지 매도 플로우가 지속될 전망입니다. 22:30 Core PCE 대기 속 반도체 비중 축소 및 방산·바이오 등 non-tech 롱 로테이션 수요에 주목할 필요가 있습니다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P -0.4% · NDX -1.3% · SOX -4.6% · VIX 17.4\n10Y 5.01% (+0bp) · USDKRW 1,337 (+0.34%)\n\n<b>🔄 US Flow Color</b> <i>(tape-implied)</i>\n• <b>Real money/HF long 유입 (추정)</b>: AMZN +1.2%, TSLA +0.2%\n\n<b>🇰🇷 Read-across</b>\n• AMD -5.8% → SK하이닉스\n• NVDA -4.6% → SK하이닉스, 삼성전자\n• MU -3.3% → SK하이닉스, 삼성전자\n• TSM -3.1% → 삼성전자, 한미반도체\n\n<b>🗓 Next (KST)</b>\n• 12/23 22:30 🇺🇸 Core PCE Price Index m/m (예상 0.2% / 이전 0.3%)\n• 12/23 22:30 🇺🇸 Final GDP q/q (예상 4.3% / 이전 4.3%)\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Momentum (12-1): ExxonMobil Holdings Corporation\n• US · Short Squeeze Setup: CrowdStrike Holdings, Inc.\n• US · Street Revision: Walmart Inc., Gilead Sciences, Inc., Palo Alto Networks, Inc.\n• KR · Momentum (12-1): 안랩, 한국콜마, RFHIC\n• KR · Trend Template (Breakout): 펌텍코리아, 대한항공, BGF리테일\n• KR · Foreign Accumulation: 컴투스\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-hydrogen · 검증 1건 제외</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-23 07:48\n\n**SOX -4.6% 충격, 반도체 외국인 매도·헤지 압력 지속** [MIXED]\n\n### Key Takeaways\n1. 미 반도체(SOX -4.6%, NVDA -4.6%) 급락, 수출통제 법안 통과에 따른 beta 매도 추정\n2. 방산·바이오(한화에어로 +3.9%·삼바 +2.9%) 외국인 short covering 및 롱 유입\n\n> 금일 장초반 원화 약세(1,337원)와 SOX 급락 연동으로 삼성전자·SK하이닉스 중심의 외국인 패시브/헤지 매도 플로우가 지속될 전망입니다. 22:30 Core PCE 대기 속 반도체 비중 축소 및 방산·바이오 등 non-tech 롱 로테이션 수요에 주목할 필요가 있습니다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P -0.4% · NDX -1.3% · SOX -4.6% · VIX 17.4\n10Y 5.01% (+0bp) · USDKRW 1,337 (+0.34%)\n\n**🔄 US Flow Color** _(tape-implied)_\n- **Real money/HF long 유입 (추정)**: AMZN +1.2%, TSLA +0.2%\n\n**🇰🇷 Read-across**\n- AMD -5.8% → SK하이닉스\n- NVDA -4.6% → SK하이닉스, 삼성전자\n- MU -3.3% → SK하이닉스, 삼성전자\n- TSM -3.1% → 삼성전자, 한미반도체\n\n**🗓 Next (KST)**\n- 12/23 22:30 🇺🇸 Core PCE Price Index m/m (예상 0.2% / 이전 0.3%)\n- 12/23 22:30 🇺🇸 Final GDP q/q (예상 4.3% / 이전 4.3%)\n\n**🧪 스크리너 신규 진입**\n- US · Momentum (12-1): ExxonMobil Holdings Corporation\n- US · Short Squeeze Setup: CrowdStrike Holdings, Inc.\n- US · Street Revision: Walmart Inc., Gilead Sciences, Inc., Palo Alto Networks, Inc.\n- KR · Momentum (12-1): 안랩, 한국콜마, RFHIC\n- KR · Trend Template (Breakout): 펌텍코리아, 대한항공, BGF리테일\n- KR · Foreign Accumulation: 컴투스",
+ "kr_open": false
+}

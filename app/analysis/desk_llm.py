@@ -40,7 +40,7 @@ OVERNIGHT_TASK = """아래 데이터로 '오버나이트 모닝 노트'를 작�
 ## 2. US Flow Color
 워치리스트 중 의미 있는 움직임 3~6개: 각 종목의 플로우 해석(숏커버/롱 유입/베타/옵션/분산)과 근거 수치.
 ## 3. Korea Open Read-across
-EWY·USD/KRW 기반 KOSPI 시가 갭 추정(데이터의 implied 값 사용), SOX→삼성전자/하이닉스 등 섹터 read-across,
+EWY·USD/KRW 기반 KOSPI 시가 갭 추정(데이터의 implied 값 사용, flat=true 면 보합권으로 쓰고 방향을 단정하지 말 것), SOX→삼성전자/하이닉스 등 섹터 read-across,
 외국인 수급 예상 방향(원화/금리/위험선호 기준).
 ## 4. 오늘 데스크 예상 주문 흐름 (Client Flow Expectations)
 어떤 고객 유형이 무엇을 할 가능성이 큰지 3~5 bullets.
@@ -279,7 +279,7 @@ def rule_based_overnight(p: dict) -> str:
     for t in p.get("us_watchlist", [])[:8]:
         L.append(f"- **{t['symbol']}** {(t.get('chg_pct') or 0):+.2f}% → {t['label']} [{t['confidence']}]")
     L.append("\n## 3. Korea Open Read-across")
-    if imp:
+    if imp.get("kospi_implied_pct") is not None:
         L.append(
             f"- EWY {(imp.get('ewy_pct') or 0):+.2f}%, USD/KRW {(imp.get('usdkrw_pct') or 0):+.2f}% → "
             f"원화 기준 KOSPI implied **{(imp.get('kospi_implied_pct') or 0):+.2f}%**"

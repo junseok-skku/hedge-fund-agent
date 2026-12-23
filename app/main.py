@@ -131,6 +131,12 @@ def archive_index():
     return A.index()
 
 
+@app.get("/api/daily")
+def daily_series():
+    from . import archive as A
+    return A.daily()
+
+
 @app.get("/api/archive/{date}/{session}")
 def archive_entry(date: str, session: str):
     from fastapi import HTTPException

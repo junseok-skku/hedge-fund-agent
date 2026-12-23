@@ -2,6 +2,7 @@
   --bg: #0b0e13; --panel: #131820; --panel2: #1a2029; --line: #252d38;
   --text: #d8dee9; --mute: #7d8896; --accent: #f0b429;
   --up: #e5484d; --down: #3e7bfa; /* 한국식: 상승 빨강, 하락 파랑 */
+  --inv-f: #c98500; --inv-i: #199e70; --inv-r: #9085e9; /* 외국인·기관·개인 (색각 구분 검증) */
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
@@ -95,3 +96,6 @@ details.card > summary { list-style: none; margin-bottom: 0; } details.card[open
 /* 운영자 모드(?me=1)에서만 보이는 내부 정보(출처·엔진), 일반 방문자용 문구 */
 html:not(.owner) .ownly { display: none !important; }
 html.owner .pubonly { display: none !important; }
+.lg { display: flex; gap: 14px; height: 24px; align-items: center; color: var(--mute); font-size: 11px; }
+.lg i, .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+.seg { flex-wrap: wrap; } .seg button { white-space: nowrap; }

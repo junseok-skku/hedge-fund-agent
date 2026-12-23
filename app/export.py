@@ -72,7 +72,7 @@ def main() -> int:
     paths += [f"/api/us/chart/{s}?period={p}" for s in US_CHARTS + KR_CHARTS for p in PERIODS]
     # 아카이브 (index + 각 세션 전문) · 스크리너(저장본)
     from . import archive as A
-    paths += ["/api/archive"] + (["/api/screens"] if A.latest_screens() else [])
+    paths += ["/api/archive", "/api/daily"] + (["/api/screens"] if A.latest_screens() else [])
     paths += [f"/api/archive/{r['date']}/{r['session']}" for r in A.index()]
 
     ok = 0

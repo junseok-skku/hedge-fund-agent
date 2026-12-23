@@ -162,7 +162,7 @@ async function loadOvernight() {
     $("#on-engine").textContent = b.engine;
     const i = b.korea_implied || {};
     $("#implied").innerHTML = i.kospi_implied_pct != null
-      ? `KOSPI implied open: <b>${pct(i.kospi_implied_pct)}</b> &nbsp;|&nbsp; EWY ${pct(i.ewy_pct)} · USD/KRW ${pct(i.usdkrw_pct)} <div class="mute" style="font-size:11px">${esc(i.note)}</div>`
+      ? `KOSPI implied open: <b>${pct(i.kospi_implied_pct)}</b>${i.flat ? " (보합권)" : ""} &nbsp;|&nbsp; EWY ${pct(i.ewy_pct)} · USD/KRW ${pct(i.usdkrw_pct)} <div class="mute" style="font-size:11px">${esc(i.note)}</div>`
       : '<span class="mute">EWY/환율 데이터 없음</span>';
     $("#on-note").classList.remove("loading");
     $("#on-note").innerHTML = md(b.markdown);
@@ -247,7 +247,7 @@ async function loadKR() {
       const mx = Math.max(...["외국인합계", "기관합계", "개인"].map((k) => Math.abs(last[k] || 0)), 1);
       h += `<div style="margin-bottom:10px"><b>${mkt}</b> <span class="mute">${last.date}</span>` +
         ["외국인합계", "기관합계", "개인", "기타법인"].map((k) => bar(k.replace("합계", ""), last[k] || 0, mx, null, true)).join("") +
-        `<div class="mute" style="font-size:11px">외국인 5일 누적: ${eok(rows.slice(-5).reduce((s, r) => s + (r["외국인합계"] || 0), 0))}억</div></div>`;
+        `<div class="mute" style="font-size:11px">5일 누적(억): ${["외국인합계", "기관합계", "개인"].map((k) => `${k.replace("합계", "")} ${eok(rows.slice(-5).reduce((s, r) => s + (r[k] || 0), 0))}`).join(" · ")}</div></div>`;
     }
     $("#kr-flows").innerHTML = h || `<p class="warn">수급 데이터 없음${OWNER ? " — .env 에 KRX_ID / KRX_PW (data.krx.co.kr 계정) 설정 필요" : ""}</p>`;
     const tb = (d) => d && d.buy ? `<table><tr><th>순매수</th><th class="num">억</th><th>순매도</th><th class="num">억</th></tr>` +
@@ -286,6 +286,8 @@ const SESS_SHORT = { preopen: "Pre-Open", hourly: "Hourly", lunch: "Lunch", clos
 const isHourly = (s) => /^h\d+$/.test(s);
 const sessShort = (s) => (isHourly(s) ? `${s.slice(1)}:00` : SESS_SHORT[s] || s);
 let ARCHIVE = null;
+let DAILY = null;
+const getDaily = async () => (DAILY ??= await api("/api/daily").catch(() => []));
 const getArchive = async () => (ARCHIVE ??= await api("/api/archive").catch(() => []));
 const naver = (code) => `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(code)}`;
 const yahoo = (sym) => `https://finance.yahoo.com/quote/${encodeURIComponent(sym)}`;
@@ -382,63 +384,129 @@ function drawSeries(el, pts, { type = "line", fmt = (v) => num(v), label = "" } 
 }
 
 const REGIME_CLS = (r) => /risk-on/i.test(r || "") ? "on" : /risk-off/i.test(r || "") ? "off" : "mixed";
+// 투자자 3주체 색: 상승 빨강·하락 파랑(방향)과 겹치지 않는 고정 색. 순서·색은 주체에 고정
+const INV = [["foreign", "외국인", "var(--inv-f)"], ["inst", "기관", "var(--inv-i)"], ["retail", "개인", "var(--inv-r)"]];
+
+// 다중 라인 (series: [{name, color, v: []}], 같은 날짜축) + 끝 라벨 + 범례 + 툴팁
+function drawLines(el, dates, series, { fmt = (v) => num(v), label = "" } = {}) {
+  if (!dates.length) { el.innerHTML = '<p class="mute" style="padding:12px">데이터가 쌓이면 표시됩니다</p>'; return; }
+  const W = el.clientWidth || 900, H = (el.clientHeight || 300) - 24, m = { l: 8, r: 96, t: 10, b: 22 }, n = dates.length, iw = W - m.l - m.r;
+  const all = series.flatMap((s) => s.v).concat(0);
+  let y0 = Math.min(...all), y1 = Math.max(...all); const pad = (y1 - y0) * 0.08 || 1; y0 -= pad; y1 += pad;
+  const X = (i) => m.l + (n === 1 ? iw / 2 : (i / (n - 1)) * iw), Y = (v) => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+  // 끝 라벨: 서로 13px 이상 떨어뜨림
+  const ends = series.map((s) => ({ s, y: Y(s.v[n - 1]) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 13);
+  const over = ends[ends.length - 1].y - (H - m.b); if (over > 0) ends.forEach((e) => (e.y -= over));
+  const xt = [...new Set([0, Math.round((n - 1) / 2), n - 1])];
+  el.innerHTML = `<div class="lg">${series.map((s) => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join("")}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="height:${H}px" role="img" aria-label="${esc(label)}">
+    <line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-width="1"/>
+    ${series.map((s) => `<path d="${s.v.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("")}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="${X(n - 1)}" cy="${Y(s.v[n - 1])}" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="2"/>`).join("")}
+    <g class="axis">${ends.map((e) => `<text x="${W - m.r + 8}" y="${e.y + 4}">${e.s.name} ${fmt(e.s.v[n - 1])}</text>`).join("")}
+      ${xt.map((i) => `<text x="${X(i)}" y="${H - 6}" text-anchor="${n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${dates[i].slice(5)}</text>`).join("")}</g>
+    <line class="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--mute)" stroke-dasharray="3 3" style="display:none"/>
+    <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), xh = svg.querySelector(".xh");
+  svg.addEventListener("pointermove", (ev) => {
+    const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round(((x - m.l) / iw) * (n - 1)))), px = X(i);
+    xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.style.display = "";
+    tip.innerHTML = `${dates[i]}<br>` + series.map((s) => `<i style="background:${s.color}"></i>${s.name} <b>${fmt(s.v[i])}</b>`).join("<br>");
+    tip.style.display = "block";
+    tip.style.left = `${Math.max(0, Math.min((px / W) * r.width + 12, r.width - 150))}px`; tip.style.top = "30px";
+  });
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; xh.style.display = "none"; });
+}
+
+// 아침 시가 예상 채점 (app/analysis/open_model.py 의 score 와 같은 규칙)
+const IMPLIED_MODEL = "fv10", FLAT = 0.5;
+function scoreOpen(idx, daily) {
+  const day = Object.fromEntries(daily.filter((d) => !d.prov && d.gap != null && d.chg != null).map((d) => [d.date, d]));
+  const s = { calls: 0, open: 0, close: 0, flat: 0, oldN: 0, oldHit: 0 };
+  for (const r of idx) {
+    const v = r.m.kospi_implied, d = day[r.date];
+    if (r.session !== "preopen" || v == null || !d) continue;
+    if (r.m.implied_model !== IMPLIED_MODEL) { s.oldN++; s.oldHit += v * d.chg > 0; continue; }
+    if (Math.abs(v) < FLAT) { s.flat++; continue; }
+    s.calls++; s.open += v * d.gap > 0; s.close += v * d.chg > 0;
+  }
+  return s;
+}
+
 async function loadArchive() {
-  const idx = await getArchive();
+  const [idx, daily] = await Promise.all([getArchive(), getDaily()]);
+  const callOf = Object.fromEntries(idx.filter((r) => r.session === "close").map((r) => [r.date, r.call]));
   const st = { sess: "all", metric: "kospi", range: "3M" };
   const METRICS = {
-    kospi: { name: "KOSPI 종가", type: "line", get: (r) => r.m.kospi, fmt: (v) => num(v, 0) },
-    foreign: { name: "외국인 순매수(억)", type: "bar", get: (r) => r.m.foreign_kospi_eok, fmt: (v) => Math.round(v).toLocaleString() },
-    cumf: { name: "외국인 누적(억)", type: "line", get: null, fmt: (v) => Math.round(v).toLocaleString() },
+    kospi: { name: "KOSPI 종가", type: "line", day: "close", fmt: (v) => num(v, 0) },
+    foreign: { name: "외국인(억)", type: "bar", day: "foreign", fmt: (v) => Math.round(v).toLocaleString() },
+    inst: { name: "기관(억)", type: "bar", day: "inst", fmt: (v) => Math.round(v).toLocaleString() },
+    retail: { name: "개인(억)", type: "bar", day: "retail", fmt: (v) => Math.round(v).toLocaleString() },
+    cumf: { name: "수급 누적 비교", fmt: (v) => Math.round(v).toLocaleString() },
     usdkrw: { name: "USD/KRW", type: "line", get: (r) => r.m.usdkrw, fmt: (v) => num(v, 0) },
     vix: { name: "VIX", type: "line", get: (r) => r.m.vix, fmt: (v) => num(v, 1) },
   };
   const RANGES = { "1M": 31, "3M": 92, "1Y": 366, All: 1e5 };
   const since = () => new Date(Date.now() - RANGES[st.range] * 864e5).toISOString().slice(0, 10);
   const closes = () => idx.filter((r) => r.session === "close" && r.date >= since());
+  const days = () => daily.filter((d) => d.date >= since());
 
   // stats
-  const cl = closes(); let hit = 0, tot = 0;
-  for (const c of cl) {
-    const p = idx.find((r) => r.date === c.date && r.session === "preopen");
-    if (p && p.m.kospi_implied != null && c.m.kospi_chg != null) { tot++; hit += (p.m.kospi_implied >= 0) === (c.m.kospi_chg >= 0); }
-  }
-  const fsum = cl.reduce((a, r) => a + (r.m.foreign_kospi_eok || 0), 0);
-  const kchg = cl.length > 1 && cl[0].m.kospi ? (cl[cl.length - 1].m.kospi / cl[0].m.kospi - 1) * 100 : null;
-  $("#ar-stats").innerHTML = [
-    ["기록된 세션", `${idx.length}`, `${new Set(idx.map((r) => r.date)).size}거래일`],
-    ["아침 방향 예상 적중", tot ? `${hit}/${tot}` : "—", tot ? `${Math.round((hit / tot) * 100)}% (EWY·환율 implied vs 실제 마감)` : "데이터 쌓이는 중"],
-    ["외국인 누적 (선택 구간)", eok(fsum) + "억", `${cl.length}일 합계`],
-    ["KOSPI (선택 구간)", kchg == null ? "—" : pct(kchg), cl.length ? `${cl[0].date} → ${cl[cl.length - 1].date}` : ""],
-  ].map(([n, v, c]) => `<div class="tile" style="cursor:default"><div class="n">${n}</div><div class="v">${v}</div><div class="c mute">${c}</div></div>`).join("");
+  const renderStats = () => {
+    const ds = days(), sc = scoreOpen(idx, daily), sum = (k) => ds.reduce((a, d) => a + (d[k] || 0), 0);
+    const kchg = ds.length > 1 ? (ds[ds.length - 1].close / ds[0].close - 1) * 100 : null;
+    const old = sc.oldN ? ` · 이전 방식 ${sc.oldHit}/${sc.oldN}` : "", flat = sc.flat ? ` · 보합권 ${sc.flat}일 제외` : "";
+    const flowDays = ds.filter((d) => d.foreign != null).length;
+    $("#ar-stats").innerHTML = [
+      ["기록된 세션", `${idx.length}`, `${new Set(idx.map((r) => r.date)).size}거래일`],
+      ["아침 예상 적중 (시가 · 종가)", sc.calls ? `${sc.open}/${sc.calls} · ${sc.close}/${sc.calls}` : "집계 시작", (sc.calls ? "방향 콜 기준" : "새 계산식 적용 후 누적") + flat + old],
+      ...INV.map(([k, n]) => [`${n} 누적 (${st.range})`, flowDays ? eok(sum(k)) + "억" : "—", `KOSPI · ${flowDays}거래일 합계`]),
+      [`KOSPI (${st.range})`, kchg == null ? "—" : pct(kchg), ds.length ? `${ds[0].date.slice(5)} → ${ds[ds.length - 1].date.slice(5)}` : ""],
+    ].map(([n, v, c]) => `<div class="tile" style="cursor:default"><div class="n">${n}</div><div class="v">${v}</div><div class="c mute">${c}</div></div>`).join("");
+  };
 
   const renderChart = () => {
     document.querySelectorAll("#ar-metric button").forEach((b) => b.classList.toggle("on", b.dataset.m === st.metric));
     document.querySelectorAll("#ar-range button").forEach((b) => b.classList.toggle("on", b.dataset.r === st.range));
     const M = METRICS[st.metric], rows = closes();
-    let pts;
-    if (st.metric === "cumf") { let c = 0; pts = rows.filter((r) => r.m.foreign_kospi_eok != null).map((r) => ({ d: r.date, v: (c += r.m.foreign_kospi_eok), note: r.call })); }
-    else pts = rows.filter((r) => M.get(r) != null).map((r) => ({ d: r.date, v: M.get(r), note: r.call }));
-    drawSeries($("#ar-chart"), pts, { type: M.type, fmt: M.fmt, label: M.name });
+    if (st.metric === "cumf") {
+      const ds = days().filter((d) => INV.every(([k]) => d[k] != null));
+      drawLines($("#ar-chart"), ds.map((d) => d.date), INV.map(([k, name, color]) => { let c = 0; return { name, color, v: ds.map((d) => (c += d[k])) }; }), { fmt: M.fmt, label: "투자자별 누적 순매수(억)" });
+    } else {
+      const pts = M.day ? days().filter((d) => d[M.day] != null).map((d) => ({ d: d.date, v: d[M.day], note: (d.prov ? "잠정 · " : "") + (callOf[d.date] || "") }))
+        : rows.filter((r) => M.get(r) != null).map((r) => ({ d: r.date, v: M.get(r), note: r.call }));
+      drawSeries($("#ar-chart"), pts, { type: M.type, fmt: M.fmt, label: M.name });
+    }
     $("#ar-regime").innerHTML = rows.map((r) => `<span class="rg ${REGIME_CLS(r.regime)}" title="${esc(r.date + " · " + (r.regime || "") + " — " + (r.call || ""))}"></span>`).join("") +
       (rows.length ? `<div class="rg-legend"><span class="rg on"></span>Risk-on <span class="rg mixed"></span>Mixed <span class="rg off"></span>Risk-off</div>` : "");
   };
   $("#ar-metric").innerHTML = Object.entries(METRICS).map(([k, v]) => `<button data-m="${k}">${v.name}</button>`).join("");
   $("#ar-range").innerHTML = Object.keys(RANGES).map((k) => `<button data-r="${k}">${k}</button>`).join("");
   $("#ar-metric").onclick = (e) => { if (e.target.dataset.m) { st.metric = e.target.dataset.m; renderChart(); } };
-  $("#ar-range").onclick = (e) => { if (e.target.dataset.r) { st.range = e.target.dataset.r; renderChart(); } };
-  renderChart();
+  $("#ar-range").onclick = (e) => { if (e.target.dataset.r) { st.range = e.target.dataset.r; renderStats(); renderChart(); } };
+  renderStats(); renderChart();
+
+  // 그날 장중·마감에 기록된 수급. 마감 행은 확정치가 있으면 확정치로
+  const dayOf = Object.fromEntries(daily.map((d) => [d.date, d]));
+  const flowCells = (r) => INV.map(([k]) => {
+    const d = dayOf[r.date], live = r.m.foreign_date === r.date;
+    const v = r.session === "close" && d?.[k] != null ? d[k] : live && r.session !== "weekly" ? r.m[`${k}_kospi_eok`] : null;
+    return `<td class="num">${v == null ? "" : eok(v)}</td>`;
+  }).join("");
 
   const renderTable = () => {
     document.querySelectorAll("#ar-sess button").forEach((b) => b.classList.toggle("on", b.dataset.s === st.sess));
     const rows = idx.filter((r) => st.sess === "all" || r.session === st.sess || (st.sess === "hourly" && isHourly(r.session))).slice().reverse().slice(0, 150);
-    $("#ar-table").innerHTML = `<tr><th>Date</th><th>Session</th><th>Regime</th><th>Call / Key Takeaways</th><th class="num">KOSPI</th><th class="num">외인(억)</th></tr>` +
+    $("#ar-table").innerHTML = `<tr><th>Date</th><th>Session</th><th>Regime</th><th>Call / Key Takeaways</th><th class="num">KOSPI</th><th class="num">외국인(억)</th><th class="num">기관</th><th class="num">개인</th></tr>` +
       (rows.map((r) => `<tr data-d="${r.date}" data-s="${r.session}">
         <td>${r.date.slice(5)} ${"일월화수목금토"[new Date(r.date + "T12:00:00Z").getUTCDay()]}</td><td>${sessShort(r.session)}</td>
         <td><span class="badge rgb ${REGIME_CLS(r.regime)}">${esc(r.regime || "—")}</span></td>
         <td class="label"><b>${esc(r.call)}</b>${(r.takeaways || []).length ? `<div class="ev">${r.takeaways.map(esc).join(" · ")}</div>` : ""}</td>
-        <td class="num">${r.session === "preopen" ? `<span class="mute">예상</span> ${pct(r.m.kospi_implied, 1)}` : pct(r.m.kospi_chg)}</td>
-        <td class="num">${r.session === "close" || r.session === "weekly" ? eok(r.m.foreign_kospi_eok) : ""}</td></tr>`).join("") ||
-        '<tr><td colspan="6" class="mute">아직 기록 없음 — 첫 세션 발송 후 쌓입니다.</td></tr>');
+        <td class="num">${r.session === "preopen" ? `<span class="mute">예상</span> ${pct(r.m.kospi_implied, 1)}` : pct(r.session === "close" ? dayOf[r.date]?.chg ?? r.m.kospi_chg : r.m.kospi_chg)}</td>
+        ${flowCells(r)}</tr>`).join("") ||
+        '<tr><td colspan="8" class="mute">아직 기록 없음 — 첫 세션 발송 후 쌓입니다.</td></tr>');
     document.querySelectorAll("#ar-table tr[data-d]").forEach((tr) => tr.addEventListener("click", () => openEntry(tr.dataset.d, tr.dataset.s)));
   };
   $("#ar-sess").innerHTML = [["all", "All"], ...Object.entries(SESS_SHORT)].map(([k, v]) => `<button data-s="${k}">${v}</button>`).join("");

@@ -1,11 +1,12 @@
 """모듈별 데이터 조립 (API 라우트에서 호출)."""
 from __future__ import annotations
 
+import datetime as dt
 import logging
 from concurrent.futures import ThreadPoolExecutor
 
 from . import config as C
-from .analysis import flow, technicals
+from .analysis import flow, open_model, technicals
 from .analysis import market_color
 from .analysis.desk_llm import call_llm, kr_note, overnight_note
 from .cache import ttl_cache
@@ -13,6 +14,7 @@ from .data import kr_market as kr
 from .data import news, us_market as us
 
 log = logging.getLogger(__name__)
+KST = dt.timezone(dt.timedelta(hours=9))
 
 
 # ---------------------------------------------------------------------------
@@ -145,20 +147,75 @@ def kr_news(hours: int = 24) -> list[dict]:
     return news.collect(tuple(C.KR_NEWS_FEEDS.items()), hours=hours)
 
 
-def korea_implied(macro: list[dict], proxies: list[dict]) -> dict:
-    """EWY(USD) 와 USD/KRW 로 원화 기준 KOSPI implied 변화율 추정.
-    EWY_usd ≈ (1+KOSPI_krw)/(1+USDKRW) - 1  →  KOSPI_krw ≈ (1+EWY)(1+USDKRW) - 1"""
-    ewy = next((r for r in proxies if r["symbol"] == "EWY"), {}).get("chg_pct")
-    fx = next((r for r in macro if r["symbol"] == "KRW=X"), {}).get("chg_pct")
-    if ewy is None or fx is None:
+def _closes(df, col: str) -> dict[str, float]:
+    if df is None or col not in df:
         return {}
-    if abs(ewy) > 8 or abs(fx) > 3:  # 분배락·시세 오류 등 비정상 값 → 예상치 생략 (2026-12-16 EWY -14% 이상치)
-        return {"note": f"EWY {ewy:+.1f}% / USDKRW {fx:+.2f}% 비정상 변동 → implied 생략"}
-    return {
-        "ewy_pct": ewy, "usdkrw_pct": fx,
-        "kospi_implied_pct": ((1 + ewy / 100) * (1 + fx / 100) - 1) * 100,
-        "note": "EWY 미국 종가(KST 06:00) 기준. KOSPI 전일 종가 이후 시차·환율 체결 시점 차이로 근사치.",
-    }
+    return {str(i)[:10]: float(v) for i, v in df[col].items() if v == v and v > 0}
+
+
+def kospi_series() -> dict[str, dict]:
+    """KOSPI 일별 {date: {open, close}} — KRX 공식값 우선, 없는 날만 야후로 보충."""
+    df = us.history(("^KS11",), "6mo").get("^KS11")
+    o, c = _closes(df, "Open"), _closes(df, "Close")
+    out = {d: {"open": o.get(d), "close": c[d]} for d in c}
+    out.update(_safe(kr.kospi_daily, default={}) or {})
+    return dict(sorted(out.items()))
+
+
+def kr_daily() -> list[dict]:
+    """일별 KOSPI 시가 갭·등락률 + 투자자별 순매수(억). 대시보드 추세와 아침 예상 채점의 기준 데이터."""
+    flows = {r["date"]: r for r in _safe(kr.market_investor_flows, "KOSPI", 130, default=[]) or []}
+    out, prev = [], None
+    for d, r in kospi_series().items():
+        f = flows.get(d) or {}
+        if prev:
+            out.append({"date": d, "open": r["open"], "close": r["close"],
+                        "gap": (r["open"] / prev - 1) * 100 if r["open"] else None,
+                        "chg": (r["close"] / prev - 1) * 100,
+                        "foreign": f.get("외국인합계"), "inst": f.get("기관합계"), "retail": f.get("개인")})
+        prev = r["close"]
+    return out
+
+
+@ttl_cache(ttl=600)
+def _implied_calc(target: str, use_live_close: bool) -> dict:
+    hist = us.history(("EWY", "KRW=X"), "6mo")
+    ks = kospi_series()
+    ewy_q, fx_q, ks_q = us.live_quote("EWY"), us.live_quote("KRW=X"), us.live_quote("^KS11")
+    done = [r["close"] for d, r in ks.items() if d < target]
+    prev = ks_q[0] if use_live_close and ks_q else done[-1] if done else None
+    if not (ewy_q and fx_q and prev):
+        return {"note": "시세가 부족해 출발 예상 생략"}
+    pct = open_model.estimate(_closes(hist.get("EWY"), "Adj Close"), _closes(hist.get("KRW=X"), "Open"),
+                              {d: r["open"] for d, r in ks.items() if r["open"]}, target, ewy_q[0], fx_q[0], prev)
+    if pct is None:
+        return {"note": "시세 이상 또는 데이터 부족으로 출발 예상 생략"}
+    return {"ewy_pct": (ewy_q[0] / ewy_q[1] - 1) * 100, "usdkrw_pct": (fx_q[0] / fx_q[1] - 1) * 100,
+            "kospi_implied_pct": pct, "model": open_model.MODEL, "flat": open_model.direction(pct) == 0,
+            "note": f"원화 환산 EWY 와 KOSPI 시가의 최근 {open_model.WINDOW}거래일 평균 비율로 구한 시가 예상. "
+                    f"±{open_model.FLAT}% 이내는 보합권."}
+
+
+def korea_implied() -> dict:
+    """다음 한국장 시가 예상. 장중(09:00~15:30)에는 아침에 낸 값을 그대로 보여준다."""
+    now = dt.datetime.now(KST)
+    today = now.strftime("%Y-%m-%d")
+    before_close = now.weekday() < 5 and now.time() < dt.time(15, 30)
+    in_session = before_close and now.time() >= dt.time(9, 0)
+    if in_session and (saved := morning_implied(today)):
+        return saved
+    target = today if before_close else (now + dt.timedelta(days=1)).strftime("%Y-%m-%d")
+    return _implied_calc(target, not in_session)
+
+
+def morning_implied(date: str) -> dict:
+    """그날 Pre-Open 에 실제로 낸 예상 (점심·마감에서 '아침 예상 대비'로 쓰는 값)."""
+    from . import archive as A
+    m = (A.load(date, "preopen") or {}).get("metrics") or {}
+    if m.get("kospi_implied") is None:
+        return {}
+    return {"kospi_implied_pct": m["kospi_implied"], "model": m.get("implied_model"),
+            "ewy_pct": m.get("ewy_pct"), "usdkrw_pct": m.get("usdkrw_chg"), "note": "오늘 아침 Pre-Open 에 낸 예상."}
 
 
 def _slim(rows: list[dict], keys: tuple[str, ...]) -> list[dict]:
@@ -170,7 +227,7 @@ def overnight_brief() -> dict:
     ov = us_overview()
     wl = us_watchlist()
     hl = us_news()
-    imp = korea_implied(ov["macro"], ov["korea_proxies"])
+    imp = korea_implied()
     payload = {
         "us_indices": _slim(ov["indices"] + ov["futures"], ("symbol", "name", "last", "chg_pct", "chg_5d_pct")),
         "macro": _slim(ov["macro"], ("symbol", "name", "last", "chg_pct")),
@@ -235,7 +292,7 @@ def market_color_note() -> dict:
     st = street(7)
     kov = kr_overview()
     kwl = kr_watchlist()
-    imp = korea_implied(ov["macro"], ov["korea_proxies"])
+    imp = korea_implied()
     draft = market_color.build(ov, wl, st["us_actions"], st["us_news"], kov, kwl, st["kr_news"], imp)
     txt, eng = call_llm(market_color.COLOR_TASK + draft + "\n\nRAW DATA:\n", {
         "korea_implied": imp,

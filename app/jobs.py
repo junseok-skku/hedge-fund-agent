@@ -157,8 +157,6 @@ def run_hourly(slot: str, wait: bool = True, send: bool = True, force: bool = Fa
     print(dg["telegram_html"])
     ok = T.send(dg["telegram_html"], silent=True) if send else False
     A.save(dg)
-    if not A.daily():  # 첫 도입 시 한 번만 — 평소에는 세션(08·12·16시)이 갱신
-        update_daily()
     if send:
         A.mark(today, slot, "sent" if ok else "send-failed")
     return 0

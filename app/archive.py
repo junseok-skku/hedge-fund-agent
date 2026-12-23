@@ -3,6 +3,7 @@
 archive/
   index.json                      세션별 요약 (날짜·세션·콜·레짐·핵심 수치) — 추세 차트/타임라인용
   YYYY/YYYY-MM-DD_<session>.json  세션 전문 (takeaways, view, markdown, metrics)
+  daily.json                      일별 KOSPI 시가·종가 + 투자자별 순매수 확정치 (추세 차트·아침 예상 채점용)
   screens/latest.json             최신 스크리너 결과
   screens/YYYY-MM-DD.json         일자별 스크리너 (신규 진입 종목 비교용)
 GitHub Actions 가 매 세션 후 커밋하므로 git 히스토리 자체가 백업이 된다.
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "archive"
 ORDER = {"preopen": 0, "h10": 1, "h11": 2, "lunch": 3, "h13": 4, "h14": 5, "h15": 6, "close": 7, "weekly": 8}
 INDEX_METRICS = ("spx", "ndx", "sox", "vix", "us10y", "usdkrw", "kospi", "kospi_chg", "kosdaq_chg",
-                 "kospi_implied", "foreign_kospi_eok", "foreign_date")
+                 "kospi_implied", "implied_model", "foreign_kospi_eok", "inst_kospi_eok", "retail_kospi_eok", "foreign_date")
 
 
 def _write(p: Path, obj) -> None:
@@ -53,6 +54,20 @@ def save(dg: dict) -> dict:
     idx.sort(key=lambda r: (r["date"], ORDER.get(r["session"], 9)))
     _write(DIR / "index.json", idx)
     return row
+
+
+def daily() -> list[dict]:
+    return _read(DIR / "daily.json", []) or []
+
+
+def save_daily(rows: list[dict]) -> None:
+    """날짜별 병합 저장. 새로 받은 값이 우선하되, 이번에 못 받은 항목(None)은 기존 값을 지우지 않는다.
+    prov=True 는 마감 직후 잠정치 — 다음 갱신에서 확정치로 바뀐다."""
+    old = {r["date"]: r for r in daily()}
+    for r in rows:
+        prev = {k: v for k, v in old.get(r["date"], {}).items() if k != "prov"}
+        old[r["date"]] = {**prev, **{k: round(v, 2) if isinstance(v, float) else v for k, v in r.items() if v is not None}}
+    _write(DIR / "daily.json", [old[d] for d in sorted(old)])
 
 
 def load(date: str, session: str) -> dict | None:

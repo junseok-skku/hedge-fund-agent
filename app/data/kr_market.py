@@ -81,6 +81,21 @@ def market_investor_flows(market: str = "KOSPI", days: int = 10) -> list[dict]:
 
 
 @ttl_cache()
+def kospi_daily(days: int = 130) -> dict[str, dict]:
+    """KRX 공식 KOSPI 일별 시가·종가 {date: {open, close}}. (야후 ^KS11 일봉은 최근 봉이 빠지는 일이 잦음)"""
+    if krx is None:
+        return {}
+    try:
+        s, e = _range(days)
+        df = krx.get_index_ohlcv_by_date(s, e, "1001", name_display=False)
+        return {str(pd.Timestamp(i).date()): {"open": float(r["시가"]), "close": float(r["종가"])}
+                for i, r in df.iterrows() if r["종가"] > 0}
+    except Exception as ex:  # noqa: BLE001
+        log.warning("KOSPI daily failed: %s", ex)
+        return {}
+
+
+@ttl_cache()
 def ticker_investor_flows(code: str, days: int = 20) -> pd.DataFrame | None:
     """종목별 투자자 세부 순매수 대금 (원). detail=True → 금융투자/투신/사모/연기금/외국인/기타외국인 등."""
     if krx is None:

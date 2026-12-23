@@ -14,6 +14,9 @@
 | 30분마다 | 🚨 Desk Alert | 고중요 지표 30분 전 예고 → 발표 후 ES·10Y·환율 반응, 선물·VIX·금리·환율·KOSPI 급변, 워치리스트 ±5%, 매크로/기업 뉴스 |
 
 - LLM: `GEMINI_API_KEY`(무료) → 데스크 톤 문장. 없으면 규칙 기반(수치는 동일).
+- **KOSPI 출발 예상** (`app/analysis/open_model.py`): 원화 환산 EWY ÷ KOSPI 시가의 최근 10거래일 평균 비율로 적정 시가를 구해 전일 종가와 비교. ±0.5% 이내는 보합권(방향 콜 없음).
+  2023-01 ~ 2026-12 일봉 검증(`python scripts/backtest_open.py`): 시가 방향 65% → 77%, 종가 방향 60% → 69%. 방향 콜을 낸 날만 보면 시가 86%, 종가 76%.
+- 일별 KOSPI 시가·종가와 외국인·기관·개인 순매수 확정치는 `archive/daily.json` 에 매일 아침 갱신 (대시보드 추세·적중률의 기준).
 - 휴장일엔 Lunch/Close 생략. 각 세션 결과는 `archive/` 에 커밋되어 웹 **Archive** 탭에서 추세·적중률과 함께 볼 수 있음.
 - 워크플로: `.github/workflows/session.yml`, `alerts.yml`. 로컬 테스트: `python -m app.jobs session preopen --no-wait --no-send`, `python -m app.jobs alerts --dry`.
 

@@ -14,6 +14,7 @@ import re
 from . import config as C
 from . import service as S
 from .analysis import market_color as MC
+from .analysis import open_model as OM
 from .analysis.desk_llm import call_llm
 from .data import calendar as CAL
 from .data import news as N
@@ -55,7 +56,8 @@ def collect(session: str) -> dict:
     kr_ov = S.kr_overview()
     kr_wl = S.kr_watchlist()
     st = S.street(7)
-    imp = S.korea_implied(us_ov["macro"], us_ov["korea_proxies"])
+    # 점심·마감은 새로 계산하지 않고 아침에 실제로 낸 예상과 비교한다
+    imp = S.korea_implied() if session == "preopen" else S.morning_implied(dt.datetime.now(KST).strftime("%Y-%m-%d"))
     hours = {"preopen": 14, "lunch": 5, "close": 6}[session]
     us_news = N.collect(tuple(C.US_NEWS_FEEDS.items()), hours=hours, limit=40)
     kr_news = N.collect(tuple(C.KR_NEWS_FEEDS.items()), hours=hours, limit=40)
@@ -77,7 +79,10 @@ def metrics(d: dict) -> dict:
         "kospi": _r(kix, "^KS11").get("last"), "kospi_chg": _r(kix, "^KS11").get("chg_pct"),
         "kosdaq_chg": _r(kix, "^KQ11").get("chg_pct"),
         "kospi_implied": d["imp"].get("kospi_implied_pct"),
+        "implied_model": d["imp"].get("model"), "ewy_pct": d["imp"].get("ewy_pct"),
         "foreign_kospi_eok": fl[-1].get("외국인합계") if fl else None,
+        "inst_kospi_eok": fl[-1].get("기관합계") if fl else None,
+        "retail_kospi_eok": fl[-1].get("개인") if fl else None,
         "foreign_date": fl[-1].get("date") if fl else None,
         "es_fut": _r(d["us_ov"]["futures"], "ES=F").get("chg_pct"),
     }
@@ -118,7 +123,7 @@ def rule_takeaways(session: str, d: dict, m: dict) -> list[str]:
     t = []
     if session == "preopen":
         if m["kospi_implied"] is not None:
-            t.append(f"KOSPI {m['kospi_implied']:+.1f}% 출발 예상 (EWY·환율 implied)")
+            t.append(OM.text(m["kospi_implied"]))
         if m["sox"] is not None and abs(m["sox"]) >= 1:
             t.append(f"SOX {m['sox']:+.1f}% → 삼성전자·SK하이닉스 {'외인 바스켓 매수' if m['sox'] > 0 else '매도/헤지'} 플로우 주목")
         if m["us10y_bp"] is not None and abs(m["us10y_bp"]) >= 5:
@@ -139,7 +144,8 @@ def rule_takeaways(session: str, d: dict, m: dict) -> list[str]:
             t.append(f"미 선물(ES) {m['es_fut']:+.2f}%, 원/달러 {_p(m['usdkrw_chg'], 2)} — 오후 외인 방향성 변수")
     else:
         if m["kospi_chg"] is not None:
-            fx = f", 외인 {m['foreign_kospi_eok']:+,.0f}억" if m["foreign_kospi_eok"] is not None else ""
+            fx = (f", 외인 {m['foreign_kospi_eok']:+,.0f}억 · 기관 {m['inst_kospi_eok'] or 0:+,.0f}억 · 개인 {m['retail_kospi_eok'] or 0:+,.0f}억"
+                  if m["foreign_kospi_eok"] is not None else "")
             t.append(f"KOSPI {m['kospi_chg']:+.2f}% 마감{fx}")
         ft = d["kr_ov"].get("foreign_top") or {}
         if ft.get("buy"):
@@ -151,6 +157,17 @@ def rule_takeaways(session: str, d: dict, m: dict) -> list[str]:
         if d["events"]:
             t.append(f"오늘 밤 체크: {d['events'][0]['time']} {d['events'][0]['title']}")
     return t[:4] or ["뚜렷한 드라이버 없음 — 종목별 장세"]
+
+
+def _investor_lines(d: dict, today_only: bool = False) -> list[str]:
+    """시장별 외인·기관·개인 순매수. today_only: 장중에 전일 수치가 오늘 것처럼 나가지 않게."""
+    today = dt.datetime.now(KST).strftime("%Y-%m-%d")
+    out = []
+    for mkt, rows in (d["kr_ov"].get("market_flows") or {}).items():
+        if rows and (not today_only or rows[-1].get("date") == today):
+            x = rows[-1]
+            out.append(f"{mkt} 수급(억): 외인 {x.get('외국인합계', 0):+,.0f} · 기관 {x.get('기관합계', 0):+,.0f} · 개인 {x.get('개인', 0):+,.0f}")
+    return out
 
 
 def body_sections(session: str, d: dict, m: dict) -> list[str]:
@@ -183,6 +200,7 @@ def body_sections(session: str, d: dict, m: dict) -> list[str]:
         L.append("<b>🇰🇷 오전 장</b>")
         for r in d["kr_ov"]["indices"][:2]:
             L.append(f"{r['name']} {r.get('last') or 0:,.2f} ({_p(r.get('chg_pct'), 2)})")
+        L += _investor_lines(d, today_only=True)
         fl = _flow_names(d["kr_wl"], {"technical": "기술적 돌파/이탈"}, kr=True)
         L += fl
         up, dn = _top_movers(d["kr_wl"], n=4, kr=True)
@@ -192,10 +210,7 @@ def body_sections(session: str, d: dict, m: dict) -> list[str]:
         L.append("<b>🇰🇷 마감</b>")
         for r in d["kr_ov"]["indices"][:2]:
             L.append(f"{r['name']} {r.get('last') or 0:,.2f} ({_p(r.get('chg_pct'), 2)})")
-        for mkt, rows in (d["kr_ov"].get("market_flows") or {}).items():
-            if rows:
-                x = rows[-1]
-                L.append(f"{mkt} 수급(억): 외인 {x.get('외국인합계', 0):+,.0f} · 기관 {x.get('기관합계', 0):+,.0f} · 개인 {x.get('개인', 0):+,.0f}")
+        L += _investor_lines(d)
         fl = _flow_names(d["kr_wl"], MC.KR_LABEL_KEYS, kr=True)
         if fl:
             L.append("\n<b>🔄 Flow Color</b>")
@@ -222,6 +237,9 @@ CALL: <오늘/지금 시장을 한 문장으로, 40자 내외>
 3. <...>
 VIEW: <데스크 관점 2문장: 오늘 고객 플로우 예상 또는 포지셔닝 시사점>
 규칙: 숫자는 DRAFT/DATA 값만 사용, 새 수치 창작 금지. 한국어, 업계 용어(short covering, real money, beta 등) 허용.
+- 수급을 말할 땐 외인만 보지 말고 기관(inst)·개인(retail)이 반대편에서 받았는지까지 함께 본다.
+- kospi_implied 는 KOSPI '시가' 예상치(%)다. 절대값 0.5 미만이면 보합권으로 쓰고 방향을 단정하지 마라.
+- kospi_implied 와 S&P·SOX 방향이 엇갈리면 이유를 지어내지 말고 '신호가 엇갈린다'고 써라.
 
 DRAFT:
 {draft}
@@ -383,7 +401,7 @@ WEEKLY_TASK = """너는 외국계 IB agency S&T 데스크 세일즈 트레이더
 주간 수치(DRAFT)를 보고 'Weekly Wrap'을 써라. 형식(정확히):
 CALL: <이번 주를 한 문장으로>
 1. <해석의 흐름: 주초 → 주말로 시장 내러티브가 어떻게 바뀌었나>
-2. <수급: 외국인/숏커버/베타 등 누가 시장을 움직였나, 수치 포함>
+2. <수급: 외국인·기관·개인 중 누가 시장을 움직였나, 수치 포함>
 3. <우리 아침 콜의 적중/빗나감과 그 이유>
 VIEW: <다음 주 체크포인트·포지셔닝 2문장>
 규칙: 숫자는 DRAFT/ARCHIVE 값만 사용. 한국어.
@@ -395,7 +413,7 @@ DATA:
 """
 
 
-def weekly(rows: list[dict], link: str | None = None) -> dict | None:
+def weekly(rows: list[dict], link: str | None = None, daily: list[dict] | None = None) -> dict | None:
     import html
 
     now = dt.datetime.now(KST)
@@ -404,30 +422,31 @@ def weekly(rows: list[dict], link: str | None = None) -> dict | None:
     closes = [r for r in wk if r["session"] == "close"]
     if not closes:
         return None
+    # 확정치(daily.json)가 있으면 그것으로, 없으면 마감 세션에 기록된 값으로
+    days_ = [x for x in daily or [] if x["date"] >= start and x.get("chg") is not None] or [
+        {"date": r["date"], "chg": r["m"].get("kospi_chg") or 0, "close": r["m"].get("kospi"), "foreign": r["m"].get("foreign_kospi_eok"),
+         "inst": r["m"].get("inst_kospi_eok"), "retail": r["m"].get("retail_kospi_eok")} for r in closes]
     cum = 1.0
-    for r in closes:
-        cum *= 1 + (r["m"].get("kospi_chg") or 0) / 100
-    fsum = sum(r["m"].get("foreign_kospi_eok") or 0 for r in closes)
-    hits, tot = 0, 0
-    for c in closes:
-        pre = next((r for r in wk if r["date"] == c["date"] and r["session"] == "preopen"), None)
-        if pre and pre["m"].get("kospi_implied") is not None and c["m"].get("kospi_chg") is not None:
-            tot += 1
-            hits += (pre["m"]["kospi_implied"] >= 0) == (c["m"]["kospi_chg"] >= 0)
+    for x in days_:
+        cum *= 1 + x["chg"] / 100
+    sums = {k: sum(x.get(k) or 0 for x in days_) for k in ("foreign", "inst", "retail")}
+    sc = OM.score(wk, daily or [])
     regimes = [r.get("regime") for r in closes if r.get("regime")]
-    tk = [f"KOSPI 주간 {(cum - 1) * 100:+.2f}% (마감 {closes[-1]['m'].get('kospi') or 0:,.2f}), 외국인 누적 {fsum:+,.0f}억",
+    tk = [f"KOSPI 주간 {(cum - 1) * 100:+.2f}% (마감 {days_[-1].get('close') or 0:,.2f})",
+          f"KOSPI 주간 수급: 외인 {sums['foreign']:+,.0f}억 · 기관 {sums['inst']:+,.0f}억 · 개인 {sums['retail']:+,.0f}억",
           "레짐 흐름: " + " → ".join(regimes) if regimes else "레짐 데이터 없음",
-          f"아침 KOSPI 방향 예상 적중 {hits}/{tot}일" if tot else "방향 예상 적중률 데이터 부족"]
+          (f"아침 방향 예상: 시가 {sc['open_hits']}/{sc['calls']} · 종가 {sc['close_hits']}/{sc['calls']} 적중"
+           + (f" (보합권 {sc['flat']}일 제외)" if sc["flat"] else "")) if sc["calls"] else "아침 방향 예상 적중률: 집계 중"]
     draft = "\n".join(tk)
     arch = [{"date": r["date"], "session": r["session"], "call": r["call"], "takeaways": r.get("takeaways")} for r in wk]
     txt, engine = call_llm(WEEKLY_TASK.format(draft=draft), {"archive": arch})
     call, ltk, view = _parse_llm(txt) if txt else (None, [], None)
     tk2 = ltk or tk
     call = call or tk[0]
-    days = []
+    days, final = [], {x["date"]: x["chg"] for x in days_}
     for c in closes:
         d0 = dt.date.fromisoformat(c["date"])
-        days.append(f"• {WD[d0.weekday()]} {_p(c['m'].get('kospi_chg'), 2)} — {html.escape(c['call'] or '')}")
+        days.append(f"• {WD[d0.weekday()]} {_p(final.get(c['date'], c['m'].get('kospi_chg')), 2)} — {html.escape(c['call'] or '')}")
     title = "🗂 Weekly Wrap"
     H = [f"<b>{title}</b> | {start} ~ {now:%m/%d}", "━━━━━━━━━━━━", f"🎯 <b>{html.escape(call)}</b>", "",
          "<b>📌 This Week</b>"] + [f"{i}. {html.escape(x)}" for i, x in enumerate(tk2, 1)]

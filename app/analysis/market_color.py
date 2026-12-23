@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from . import open_model
+
 US_LABEL_KEYS = {
     "short_covering": "Short covering",
     "long_inflow": "Real money/HF long 유입 (추정)",
@@ -150,10 +152,10 @@ def build(us: dict, us_wl: list[dict], street: list[dict], us_house_news: list[d
     fl = (kr.get("market_flows") or {}).get("KOSPI") or []
     if fl:
         last = fl[-1]
-        f5 = sum((x.get("외국인합계") or 0) for x in fl[-5:])
+        f5, i5, p5 = (sum((x.get(k) or 0) for x in fl[-5:]) for k in ("외국인합계", "기관합계", "개인"))
         L.append(
             f"- KOSPI 수급({last['date']}): 외인 {last.get('외국인합계', 0):+,.0f}억 / 기관 {last.get('기관합계', 0):+,.0f}억 / "
-            f"개인 {last.get('개인', 0):+,.0f}억, 외인 5일 누적 {f5:+,.0f}억"
+            f"개인 {last.get('개인', 0):+,.0f}억, 5일 누적 외인 {f5:+,.0f}억 / 기관 {i5:+,.0f}억 / 개인 {p5:+,.0f}억"
         )
     ft = kr.get("foreign_top") or {}
     if ft.get("buy"):
@@ -180,7 +182,7 @@ def build(us: dict, us_wl: list[dict], street: list[dict], us_house_news: list[d
     sc, kc = sox.get("chg_pct"), krw.get("chg_pct")
     if implied.get("kospi_implied_pct") is not None:
         g = implied["kospi_implied_pct"]
-        t.append(f"EWY·환율 기준 KOSPI {g:+.1f}% 갭 출발 예상" + (" — 갭 크기 감안 시초 차익실현/추격 주문 혼재 가능" if abs(g) >= 1.5 else ""))
+        t.append(open_model.text(g) + (" — 갭 크기 감안 시초 차익실현/추격 주문 혼재 가능" if abs(g) >= 1.5 else ""))
     if sc is not None and sc >= 1.5:
         sc_names = [r["symbol"] for r in us_wl if r["symbol"] in ("NVDA", "MU", "AVGO", "AMD", "TSM") and _primary(r.get("scores") or {}) == "short_covering"]
         t.append("SOX 강세 → 삼성전자/SK하이닉스 외인 바스켓·패시브 매수 문의 예상"

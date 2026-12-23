@@ -22,7 +22,8 @@ from . import telegram as T
 
 log = logging.getLogger("jobs")
 KST = dt.timezone(dt.timedelta(hours=9))
-BUILD_LEAD_MIN = {"preopen": 12, "lunch": 12, "close": 12}  # 최신 Gemini 모델 응답 대기 여유
+BUILD_LEAD_MIN = {"preopen": 12, "lunch": 12, "close": 8}  # 최신 Gemini 모델 응답 대기 여유
+# close 는 15:52 수집: 시세가 약 20분 늦어 15:48 에 모으면 동시호가 전 지수가 '마감'으로 나간다 (12/22 5,158 vs 실제 5,173)
 
 
 def _now():
@@ -64,6 +65,22 @@ def update_screens() -> list[str]:
     return out
 
 
+def update_daily(close: dict | None = None) -> None:
+    """일별 확정 시계열 갱신. close: 마감 다이제스트의 metrics → 오늘 행을 잠정치로 추가."""
+    from . import service as S
+
+    today = _now().strftime("%Y-%m-%d")
+    try:
+        rows = [r for r in S.kr_daily() if r["date"] < today]
+        if close and close.get("kospi"):
+            rows.append({"date": today, "close": close["kospi"], "chg": close.get("kospi_chg"), "prov": True,
+                         **({"foreign": close.get("foreign_kospi_eok"), "inst": close.get("inst_kospi_eok"),
+                             "retail": close.get("retail_kospi_eok")} if close.get("foreign_date") == today else {})})
+        A.save_daily(rows)
+    except Exception as e:  # noqa: BLE001
+        log.warning("daily series update failed: %s", e)
+
+
 def run_session(session: str, wait: bool = True, send: bool = True, force: bool = False, note: str = "") -> int:
     now = _now()
     if session == "auto":
@@ -91,10 +108,11 @@ def run_session(session: str, wait: bool = True, send: bool = True, force: bool 
     print(dg["telegram_html"])
     ok = T.send(dg["telegram_html"]) if send else False
     A.save(dg)
+    update_daily(dg["metrics"] if session == "close" else None)
     if send:
         A.mark(today, session, "sent" if ok else "send-failed")
     if session == "close" and _now().weekday() == 4:  # 금요일: 주간 정리
-        wk = D.weekly(A.index(), link=link)
+        wk = D.weekly(A.index(), link=link, daily=A.daily())
         if wk:
             if send:
                 T.send(wk["telegram_html"])
@@ -203,7 +221,7 @@ def main(argv=None) -> int:
         print(f"[llmtest] engine={eng} ({time.monotonic() - t0:.0f}s)\n{txt}")
         return 0 if txt else 1
     if ns.cmd == "weekly":
-        wk = D.weekly(A.index(), link=T.pages_url() or None)
+        wk = D.weekly(A.index(), link=T.pages_url() or None, daily=A.daily())
         if wk:
             T.send(wk["telegram_html"])
             A.save(wk)

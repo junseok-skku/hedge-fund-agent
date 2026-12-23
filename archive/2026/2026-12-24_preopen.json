@@ -1,0 +1,39 @@
+{
+ "session": "preopen",
+ "date": "2026-12-24",
+ "generated": "2026-12-24T07:48+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "미 반도체 훈풍 속 KOSPI 보합권(+0.3%) 출발 예상",
+ "takeaways": [
+  "미 증시(S&P +0.9%, SOX +1.7%) 반도체 중심 반등, PLTR +1.0% 롱 유입 추정",
+  "전일 KOSPI 기관(+9,561억)·외인(+206억) 매수, 개인(-10,044억) 물량 소화",
+  "삼성전자(+1.1%) 외인(+1,693억) 숏커버·롱 유입 및 기관(+2,421억) 매수"
+ ],
+ "view": "SOX(+1.7%)와 EWY(+1.8%) 강세에 힘입어 장 초반 삼성전자·SK하이닉스 등 반도체 중심의 외인 패시브/바스켓 매수 유입이 예상됩니다. 다만 KOSPI 시가 예상(+0.3%)의 방향성이 약한 만큼, 추격 매수보다는 기관 수급이 뒷받침되는 대형주 위주의 선별적 대응이 유효합니다.",
+ "engine": "gemini:gemini-4-hydrogen",
+ "metrics": {
+  "regime": "RISK-ON",
+  "spx": 0.8551269238403547,
+  "ndx": 1.2513322728614051,
+  "sox": 1.7353351196681022,
+  "vix": 15.680000305175781,
+  "us10y": 5.0279998779296875,
+  "us10y_bp": 1.699972152709961,
+  "usdkrw": 1336.9100341796875,
+  "usdkrw_chg": -0.004483011941247561,
+  "kospi": 5223.44,
+  "kospi_chg": 1.08820890746808,
+  "kosdaq_chg": -0.47844034014452586,
+  "kospi_implied": 0.28858318872824196,
+  "implied_model": "fv10",
+  "ewy_pct": 1.782428533203273,
+  "foreign_kospi_eok": 206.17385624,
+  "inst_kospi_eok": 9561.44587709,
+  "retail_kospi_eok": -10043.7821737,
+  "foreign_date": "2026-12-23",
+  "es_fut": 0.9446739351256284
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/24(목) 07:48\n━━━━━━━━━━━━\n🎯 <b>미 반도체 훈풍 속 KOSPI 보합권(+0.3%) 출발 예상</b>  <i>[RISK-ON]</i>\n\n<b>📌 Key Takeaways</b>\n1. 미 증시(S&amp;P +0.9%, SOX +1.7%) 반도체 중심 반등, PLTR +1.0% 롱 유입 추정\n2. 전일 KOSPI 기관(+9,561억)·외인(+206억) 매수, 개인(-10,044억) 물량 소화\n3. 삼성전자(+1.1%) 외인(+1,693억) 숏커버·롱 유입 및 기관(+2,421억) 매수\n\n💬 <i>SOX(+1.7%)와 EWY(+1.8%) 강세에 힘입어 장 초반 삼성전자·SK하이닉스 등 반도체 중심의 외인 패시브/바스켓 매수 유입이 예상됩니다. 다만 KOSPI 시가 예상(+0.3%)의 방향성이 약한 만큼, 추격 매수보다는 기관 수급이 뒷받침되는 대형주 위주의 선별적 대응이 유효합니다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P +0.9% · NDX +1.3% · SOX +1.7% · VIX 15.7\n10Y 5.03% (+2bp) · USDKRW 1,337 (-0.00%)\n\n<b>🔄 US Flow Color</b> <i>(tape-implied)</i>\n• <b>Real money/HF long 유입 (추정)</b>: PLTR +1.0%\n\n<b>🇰🇷 Read-across</b>\n• NVDA +3.6% → SK하이닉스, 삼성전자\n• AVGO +2.4% → SK하이닉스\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Trend Template (Breakout): AbbVie Inc.\n• US · Short Squeeze Setup: QUALCOMM Incorporated\n• US · Street Revision: Microsoft Corporation, Chevron Corporation, ExxonMobil Holdings Corporation\n• KR · Momentum (12-1): SK, 코스맥스\n• KR · Trend Template (Breakout): 메리츠금융지주, 안랩\n• KR · Foreign Accumulation: 루닛, CJ제일제당\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-hydrogen</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-24 07:48\n\n**미 반도체 훈풍 속 KOSPI 보합권(+0.3%) 출발 예상** [RISK-ON]\n\n### Key Takeaways\n1. 미 증시(S&P +0.9%, SOX +1.7%) 반도체 중심 반등, PLTR +1.0% 롱 유입 추정\n2. 전일 KOSPI 기관(+9,561억)·외인(+206억) 매수, 개인(-10,044억) 물량 소화\n3. 삼성전자(+1.1%) 외인(+1,693억) 숏커버·롱 유입 및 기관(+2,421억) 매수\n\n> SOX(+1.7%)와 EWY(+1.8%) 강세에 힘입어 장 초반 삼성전자·SK하이닉스 등 반도체 중심의 외인 패시브/바스켓 매수 유입이 예상됩니다. 다만 KOSPI 시가 예상(+0.3%)의 방향성이 약한 만큼, 추격 매수보다는 기관 수급이 뒷받침되는 대형주 위주의 선별적 대응이 유효합니다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P +0.9% · NDX +1.3% · SOX +1.7% · VIX 15.7\n10Y 5.03% (+2bp) · USDKRW 1,337 (-0.00%)\n\n**🔄 US Flow Color** _(tape-implied)_\n- **Real money/HF long 유입 (추정)**: PLTR +1.0%\n\n**🇰🇷 Read-across**\n- NVDA +3.6% → SK하이닉스, 삼성전자\n- AVGO +2.4% → SK하이닉스\n\n**🧪 스크리너 신규 진입**\n- US · Trend Template (Breakout): AbbVie Inc.\n- US · Short Squeeze Setup: QUALCOMM Incorporated\n- US · Street Revision: Microsoft Corporation, Chevron Corporation, ExxonMobil Holdings Corporation\n- KR · Momentum (12-1): SK, 코스맥스\n- KR · Trend Template (Breakout): 메리츠금융지주, 안랩\n- KR · Foreign Accumulation: 루닛, CJ제일제당",
+ "kr_open": false
+}

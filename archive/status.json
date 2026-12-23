@@ -43,6 +43,12 @@
   "close": "sent"
  },
  "2026-12-23": {
-  "preopen": "sent"
+  "preopen": "sent",
+  "h10": "sent",
+  "h11": "sent",
+  "lunch": "sent",
+  "h13": "sent",
+  "h14": "sent",
+  "h15": "sent"
  }
 }

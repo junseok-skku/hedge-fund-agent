@@ -341,7 +341,7 @@ async function loadColorNote() {
 
 // ---------------------------------------------------------------- Archive
 // 단일 시리즈 line / bar (diverging: 0 기준 상승=빨강, 하락=파랑) + 호버 툴팁
-function drawSeries(el, pts, { type = "line", fmt = (v) => num(v), label = "" } = {}) {
+function drawSeries(el, pts, { type = "line", fmt = (v) => num(v), label = "", color = null } = {}) {
   if (pts.length < 1) { el.innerHTML = '<p class="mute" style="padding:12px">데이터가 쌓이면 표시됩니다 (마감 세션 기준)</p>'; return; }
   const W = el.clientWidth || 900, H = el.clientHeight || 300, m = { l: 8, r: 70, t: 12, b: 22 };
   const vs = pts.map((p) => p.v);
@@ -355,13 +355,13 @@ function drawSeries(el, pts, { type = "line", fmt = (v) => num(v), label = "" } 
   const xt = [...new Set([0, Math.round((n - 1) / 2), n - 1])];
   let marks = "";
   if (type === "line") {
-    const col = vs[n - 1] >= vs[0] ? "var(--up)" : "var(--down)";
+    const col = color ? color : vs[n - 1] >= vs[0] ? "var(--up)" : "var(--down)";
     marks = `<path d="${pts.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join("")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` +
       (n <= 40 ? pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="3" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`).join("") : "");
   } else {
     const bw = Math.max(2, Math.min(28, iw / n - 2));
     marks = pts.map((p, i) => { const y = Y(Math.max(0, p.v)), h = Math.max(1, Math.abs(Y(p.v) - Y(0)));
-      return `<rect x="${X(i) - bw / 2}" y="${y}" width="${bw}" height="${h}" rx="${Math.min(4, bw / 2)}" fill="${p.v >= 0 ? "var(--up)" : "var(--down)"}"/>`; }).join("") +
+      return `<rect x="${X(i) - bw / 2}" y="${y}" width="${bw}" height="${h}" rx="${Math.min(4, bw / 2)}" fill="${color || (p.v >= 0 ? "var(--up)" : "var(--down)")}"/>`; }).join("") +
       `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-width="1"/>`;
   }
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
@@ -543,8 +543,8 @@ const loaded = {};
 function show(tab) {
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("active", s.id === `tab-${tab}`));
-  if (!loaded[tab]) { loaded[tab] = true; ({ overnight: loadOvernight, us: () => loadUS(), kr: loadKR, color: loadColor, archive: loadArchive, screener: loadScreener })[tab](); }
-  history.replaceState(null, "", `#${tab}`);
+  if (!loaded[tab]) { loaded[tab] = true; ({ overnight: loadOvernight, us: () => loadUS(), kr: loadKR, color: loadColor, archive: loadArchive, screener: loadScreener, short: loadShort, ficc: () => loadFicc() })[tab](); }
+  if (location.hash.slice(1).split("/")[0] !== tab) history.replaceState(null, "", `#${tab}`); // #ficc/날짜/세션 링크는 유지
 }
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
 $("#drawer-x").onclick = () => $("#drawer").classList.add("hidden");
@@ -554,13 +554,13 @@ $("#refresh").onclick = async () => {
   await api("/api/refresh", { method: "POST" });
   Object.keys(loaded).forEach((k) => delete loaded[k]);
   ARCHIVE = null;
-  show((location.hash || "#color").slice(1));
+  show((location.hash || "#color").slice(1).split("/")[0]);
 };
 if (STATIC) { $("#refresh").style.display = "none"; $("#us-form").style.display = "none"; }
 api("/api/status").then((s) => {
   if (s.static) { $("#status").innerHTML = `📸 Snapshot ${esc(s.generated)}`; return; }
   $("#status").innerHTML = `LLM ${s.llm ? "✅ " + s.llm_provider + " " + (s.llm_model || "") : "❌ (rule-based)"} · KRX 로그인 ${s.krx_login ? "✅" : "❌"} · KRX OpenAPI ${s.krx_openapi ? "✅" : "❌"}`;
 });
-const TABS = ["color", "archive", "screener", "overnight", "us", "kr"];
-const initTab = (location.hash || "").slice(1);
+const TABS = ["color", "archive", "screener", "overnight", "us", "kr", "short", "ficc"];
+const initTab = (location.hash || "").slice(1).split("/")[0];
 show(TABS.includes(initTab) ? initTab : "color");

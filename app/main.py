@@ -97,6 +97,12 @@ def kr_brief():
     return S.kr_brief()
 
 
+@app.get("/api/kr/short")
+def kr_short():
+    from . import short
+    return short.snapshot()
+
+
 @app.get("/api/news/kr")
 def news_kr(hours: int = 24):
     return S.kr_news(hours)
@@ -143,6 +149,30 @@ def archive_entry(date: str, session: str):
 
     from . import archive as A
     e = A.load(date, session)
+    if not e:
+        raise HTTPException(404, "not found")
+    return e
+
+
+# FICC 데스크 노트 (에쿼티 아카이브와 별도)
+@app.get("/api/ficc")
+def ficc_index():
+    from . import ficc as F
+    return F._read("index.json", [])
+
+
+@app.get("/api/ficc/series")
+def ficc_series():
+    from . import ficc as F
+    return F._read("series.json", [])
+
+
+@app.get("/api/ficc/{date}/{session}")
+def ficc_entry(date: str, session: str):
+    from fastapi import HTTPException
+
+    from . import ficc as F
+    e = F.load(date, session) if session in F.SESSIONS and date.replace("-", "").isdigit() else None
     if not e:
         raise HTTPException(404, "not found")
     return e

@@ -18,6 +18,7 @@
   2023-01 ~ 2026-12 일봉 검증(`python scripts/backtest_open.py`): 시가 방향 65% → 77%, 종가 방향 60% → 69%. 방향 콜을 낸 날만 보면 시가 86%, 종가 76%.
 - 일별 KOSPI 시가·종가와 외국인·기관·개인 순매수 확정치는 `archive/daily.json` 에 매일 아침 갱신 (대시보드 추세·적중률의 기준).
 - 휴장일엔 Lunch/Close 생략. 각 세션 결과는 `archive/` 에 커밋되어 웹 **Archive** 탭에서 추세·적중률과 함께 볼 수 있음.
+- **Short** 탭: 한국 공매도 거래·잔고 추세와 종목별 해석. 매일 08:00 세션 때 계산해 `archive/short/` 에 저장하고, 30분 갱신은 저장본을 씀 (거래소 조회 한도 보호).
 - 워크플로: `.github/workflows/session.yml`, `alerts.yml`. 로컬 테스트: `python -m app.jobs session preopen --no-wait --no-send`, `python -m app.jobs alerts --dry`.
 
 ## 펀드 딥다이브 채널 (주식 채널과 별도)
@@ -118,3 +119,11 @@ yfinance·RSS 는 키가 필요 없습니다.
 4. 성능 튜닝 (선택, cmd 에서 1회 실행 후 Ollama 재시작):
    `setx OLLAMA_FLASH_ATTENTION 1` / `setx OLLAMA_KV_CACHE_TYPE q8_0` → 긴 컨텍스트 메모리 사용량 감소
 - Ollama 사용 시 노트는 '규칙 기반 초안 → LLM 이 다듬기' 방식으로 작성 (소형 모델의 숫자 오류·누락 방지)
+
+## FICC 데스크 노트 (별도 채널)
+
+- `app/ficc.py`, 워크플로 `ficc.yml`: 평일 08:30 Morning · 18:15 Close. 에쿼티 다이제스트와 발송 대상·아카이브(`archive/ficc/`)·실행 그룹이 분리돼 있음
+- 메시지는 요약 그림 한 장(`app/ficc_card.py`, 헤드리스 크롬) + 짧은 글. 세부 수치는 대시보드 ⑧ FICC 탭에만 둠. 그림 생성이 실패하면 글만 발송
+- 발송 대상은 `TELEGRAM_FICC_CHAT_ID` 뿐(기본값은 `ficc.yml` 에 고정한 비공개 채널). 비어 있으면 저장만 하고 보내지 않음. 봇을 따로 쓰려면 `TELEGRAM_FICC_BOT_TOKEN` 추가
+- 연결 확인: Actions → FICC desk note → `test`
+- 금통위·FOMC 날짜는 `app/ficc.py` 의 `MEETINGS` 에서 매년 갱신

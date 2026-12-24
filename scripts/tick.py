@@ -34,6 +34,8 @@ SESSIONS = {  # name: (window start, window end)
     "lunch": (dt.time(11, 15), dt.time(13, 30)),
     "close": (dt.time(15, 15), dt.time(18, 30)),
 }
+# FICC 노트(별도 채널): 08:30 / 18:15 발송. 창이 열리자마자 띄우고 ficc.py 가 정각까지 기다린다
+FICC = {"morning": (dt.time(8, 0), dt.time(10, 45)), "close": (dt.time(17, 45), dt.time(21, 30))}
 SEND_AT = {"preopen": dt.time(8, 0), "lunch": dt.time(12, 0), "close": dt.time(16, 0)}
 
 
@@ -69,9 +71,9 @@ def dispatch(workflow: str, inputs: dict | None = None) -> None:
         api("POST", f"/actions/workflows/{workflow}/dispatches", {"ref": "main", "inputs": inputs or {}})
 
 
-def session_status(date: str) -> dict:
+def session_status(date: str, sub: str = "") -> dict:
     try:
-        return (json.loads((ROOT / "archive" / "status.json").read_text(encoding="utf-8")) or {}).get(date, {})
+        return (json.loads((ROOT / "archive" / sub / "status.json").read_text(encoding="utf-8")) or {}).get(date, {})
     except Exception:  # noqa: BLE001
         return {}
 
@@ -114,6 +116,12 @@ def main() -> int:
             else:
                 dispatch("session.yml", {"session": name, "wait": "true", "send": "true", "force": "false"})
             break
+
+        # FICC (에쿼티 세션과 독립)
+        fdone = session_status(now.strftime("%Y-%m-%d"), "ficc")
+        for name, (a, b) in FICC.items():
+            if in_window(t, a, b) and not fdone.get(name) and not active_runs("ficc.yml"):
+                dispatch("ficc.yml", {"session": name, "wait": "true", "send": "true", "force": "false"})
 
     # 2) 알림 (월 07:00 ~ 토 07:00)
     market_week = (wd == 0 and t >= dt.time(7, 0)) or (1 <= wd <= 4) or (wd == 5 and t < dt.time(7, 0))

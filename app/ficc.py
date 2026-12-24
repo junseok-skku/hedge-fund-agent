@@ -129,6 +129,8 @@ def collect(session: str) -> dict:
                     ktb[k].pop(today)
                 else:
                     ktb[k][today] = v["y"]
+    else:  # 모닝은 전일 마감 기준. 장중에 만들어도 당일 집계 중인 금리·수급이 섞이지 않게 한다
+        ktb = {k: {x: v for x, v in s.items() if x < today} for k, s in ktb.items()}
     y10 = ktb.get("10") or {}
     kr_date = max(y10) if y10 else None
     kr, us_ = {}, {}

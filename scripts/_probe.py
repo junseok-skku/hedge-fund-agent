@@ -12,5 +12,6 @@ if which=="close":
     R.ust_history=lambda: {k:{d:v for d,v in s.items() if d<D} for k,s in u().items()}
 n=F.build(which,link="https://junseok-skku.github.io/hedge-fund-agent/")
 n.pop("_raw",None)
+print("#####H",F.N.collect(tuple(F.NEWS.items()), hours=14, limit=40) and [x["title"] for x in F.N.collect(tuple(F.NEWS.items()), hours=14, limit=40)][:22])
 print("#####J"+json.dumps(n,ensure_ascii=False,default=str))
 im=C.render(n["card"]); print("#####P"+(base64.b64encode(im).decode() if im else "NONE"))

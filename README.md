@@ -117,6 +117,7 @@ yfinance·RSS 는 키가 필요 없습니다.
 ## FICC 데스크 노트 (별도 채널)
 
 - `app/ficc.py`, 워크플로 `ficc.yml`: 평일 08:30 Morning · 18:15 Close. 에쿼티 다이제스트와 발송 대상·아카이브(`archive/ficc/`)·실행 그룹이 분리돼 있음
+- 메시지는 요약 그림 한 장(`app/ficc_card.py`, 헤드리스 크롬) + 짧은 글. 세부 수치는 대시보드 ⑧ FICC 탭에만 둠. 그림 생성이 실패하면 글만 발송
 - 발송 대상은 Secret `TELEGRAM_FICC_CHAT_ID` 뿐. 비어 있으면 저장만 하고 보내지 않음. 봇을 따로 쓰려면 `TELEGRAM_FICC_BOT_TOKEN` 추가
 - 연결 확인: Actions → FICC desk note → `test`
 - 금통위·FOMC 날짜는 `app/ficc.py` 의 `MEETINGS` 에서 매년 갱신

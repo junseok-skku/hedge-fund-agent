@@ -35,6 +35,9 @@ svg text{font-family:inherit}
 """
 
 
+WJ = "\u2060"  # '원·달러' 가 줄 끝에서 갈라지지 않게 붙임
+
+
 def _color(v: float) -> str:
     return UP if v > 0 else DOWN if v < 0 else MUTE
 
@@ -78,7 +81,7 @@ def card_html(c: dict) -> str:
         f = c["flow"]
         b += f'<h2>{e(f["title"])}</h2><div class="s">{e(f["sub"])}</div>' + bars(f["items"], lambda v: f"{v:+.1f}만", every=3, hot_last=True, floor=1)
     return (f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><style>{CSS}</style><body><div class="top"><span>{e(c["label"])}</span><span>{e(c["date"])}</span></div>'
-            f'<h1>{e(c["headline"])}</h1><div class="tiles">{t}</div>{b}</body></html>')
+            f'<h1>{e(c["headline"]).replace("·", WJ + "·" + WJ)}</h1><div class="tiles">{t}</div>{b}</body></html>')
 
 
 def _chrome() -> str | None:

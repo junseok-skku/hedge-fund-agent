@@ -44,7 +44,7 @@ jobs:
       ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TG_BOT_TKN }}
       TELEGRAM_FICC_BOT_TOKEN: ${{ secrets.TELEGRAM_FICC_BOT_TOKEN }}   # 봇을 따로 만들 때만
-      TELEGRAM_FICC_CHAT_ID: ${{ secrets.TELEGRAM_FICC_CHAT_ID }}
+      TELEGRAM_FICC_CHAT_ID: ${{ secrets.TELEGRAM_FICC_CHAT_ID || '-1005746558146' }}  # 비공개 채널(FICC Alert)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

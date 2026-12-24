@@ -154,6 +154,30 @@ def archive_entry(date: str, session: str):
     return e
 
 
+# FICC 데스크 노트 (에쿼티 아카이브와 별도)
+@app.get("/api/ficc")
+def ficc_index():
+    from . import ficc as F
+    return F._read("index.json", [])
+
+
+@app.get("/api/ficc/series")
+def ficc_series():
+    from . import ficc as F
+    return F._read("series.json", [])
+
+
+@app.get("/api/ficc/{date}/{session}")
+def ficc_entry(date: str, session: str):
+    from fastapi import HTTPException
+
+    from . import ficc as F
+    e = F.load(date, session) if session in F.SESSIONS and date.replace("-", "").isdigit() else None
+    if not e:
+        raise HTTPException(404, "not found")
+    return e
+
+
 @app.get("/api/screens")
 def screens(live: bool = False):
     """저장된 최신 스크리너(매일 아침 갱신). live=true 면 지금 계산 (US 120종목 + KR 350종목, 수 분 소요)."""

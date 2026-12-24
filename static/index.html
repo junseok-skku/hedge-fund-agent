@@ -17,6 +17,7 @@
     <button data-tab="us">⑤ US</button>
     <button data-tab="kr">⑥ Korea</button>
     <button data-tab="short">⑦ Short</button>
+    <button data-tab="ficc">⑧ FICC</button>
   </nav>
   <div class="right">
     <span id="status"></span>
@@ -204,11 +205,32 @@
     </details>
     <p class="hint ownly">출처: KRX 공매도 통계(pykrx 로그인 세션), KRX·NXT 합산, 주식만(ETF 제외). 해석은 규칙 기반이며 LLM 을 쓰지 않음.</p>
   </section>
+
+  <!-- FICC: 금리·환율·크레딧 데스크 노트 (에쿼티와 별도 발송) -->
+  <section id="tab-ficc" class="tab">
+    <div class="card fi-hero">
+      <div class="card-h"><span id="fi-date">FICC</span><div class="seg" id="fi-sess"></div></div>
+      <h1 id="fi-call">불러오는 중…</h1>
+      <div id="fi-why"></div>
+      <div class="tiles" id="fi-tiles"></div>
+    </div>
+    <div class="card"><div class="card-h">오늘 고객에게 할 말</div><div id="fi-clients"></div></div>
+    <div class="grid two fi-even">
+      <div class="card"><div class="card-h">만기별 금리, 지금과 한 달 전</div><div id="fi-curve" class="chart"></div>
+        <p class="hint">오른쪽으로 갈수록 만기가 깁니다. 선이 가파를수록 장기 금리가 단기보다 높습니다.</p></div>
+      <div class="card"><div class="card-h"><div class="seg" id="fi-view"></div><div class="seg" id="fi-range"></div></div><div id="fi-trend" class="chart"></div>
+        <p class="hint" id="fi-hint"></p></div>
+    </div>
+    <details class="card" id="fi-qa" style="display:none"><summary class="card-h">면접 질문 <span id="fi-q" class="fi-q"></span></summary><div id="fi-a" class="note"></div></details>
+    <details class="card"><summary class="card-h">세부 수치와 일정</summary><div id="fi-detail" class="tgnote"></div></details>
+    <details class="card"><summary class="card-h">지난 노트</summary><table id="fi-table" class="wl"></table></details>
+  </section>
 </main>
 
 <div id="drawer" class="drawer hidden"><div class="drawer-in"><button id="drawer-x">✕</button><div id="drawer-body"></div></div></div>
 
 <script src="static/short.js"></script>
+<script src="static/ficc.js"></script>
 <script src="static/app.js"></script>
 </body>
 </html>

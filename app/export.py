@@ -74,6 +74,8 @@ def main() -> int:
     from . import archive as A
     paths += ["/api/archive", "/api/daily"] + (["/api/screens"] if A.latest_screens() else [])
     paths += [f"/api/archive/{r['date']}/{r['session']}" for r in A.index()]
+    from . import ficc as F
+    paths += ["/api/ficc", "/api/ficc/series"] + [f"/api/ficc/{r['date']}/{r['session']}" for r in F._read("index.json", [])]
     paths.append("/api/kr/short")  # 조회가 가장 많아 맨 뒤에 (막히더라도 다른 탭은 이미 수집됨)
 
     ok = 0

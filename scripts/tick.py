@@ -81,6 +81,8 @@ def fund_due(now: dt.datetime, state: dict) -> str | None:
     if not state.get("enabled"):
         return None
     t, wd, today = now.time(), now.weekday(), now.strftime("%Y-%m-%d")
+    if today < state.get("start", ""):  # 첫 발송일 전
+        return None
     if wd in (1, 3) and in_window(t, dt.time(19, 0), dt.time(22, 0)):
         return None if today in state["sent"].values() or state.get("notified") == today else "deep"
     if wd == 5 and in_window(t, dt.time(10, 0), dt.time(13, 0)):

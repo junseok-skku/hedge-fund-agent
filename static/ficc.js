@@ -34,40 +34,41 @@ function ficcLines(el, xs, series, { fmt = (v) => num(v), zero = false, dots = f
   svg.addEventListener("pointerleave", () => { tip.style.display = "none"; xh.style.display = "none"; });
 }
 
-const ficcHtml = (e) => (e.telegram_html || "").replace(OWNER ? /$^/ : /\n?<i>engine: [^<]*<\/i>/, "").replace(/\n?👉 <a [^>]*>[^<]*<\/a>/, "");
+const ficcChg = (t) => `<span class="${cls(t.dir)}">${t.dir > 0 ? "▲ " : t.dir < 0 ? "▼ " : ""}${esc(t.chg)}</span>`;
+const ficcClients = (e) => Object.entries(e.clients || {}).map(([n, t]) => `<div class="fi-c"><b>${esc(n)}</b><p>“${esc(t)}”</p></div>`).join("");
 
 async function openFicc(date, session) {
   $("#drawer").classList.remove("hidden");
   $("#drawer-body").innerHTML = '<p class="mute">불러오는 중…</p>';
-  try { $("#drawer-body").innerHTML = `<div class="tgnote">${ficcHtml(await api(`/api/ficc/${date}/${session}`))}</div>`; }
-  catch (e) { $("#drawer-body").innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+  try {
+    const e = await api(`/api/ficc/${date}/${session}`);
+    $("#drawer-body").innerHTML = `<div class="mute">${esc(e.card.label)} · ${esc(e.card.date)}${OWNER ? " · " + esc(e.engine) : ""}</div><h2>${esc(e.call)}</h2>${(e.takeaways || []).map((x) => `<p>${esc(x)}</p>`).join("")}
+      <div class="fi-cs">${ficcClients(e)}</div>${e.qa ? `<h3>${esc(e.qa[0])}</h3><p>${esc(e.qa[1])}</p>` : ""}<div class="tgnote">${e.detail}</div>`;
+  } catch (err) { $("#drawer-body").innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
 }
 
 async function loadFicc() {
   const [idx, rows] = await Promise.all([api("/api/ficc").catch(() => []), api("/api/ficc/series").catch(() => [])]);
   const recent = idx.slice().reverse();
 
-  // 노트: 가장 최근 Morning / Close
   const last = Object.fromEntries(Object.keys(FICC_SESS).map((s) => [s, recent.find((r) => r.session === s)]).filter(([, r]) => r));
   const showNote = async (s) => {
     document.querySelectorAll("#fi-sess button").forEach((b) => b.classList.toggle("on", b.dataset.s === s));
-    $("#fi-date").textContent = `FICC Desk Note · ${last[s].date}`;
-    try { const e = await api(`/api/ficc/${last[s].date}/${s}`); $("#fi-note").classList.remove("loading"); $("#fi-note").innerHTML = ficcHtml(e); }
-    catch (err) { $("#fi-note").textContent = err.message; }
+    try {
+      const e = await api(`/api/ficc/${last[s].date}/${s}`);
+      $("#fi-date").textContent = `${e.card.label} · ${e.card.date}${OWNER ? " · " + e.engine : ""}`;
+      $("#fi-call").textContent = e.call;
+      $("#fi-why").innerHTML = (e.takeaways || []).map((x) => `<p>${esc(x)}</p>`).join("");
+      $("#fi-tiles").innerHTML = e.card.tiles.map((t) => `<div class="tile" style="cursor:default"><div class="n">${esc(t.name)}</div><div class="v">${esc(t.value)}</div><div class="c">${ficcChg(t)}</div></div>`).join("");
+      $("#fi-clients").innerHTML = ficcClients(e);
+      $("#fi-detail").innerHTML = e.detail;
+      $("#fi-qa").style.display = e.qa ? "" : "none";
+      if (e.qa) { $("#fi-q").textContent = e.qa[0]; $("#fi-a").textContent = e.qa[1]; }
+    } catch (err) { $("#fi-call").textContent = err.message; }
   };
   $("#fi-sess").innerHTML = Object.keys(last).map((s) => `<button data-s="${s}">${FICC_SESS[s]}</button>`).join("");
   $("#fi-sess").onclick = (e) => { if (e.target.dataset.s) showNote(e.target.dataset.s); };
-  if (recent.length) showNote(recent[0].session); else $("#fi-note").textContent = "첫 노트가 나오면 여기에 표시됩니다.";
-
-  // 상단 타일
-  const at = (k, t, i = 0) => { const v = rows.filter((r) => r[k]?.[t] != null); return v.length > i ? v[v.length - 1 - i][k][t] : null; };
-  const spread = (k, a, b) => rows.filter((r) => r[k]?.[a] != null && r[k]?.[b] != null).map((r) => (r[k][a] - r[k][b]) * 100);
-  const bpTxt = (v) => (v == null ? "—" : `<span class="${cls(Math.abs(v) < 0.05 ? 0 : v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}bp</span>`);
-  const lvl = (name, k, t, d) => [name, at(k, t) == null ? "—" : `${at(k, t).toFixed(d)}%`, at(k, t, 1) == null ? "" : bpTxt((at(k, t) - at(k, t, 1)) * 100)];
-  const sp = (name, k, a, b) => { const v = spread(k, a, b); return [name, v.length ? `${v[v.length - 1].toFixed(1)}bp` : "—", v.length > 1 ? bpTxt(v[v.length - 1] - v[v.length - 2]) : ""]; };
-  $("#fi-tiles").innerHTML = rows.length ? [lvl("국고 3년", "kr", "3", 3), lvl("국고 10년", "kr", "10", 3), lvl("국고 30년", "kr", "30", 3), sp("국고 3s10s", "kr", "10", "3"),
-    lvl("미 2년", "us", "2", 2), lvl("미 10년", "us", "10", 2), sp("미 2s10s", "us", "10", "2"), sp("AA- 3년 스프레드", "kr", "AA", "3")]
-    .map(([n, v, c]) => `<div class="tile" style="cursor:default"><div class="n">${n}</div><div class="v">${v}</div><div class="c">${c}</div></div>`).join("") : "";
+  if (recent.length) showNote(recent[0].session); else $("#fi-call").textContent = "첫 노트가 나오면 여기에 표시됩니다.";
 
   // 커브: 최근 vs 약 한 달 전(20거래일)
   const curve = (k, ts, back) => { const v = rows.filter((r) => r[k]?.["10"] != null); const r = v[Math.max(0, v.length - 1 - back)]; return ts.map((t) => r?.[k]?.[t] ?? null); };
@@ -78,11 +79,11 @@ async function loadFicc() {
 
   // 추이
   const V = {
-    lvl: { name: "국고 금리", s: (R) => [["3년", "3", FC.kr], ["10년", "10", FC.us], ["30년", "30", FC.c3]].map(([n, t, c]) => ({ name: n, color: c, v: R.map((r) => r.kr?.[t] ?? null) })), fmt: (v) => v.toFixed(2) + "%" },
-    slope: { name: "커브 (3s10s · 10s30s)", zero: true, s: (R) => [["3s10s", "10", "3", FC.kr], ["10s30s", "30", "10", FC.us]].map(([n, a, b, c]) => ({ name: n, color: c, v: R.map((r) => (r.kr?.[a] != null && r.kr?.[b] != null ? (r.kr[a] - r.kr[b]) * 100 : null)) })), fmt: (v) => v.toFixed(0) + "bp" },
-    diff: { name: "미-한 금리차", s: (R) => [["3년", "3", FC.kr], ["10년", "10", FC.us]].map(([n, t, c]) => ({ name: n, color: c, v: R.map((r) => (r.us?.[t] != null && r.kr?.[t] != null ? (r.us[t] - r.kr[t]) * 100 : null)) })), fmt: (v) => v.toFixed(0) + "bp" },
-    aa: { name: "AA- 스프레드", s: (R) => [{ name: "AA- 3년 − 국고 3년", color: FC.kr, v: R.map((r) => (r.kr?.AA != null && r.kr?.["3"] != null ? (r.kr.AA - r.kr["3"]) * 100 : null)) }], fmt: (v) => v.toFixed(0) + "bp" },
-    flow: { name: "외국인 선물 누적", zero: true, only: (r) => r.f?.["3"] != null && r.f?.["10"] != null, s: (R) => [["3년 선물", "3", FC.kr], ["10년 선물", "10", FC.us]].map(([n, t, c]) => { let a = 0; return { name: n, color: c, v: R.map((r) => (a += r.f[t])) }; }), fmt: (v) => Math.round(v).toLocaleString() },
+    lvl: { name: "한국 금리", hint: "한국 국채 만기별 금리. 금리가 오르면 채권값은 내립니다.", s: (R) => [["3년", "3", FC.kr], ["10년", "10", FC.us], ["30년", "30", FC.c3]].map(([n, t, c]) => ({ name: n, color: c, v: R.map((r) => r.kr?.[t] ?? null) })), fmt: (v) => v.toFixed(2) + "%" },
+    slope: { name: "장단기 차이", hint: "긴 만기 금리에서 짧은 만기 금리를 뺀 값 (3s10s, 10s30s). 커지면 커브가 가팔라진다고 말합니다.", zero: true, s: (R) => [["10년 − 3년", "10", "3", FC.kr], ["30년 − 10년", "30", "10", FC.us]].map(([n, a, b, c]) => ({ name: n, color: c, v: R.map((r) => (r.kr?.[a] != null && r.kr?.[b] != null ? (r.kr[a] - r.kr[b]) * 100 : null)) })), fmt: (v) => v.toFixed(0) + "bp" },
+    diff: { name: "미국과의 차이", hint: "미국 국채 금리에서 한국 국채 금리를 뺀 값.", s: (R) => [["3년", "3", FC.kr], ["10년", "10", FC.us]].map(([n, t, c]) => ({ name: n, color: c, v: R.map((r) => (r.us?.[t] != null && r.kr?.[t] != null ? (r.us[t] - r.kr[t]) * 100 : null)) })), fmt: (v) => v.toFixed(0) + "bp" },
+    aa: { name: "회사채", hint: "우량 회사채가 국채보다 더 주는 금리 (AA- 스프레드). 커지면 신용 위험을 더 걱정한다는 뜻입니다.", s: (R) => [{ name: "AA- 3년 − 국고 3년", color: FC.kr, v: R.map((r) => (r.kr?.AA != null && r.kr?.["3"] != null ? (r.kr.AA - r.kr["3"]) * 100 : null)) }], fmt: (v) => v.toFixed(0) + "bp" },
+    flow: { name: "외국인 선물", hint: "기간 첫날부터 쌓은 외국인 순매수 계약 수. 내려가면 팔고 있다는 뜻입니다.", zero: true, only: (r) => r.f?.["3"] != null && r.f?.["10"] != null, s: (R) => [["3년 선물", "3", FC.kr], ["10년 선물", "10", FC.us]].map(([n, t, c]) => { let a = 0; return { name: n, color: c, v: R.map((r) => (a += r.f[t])) }; }), fmt: (v) => Math.round(v).toLocaleString() },
   };
   const st = { v: "lvl", n: 60 };
   const drawTrend = () => {
@@ -90,6 +91,7 @@ async function loadFicc() {
     document.querySelectorAll("#fi-range button").forEach((b) => b.classList.toggle("on", +b.dataset.n === st.n));
     const o = V[st.v], R = (o.only ? rows.filter(o.only) : rows).slice(-st.n);
     ficcLines($("#fi-trend"), R.map((r) => r.date.slice(2)), o.s(R), { fmt: o.fmt, zero: o.zero, label: o.name });
+    $("#fi-hint").textContent = o.hint;
   };
   $("#fi-view").innerHTML = Object.entries(V).map(([k, o]) => `<button data-v="${k}">${o.name}</button>`).join("");
   $("#fi-range").innerHTML = [[20, "1M"], [60, "3M"], [260, "1Y"]].map(([n, l]) => `<button data-n="${n}">${l}</button>`).join("");

@@ -22,6 +22,7 @@ import sys
 import time
 from pathlib import Path
 
+from . import ficc_card as CARD
 from . import telegram as T
 from .analysis import rates_math as RM
 from .analysis.desk_llm import call_llm, use_system
@@ -49,27 +50,31 @@ FICC_SYSTEM = """당신은 글로벌 투자은행 서울지점 FICC Sales 데스
 - 제공된 데이터와 헤드라인에 근거해서만 말한다. 수치는 데이터 값을 부호까지 그대로 쓰고, 새 수치를 만들지 않는다.
 - 금리 상승 = 채권 가격 하락. 외국인 선물 순매도 = 듀레이션 축소(헤지일 수도 있음). 방향을 헷갈리지 마라.
 - 데이터 만으로 원인을 알 수 없으면 원인을 단정하지 않는다. 고객 포지션은 추정이므로 '~라면', '~가능성'으로 쓴다.
-- 문체: 한국어 데스크 메신저 톤, 짧게. 업계 용어(duration, steepener, carry, real money, basis 등)는 그대로 사용 가능.
+- 문체: 한국어 데스크 메신저 톤, 짧고 쉽게. 처음 보는 사람도 이해할 말로 풀어 쓴다.
 - '1,335원대', '5%선'처럼 데이터에 없는 뭉뚱그린 수준은 쓰지 않는다.
 - 매수·매도 권유가 아니라 논의 거리로 쓴다. 데이터 출처나 작성 도구는 언급하지 않는다."""
 
-TASK = """아래 DRAFT(계산된 수치)와 DATA 로 '{title}' 의 해석 부분만 써라. 형식(정확히 지켜라, 각 항목 한 줄):
-CALL: <{when} 금리·환율 시장을 한 문장으로, 45자 내외>
-1. <가장 중요한 움직임과 커브 의미, 수치 포함, 70자 이내>
-2. <누가: 외국인 선물 수급 또는 상대가치(환헤지 후 금리), 70자 이내>
-3. <FX·크레딧·입찰 등 연결 고리, 70자 이내>
-C1: <외국인 리얼머니에게 할 말 — 왜 지금 관심 가질지와 확인할 질문, 80자 이내>
-C2: <국내 보험·연기금에게 할 말, 80자 이내>
-C3: <헤지펀드·운용 데스크에게 할 말 (커브·선물), 80자 이내>
-C4: <수출입 기업·FX 고객에게 할 말, 80자 이내>
-RISK: <이 시각이 틀리는 조건 한 문장>
+TASK = """아래 DRAFT(계산된 수치)와 DATA 로 '{title}' 의 해석을 써라. 휴대폰에서 3초 안에 이해돼야 한다. 형식(정확히 지켜라, 각 항목 한 줄):
+CALL: <{when} 채권·환율을 가장 잘 요약하는 한 문장. 30자 안팎. 숫자는 최대 1개>
+WHY: <그렇게 움직인 이유. 헤드라인에 근거가 있을 때만, 없으면 '뚜렷한 재료 없이 수급으로 움직임'. 45자 이내>
+WHO: <누가 사고팔았는지(외국인 국채선물)와 그 의미. 45자 이내>
+C1: <외국인 채권투자자에게 오늘 할 말 한 문장. 45자 이내>
+C2: <국내 보험·연기금에게 오늘 할 말 한 문장. 45자 이내>
+C3: <헤지펀드에게 오늘 할 말 한 문장. 45자 이내>
+C4: <수출입 기업에게 오늘 할 말 한 문장. 45자 이내>
+
+쓰는 법
+- 쉬운 말이 먼저다. 예: '커브 스티프닝' 대신 '장기 금리가 더 올라 단기와 차이가 벌어짐'. 업계 용어는 전체에서 2개까지만, 쉬운 말 뒤 괄호로.
+- 한 항목에 숫자는 최대 1개. 그림에 이미 있는 금리 수준은 다시 나열하지 않는다.
+- C1~C4 는 고객에게 실제로 건넬 말이나 질문이다. '~점검', '~확인 필요' 같은 보고서 말투 대신 '~보셨나요', '~해볼 만합니다'처럼 말하듯 쓴다.
+- DV01, 백분위, bp 나열, 괄호 안 증감 표기는 쓰지 않는다 (bp 는 꼭 필요할 때 1번).
 
 DRAFT:
 {draft}
 
 DATA:
 """
-CLIENTS = {"C1": "외국인 리얼머니", "C2": "보험·연기금", "C3": "헤지펀드·운용", "C4": "기업·FX"}
+CLIENTS = {"C1": "외국인", "C2": "보험·연기금", "C3": "헤지펀드", "C4": "수출입 기업"}
 
 
 def _now() -> dt.datetime:
@@ -192,6 +197,8 @@ def metrics(d: dict) -> dict:
     m["flow"] = fl
     if complete:
         m["flow_dv01_eok"] = {"d1": round(tot1 / RM.EOK, 1), "d5": round(tot5 / RM.EOK, 1)}
+        w3, w10 = fl["3"]["dv01_won"] / fl["10"]["dv01_won"], {r["date"]: r["foreign"] for r in d["flows"]["10"]}
+        m["flow10"] = [(r["date"], round(r["foreign"] * w3 + w10[r["date"]])) for r in d["flows"]["3"] if r["date"] in w10][-10:]  # 10년물 환산 일별
         m["steepener_ratio"] = round(fl["10"]["dv01_won"] / fl["3"]["dv01_won"], 2)
     b = RM.lag_beta(ktb.get("10") or {}, ust.get("10") or {})
     # 아침: 국고 마감 이후에 끝난 미국장(미 날짜 >= 한국 기준일)의 변화만 read-across 로 쓴다
@@ -331,33 +338,50 @@ def calendar_lines(d: dict) -> list[str]:
 # ---------------------------------------------------------------------------
 # 규칙 기반 해석 (LLM 이 없거나 검증에서 떨어진 항목을 채움)
 # ---------------------------------------------------------------------------
+def _josa_move(short: float, long: float, who: str) -> str:
+    """단기·장기 금리 변화 → 쉬운 한 문장."""
+    fl = 1.0
+    if abs(short) < fl and abs(long) < fl:
+        return f"{who} 금리는 거의 움직이지 않음"
+    if short * long < 0 and long - short >= fl:
+        return f"{who} 단기 금리는 내리고 장기 금리는 오름"
+    if short * long < 0 and short - long >= fl:
+        return f"{who} 단기 금리는 오르고 장기 금리는 내림"
+    up = short + long > 0
+    tail = "" if abs(long - short) < fl else ", 장기가 더 크게" if abs(long) > abs(short) else ", 단기가 더 크게"
+    return f"{who} 금리 {'상승, 채권값 하락' if up else '하락, 채권값 상승'}{tail}"
+
+
 def rule_text(d: dict, m: dict) -> dict:
     kr, us_, out = m["ktb"], m["ust"], {}
-    tk = []
-    if d["session"] == "morning" and "10" in us_:
-        tk.append(f"미 10년 {us_['10']['y']:.2f}% ({bp(us_['10']['chg'])}), 커브는 {m['us_curve']}")
-    if "3" in kr and "10" in kr:
-        tk.append(f"국고 3년 {kr['3']['y']:.3f}% ({bp(kr['3']['chg'])}), 10년 {kr['10']['y']:.3f}% ({bp(kr['10']['chg'])}) → {m['kr_curve']}")
-    if m.get("flow_dv01_eok"):
-        v = m["flow_dv01_eok"]
-        tk.append(f"외국인 국채선물 3년 {m['flow']['3']['d1']:+,}·10년 {m['flow']['10']['d1']:+,}계약, DV01 {v['d1']:+.1f}억원 {'확대' if v['d1'] > 0 else '축소'}")
-    k = m["fx"].get("KRW=X")
-    if k:
-        tk.append(f"원/달러 {k['last']:,.1f}원 ({_chg(k['chg_pct'])})")
-    out["tk"] = tk[:3]
+    if d["session"] == "morning" and "2" in us_ and "10" in us_:
+        out["CALL"] = _josa_move(us_["2"]["chg"] or 0, us_["10"]["chg"] or 0, "밤사이 미국")
+    elif "3" in kr and "10" in kr:
+        out["CALL"] = _josa_move(kr["3"]["chg"] or 0, kr["10"]["chg"] or 0, "오늘 한국")
+    if m.get("flow10"):
+        v, lead = m["flow10"][-1][1], m["flow"]["10"]
+        st = f" {lead['streak']}일째" if lead["streak"] >= 3 else ""
+        out["WHO"] = f"외국인이 국채선물을{st} {'샀음. 금리에는 하락 압력' if v > 0 else '팔았음. 금리에는 상승 압력'}"
     h = m.get("hedge") or {}
     if "3" in h:
         v = h["3"]["usd_vs_ust_bp"]
-        out["C1"] = f"국고 3년은 환헤지 후 미 3년 대비 {v:+d}bp. {'헤지 매수 논리가 선다' if v > 0 else '헤지 매력은 약해 비헤지·지수 수요인지 확인'}"
+        out["C1"] = (f"환헤지해도 미국 국채보다 {abs(v)}bp 더 받는데, 국고채 보고 계신가요?" if v > 0
+                     else f"환헤지하면 미국 국채보다 {abs(v)}bp 덜 받는데, 그래도 한국을 보시는 이유가 있나요?")
     if "10" in h:
         v = h["10"]["krw_vs_ktb_bp"]
-        out["C2"] = f"미 10년은 환헤지 후 국고 10년 대비 {v:+d}bp. {'해외채 비중을 논의할 구간' if v > 0 else '국내 장기물이 상대적으로 유리'}"
+        out["C2"] = (f"미국 10년이 환헤지 후에도 국고채보다 {v}bp 높은데, 해외채 여력 있으세요?" if v > 0
+                     else f"환헤지 비용을 빼면 국고 10년이 {abs(v)}bp 유리합니다. 국내 장기물 어떠세요?")
     if m.get("kr_3s10s"):
         s = m["kr_3s10s"]
-        r = f", 중립 비율은 10년 1계약당 3년 {m['steepener_ratio']}계약" if m.get("steepener_ratio") else ""
-        out["C3"] = f"3s10s {s['bp']:+.1f}bp ({bp(s['chg'])}){r}"
+        p = s.get("pct1y")
+        out["C3"] = ("장단기 금리 차이가 1년 중 좁은 편인데, 벌어지는 쪽 보시나요?" if p is not None and p <= 25
+                     else "장단기 금리 차이가 1년 중 넓은 편인데, 좁혀지는 쪽 보시나요?" if p is not None and p >= 75
+                     else "장단기 금리 차이는 1년 평균 근처입니다. 방향 어떻게 보시나요?")
+    k = m["fx"].get("KRW=X")
     if k:
-        out["C4"] = f"원/달러 {k['last']:,.1f}원. 수출은 분할 매도, 수입은 결제 일정부터 확인"
+        out["C4"] = ("환율이 올랐습니다. 받으실 달러 일부를 나눠 파는 건 어떠세요?" if k["chg_pct"] >= 0.3
+                     else "환율이 내렸습니다. 결제하실 달러를 일부 미리 확보하시겠어요?" if k["chg_pct"] <= -0.3
+                     else "환율은 큰 변화가 없습니다. 이번 주 달러 결제 일정 있으세요?")
     return out
 
 
@@ -394,48 +418,40 @@ def verified(text: str, source: str) -> bool:
 
 
 def parse(txt: str | None) -> dict:
-    out: dict = {"tk": []}
+    out: dict = {}
     for line in (txt or "").splitlines():
         s = line.replace("**", "").strip().lstrip("-• ").strip()
-        if mt := re.match(r"(CALL|C[1-4]|RISK)\s*:\s*(.+)", s):
-            out[mt[1]] = mt[2].strip()
-        elif mt := re.match(r"[1-3][.)]\s+(.+)", s):
-            out["tk"].append(mt[1].strip())
+        if mt := re.match(r"(CALL|WHY|WHO|C[1-4])\s*:\s*(.+)", s):
+            out[mt[1]] = mt[2].strip().strip("\"“”")
     return out
+
+
+MAX_LEN = {"CALL": 48}  # 나머지는 70자. 넘으면 규칙 문장으로 대체
+
+
+def readable(key: str, text: str) -> bool:
+    """짧고 숫자가 적은 문장만 통과 (휴대폰 가독성 기준)."""
+    return len(text) <= MAX_LEN.get(key, 70) and len(_vals(text)) <= 2
 
 
 def interpret(d: dict, m: dict, title: str, body: list[str]) -> tuple[dict, str]:
     rule = rule_text(d, m)
-    plain = html.unescape(re.sub(r"<[^>]+>", "", "\n".join(rule["tk"] + [v for k, v in rule.items() if k != "tk"] + body)))
-    payload = {"metrics": m, "headlines": d["news"][:22]}
+    plain = html.unescape(re.sub(r"<[^>]+>", "", "\n".join([*rule.values(), *body])))
+    payload = {"metrics": {k: v for k, v in m.items() if k != "flow10"}, "headlines": d["news"][:22]}
     with use_system(FICC_SYSTEM):
         txt, eng = call_llm(TASK.format(title=title, when="밤사이" if d["session"] == "morning" else "오늘", draft=plain), payload)
-    got = parse(txt)
-    src = plain + "\n" + "\n".join(d["news"][:22])
-    bad = 0
-    res: dict = {"tk": []}
-    for x in got["tk"][:3]:
-        if verified(x, src):
-            res["tk"].append(x)
+    got, src, bad, res = parse(txt), plain + "\n" + "\n".join(d["news"][:22]), 0, {}
+    for k in ("CALL", "WHY", "WHO", *CLIENTS):
+        t = got.get(k)
+        if t and verified(t, src) and readable(k, t):
+            res[k] = t
         else:
-            bad += 1
-            log.warning("수치 검증 탈락: %s", x)
-    for k in ("CALL", "C1", "C2", "C3", "C4", "RISK"):
-        if got.get(k):
-            if verified(got[k], src):
-                res[k] = got[k]
-            else:
+            if t:
                 bad += 1
-                log.warning("수치 검증 탈락 %s: %s", k, got[k])
-    if len(res["tk"]) < 2:
-        res["tk"] = rule["tk"]
-        if not res.get("CALL"):
-            eng = "rule-based"
-    if not res.get("CALL"):
-        res["CALL"] = rule["tk"][0] if rule["tk"] else "금리 데이터 일부 지연"
-    for k in CLIENTS:
-        if not res.get(k) and rule.get(k):
-            res[k] = rule[k]
+                log.warning("문장 제외 %s: %s", k, t)
+            if rule.get(k):
+                res[k] = rule[k]
+    res.setdefault("CALL", "금리 데이터 일부 지연")
     return res, eng + (f" · 검증 {bad}건 제외" if bad else "")
 
 
@@ -485,6 +501,46 @@ def desk_qa(m: dict, day: dt.date) -> tuple[str, str] | None:
 # ---------------------------------------------------------------------------
 # 조립
 # ---------------------------------------------------------------------------
+def card(session: str, m: dict, headline: str, now: dt.datetime) -> dict:
+    """요약 카드에 넣을 값. 타일 4개, 그림 2개로 고정."""
+    kr, us_, fx = m["ktb"], m["ust"], m["fx"]
+    close = session == "close"
+
+    def rate(name: str, t: dict, k: str, nd: int) -> dict | None:
+        if k not in t:
+            return None
+        c = round(t[k]["chg"] or 0, 1)
+        return {"name": name, "value": f"{t[k]['y']:.{nd}f}%", "chg": f"{abs(c):.1f}bp" if c else "변화 없음", "dir": c}
+
+    def px(name: str, k: str, fmt: str) -> dict | None:
+        if k not in fx:
+            return None
+        c = round(fx[k]["chg_pct"], 1)
+        return {"name": name, "value": fmt.format(fx[k]["last"]), "chg": f"{abs(c):.1f}%" if c else "변화 없음", "dir": c}
+
+    won = px("원/달러", "KRW=X", "{:,.0f}원")
+    tiles = ([rate("한국 국채 3년", kr, "3", 3), rate("한국 국채 10년", kr, "10", 3), rate("미국 국채 10년 (어젯밤)", us_, "10", 2), won] if close
+             else [rate("미국 국채 10년", us_, "10", 2), rate("한국 국채 10년 (어제)", kr, "10", 3), won, px("국제유가 WTI", "CL=F", "${:,.1f}")])
+    t, ks, who = (kr, ("3", "5", "10", "30"), "한국 국채, 오늘") if close else (us_, ("2", "5", "10", "30"), "미국 국채, 어젯밤")
+    out = {"label": "FICC " + ("마감" if close else "모닝"), "date": f"{now.month}/{now.day} ({WD[now.weekday()]})", "headline": headline, "tiles": [x for x in tiles if x],
+           "moves": {"title": f"만기별 금리 변화 ({who})", "sub": "단위 bp(0.01%p). 위로 오르면 채권값은 하락", "items": [(f"{k}년", round(t[k]["chg"] or 0, 1) + 0.0) for k in ks if k in t]}}
+    if m.get("flow10"):
+        out["flow"] = {"title": "외국인은 한국 국채선물을 샀나, 팔았나", "sub": f"하루 순매수, 만 계약 (10년물로 환산). {_md(m['kr_date'])} 기준",
+                       "items": [(_md(x), round(v / 1e4, 1) + 0.0) for x, v in m["flow10"]]}
+    return out
+
+
+def next_event(d: dict) -> str | None:
+    """가장 가까운 일정 하나."""
+    today = _now().date()
+    c = [(a["date"], f"{_md(a['date'])} 한국 국고채 {a['tenor']} 입찰") for a in d["ktb_auc"]]
+    c += [(a["date"], f"{_md(a['date'])} 미국 국채 {a['term']} 입찰") for a in d["ust_auc"]["upcoming"] if a["date"] >= today.isoformat()]
+    c += [(e["kst"][:10], f"{e['time']} {e['title']}") for e in d["events"] if e.get("impact") == "High"]
+    for name, ds in MEETINGS.items():
+        c += [(x, f"{_md(x)} {name} 금리 결정") for x in ds if x >= today.isoformat()][:1]
+    return min(c)[1] if c else None
+
+
 def build(session: str, link: str | None = None) -> dict:
     d = collect(session)
     now, m = _now(), metrics(d)
@@ -495,25 +551,23 @@ def build(session: str, link: str | None = None) -> dict:
         return {"session": session, "date": today, "ready": False, "metrics": m}
     body = sections(d, m)
     r, eng = interpret(d, m, title, body)
-    H = [f"<b>{title}</b> | {now:%m/%d}({WD[now.weekday()]})", "━━━━━━━━━━━━", f"🎯 <b>{html.escape(r['CALL'])}</b>", ""]
-    H += [f"{i}. {html.escape(x)}" for i, x in enumerate(r["tk"], 1)]
-    H += ["", "<b>📞 오늘 누구에게, 무슨 말을</b>" if session == "morning" else "<b>📞 고객별 포인트</b>"]
-    H += [f"• <b>{n}</b>: {html.escape(r[k])}" for k, n in CLIENTS.items() if r.get(k)]
-    if r.get("RISK"):
-        H.append(f"⚠️ <i>{html.escape(r['RISK'])}</i>")
-    H += [""] + body
-    cal = calendar_lines(d)
-    if cal:
-        H += ["\n<b>🗓 일정 (KST)</b>"] + cal
+    e = html.escape
+    # 메시지는 사진 설명 한도(1,024자) 안에 들어가는 짧은 글. 세부 수치는 대시보드에만 둔다
+    H = [f"<b>{n}</b>  {e(r[k])}" for k, n in (("WHY", "왜?"), ("WHO", "누가?")) if r.get(k)]
+    H += ["", "📞 <b>오늘 고객에게 할 말</b>"]
+    H += [f"<b>{n}</b>\n“{e(r[k])}”" for k, n in CLIENTS.items() if r.get(k)]
     qa = desk_qa(m, now.date()) if session == "close" else None
     if qa:
-        H += ["\n<b>🎓 Desk Q&amp;A</b>", f"<b>Q.</b> {html.escape(qa[0])}", f"<b>A.</b> {html.escape(qa[1])}"]
+        H += ["", f"🎓 <b>면접 질문</b>  {e(qa[0])}", f"<tg-spoiler>{e(qa[1])}</tg-spoiler>"]
+    if nx := next_event(d):
+        H += ["", f"🗓 다음 일정  {e(nx)}"]
     if link:
-        H += ["", f'👉 <a href="{html.escape(link)}#ficc">FICC 대시보드</a>']
-    H.append(f"<i>engine: {html.escape(eng)}</i>")
+        H.append(f'<a href="{e(link)}#ficc">자세한 숫자 보기</a>')
+    cal = calendar_lines(d)
+    detail = "\n".join(body + (["\n<b>🗓 일정 (KST)</b>"] + cal if cal else []))
     return {"session": session, "date": today, "generated": now.isoformat(timespec="minutes"), "title": title, "ready": True,
-            "call": r["CALL"], "takeaways": r["tk"], "clients": {n: r[k] for k, n in CLIENTS.items() if r.get(k)}, "risk": r.get("RISK"),
-            "qa": qa, "engine": eng, "metrics": m, "telegram_html": "\n".join(H), "_raw": d}
+            "call": r["CALL"], "takeaways": [r[k] for k in ("WHY", "WHO") if r.get(k)], "clients": {n: r[k] for k, n in CLIENTS.items() if r.get(k)},
+            "qa": qa, "engine": eng, "metrics": m, "card": card(session, m, r["CALL"], now), "detail": detail, "telegram_html": "\n".join(H), "_raw": d}
 
 
 # ---------------------------------------------------------------------------
@@ -569,7 +623,7 @@ def load(date: str, session: str) -> dict | None:
 # ---------------------------------------------------------------------------
 # 실행
 # ---------------------------------------------------------------------------
-def _send(text: str, silent: bool = False) -> bool | None:
+def _send(text: str, silent: bool = False, photo: bytes | None = None) -> bool | None:
     """FICC 전용 대상에만 발송. 대상이 없으면 None."""
     chat = os.getenv("TELEGRAM_FICC_CHAT_ID", "").strip()
     if not chat:
@@ -578,7 +632,7 @@ def _send(text: str, silent: bool = False) -> bool | None:
     os.environ["TELEGRAM_CHAT_ID"] = chat
     if tok := os.getenv("TELEGRAM_FICC_BOT_TOKEN", "").strip():
         os.environ["TELEGRAM_BOT_TOKEN"] = tok
-    return T.send(text, silent=silent)
+    return T.send_photo(photo, text, silent=silent) if photo else T.send(text, silent=silent)
 
 
 def run(session: str, wait: bool = False, send: bool = True, force: bool = False) -> int:
@@ -615,7 +669,10 @@ def run(session: str, wait: bool = False, send: bool = True, force: bool = False
         return 1
     until(target)
     print(n["telegram_html"])
-    ok = _send(n["telegram_html"]) if send else None
+    img = CARD.render(n["card"])
+    print(f"[ficc] 카드 {len(img) // 1024}KB" if img else "[ficc] 카드 없음 — 글만 발송")
+    text = n["telegram_html"] if img else f"<b>{html.escape(n['title'])}</b>\n<b>{html.escape(n['call'])}</b>\n\n" + n["telegram_html"]
+    ok = _send(text, photo=img) if send else None
     save(n)
     if send:
         mark(today, session, "archived" if ok is None else "sent" if ok else "send-failed")

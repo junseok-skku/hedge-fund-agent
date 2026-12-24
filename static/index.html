@@ -16,7 +16,8 @@
     <button data-tab="overnight">④ Overnight</button>
     <button data-tab="us">⑤ US</button>
     <button data-tab="kr">⑥ Korea</button>
-    <button data-tab="ficc">⑦ FICC</button>
+    <button data-tab="short">⑦ Short</button>
+    <button data-tab="ficc">⑧ FICC</button>
   </nav>
   <div class="right">
     <span id="status"></span>
@@ -141,27 +142,94 @@
     </div>
     <div id="sc-body" class="sc-grid"></div>
   </section>
+  <!-- Short: 한국 공매도 -->
+  <section id="tab-short" class="tab">
+    <div class="card">
+      <div class="card-h">Short Color <span id="sh-asof" class="pill"></span></div>
+      <div id="sh-read" class="note loading">불러오는 중…</div>
+    </div>
+    <div class="tiles" id="sh-tiles"></div>
+    <div class="card">
+      <div class="card-h">시장 추세 <div class="seg" id="sh-mkt"></div><div class="seg" id="sh-met"></div><div class="seg" id="sh-range"></div></div>
+      <div id="sh-chart" class="chart"></div>
+      <p class="hint" id="sh-hint"></p>
+    </div>
+    <div class="card">
+      <div class="card-h">누가 쌓고 누가 갚나 — 주가 × 잔고 변화</div>
+      <div id="sh-quad" class="chart sh-quad"></div>
+      <p class="hint" id="sh-qnote"></p>
+    </div>
+    <div class="card">
+      <div class="card-h">종목 <div class="seg" id="sh-tabs"></div></div>
+      <p class="hint" id="sh-tnote" style="margin:0 0 8px"></p>
+      <table id="sh-table" class="wl"></table>
+    </div>
+    <div class="card" id="sh-detail">
+      <div class="card-h">종목 차트 <select id="sh-name"></select></div>
+      <div id="sh-nread" class="ev" style="margin-bottom:8px"></div>
+      <div class="sh-l">일평균 체결가(원)</div><div id="sh-c1" class="chart sh-mini"></div>
+      <div class="sh-l">공매도 잔고 / 상장주식</div><div id="sh-c2" class="chart sh-mini"></div>
+      <div class="sh-l">공매도 / 거래대금</div><div id="sh-c3" class="chart sh-mini"></div>
+    </div>
+    <details class="card">
+      <summary class="card-h" style="cursor:pointer">한국 숏 데이터 읽는 법</summary>
+      <div class="note">
+        <h3>한국에서 숏 데이터가 유용한 이유</h3>
+        <ul>
+          <li>전 종목의 공매도 거래가 매일, 순보유잔고가 2거래일 뒤에 공개된다. 월 2회 집계되는 미국 short interest 보다 훨씬 촘촘하다.</li>
+          <li>공매도 목적 대차는 상환기간이 90일이고 연장해도 총 12개월이다. 오래된 숏은 언젠가 갚아야 하므로 환매수 시점이 제도로 묶여 있다.</li>
+          <li>원칙적으로 직전가보다 낮은 가격에 공매도 주문을 낼 수 없다(업틱룰). 시장조성·차익거래 헤지는 예외라, 예외 비중으로 헤지 물량을 가늠할 수 있다.</li>
+        </ul>
+        <h3>네 가지 조합</h3>
+        <ul>
+          <li><b>주가↓ 잔고↑ 신규 숏</b>: 하락에 베팅하는 새 자금. 홀더에게는 헤지 수요를, 매수 대기자에게는 분할 접근을 이야기할 자리.</li>
+          <li><b>주가↑ 잔고↓ 숏커버</b>: 갚느라 산 매수. 잔고가 충분히 줄면 이 매수는 끝난다.</li>
+          <li><b>주가↑ 잔고↑ 상승에 맞선 숏</b>: 고점 숏이거나 메자닌·페어 헤지. 더 오르면 환매수 수요로 바뀐다.</li>
+          <li><b>주가↓ 잔고↓ 차익실현</b>: 숏이 이익을 확정하는 중. 하락 압력이 약해지는 쪽.</li>
+        </ul>
+        <h3>과열종목 지정 (다음 거래일 하루 공매도 금지)</h3>
+        <ul>
+          <li>유형1: 5~10% 하락, 공매도 비중이 직전 분기 시장 평균의 3배 이상(상한 20%), 공매도 대금이 40일 평균의 6배(코스닥 5배) 이상.</li>
+          <li>유형2: 10% 이상 하락, 대금 6배(코스닥 5배) 이상.</li>
+          <li>유형3(코스닥만): 대금 5배 이상, 40일 평균 공매도 비중 5% 이상.</li>
+          <li>유형4: 3% 이상 하락, 공매도 비중 30% 이상, 대금 2배 이상.</li>
+        </ul>
+        <h3>이 데이터로 말할 수 없는 것</h3>
+        <ul>
+          <li>최근 2거래일의 숏커버. 거래만 보이고 잔고는 아직 공시 전이다.</li>
+          <li>누가 숏을 냈는지. 종목별로는 투자 주체가 나오지 않고, 스왑으로 낸 숏은 증권사 물량으로 잡힌다.</li>
+          <li>정확한 환매수 규모. 추정 환매수는 공매도 수량에서 잔고 증가분을 뺀 값이라 당일 되갚은 물량이 섞이고, 상장주식의 0.01% 미만이거나 1억원이 안 되는 잔고는(평가액 10억원 이상은 예외) 빠져 있다.</li>
+          <li>숏의 평균 단가. 숏 손익은 최근 20일 공매도 평균가 기준이며, 그 전에 쌓인 잔고의 단가는 알 수 없다.</li>
+        </ul>
+      </div>
+    </details>
+    <p class="hint ownly">출처: KRX 공매도 통계(pykrx 로그인 세션), KRX·NXT 합산, 주식만(ETF 제외). 해석은 규칙 기반이며 LLM 을 쓰지 않음.</p>
+  </section>
 
   <!-- FICC: 금리·환율·크레딧 데스크 노트 (에쿼티와 별도 발송) -->
   <section id="tab-ficc" class="tab">
-    <div class="tiles" id="fi-tiles"></div>
-    <div class="grid two">
-      <div class="card">
-        <div class="card-h"><span id="fi-date">FICC Desk Note</span><div class="seg" id="fi-sess"></div></div>
-        <div id="fi-note" class="tgnote loading">불러오는 중…</div>
-      </div>
-      <div>
-        <div class="card"><div class="card-h">수익률곡선 — 지금 vs 한 달 전</div><div id="fi-curve" class="chart"></div></div>
-        <div class="card"><div class="card-h"><span style="white-space:nowrap">추이</span><div class="seg" id="fi-view"></div><div class="seg" id="fi-range"></div></div><div id="fi-trend" class="chart"></div>
-          <p class="hint">국고채는 당일 최종호가, 미 국채는 전일 뉴욕 마감 기준. 외국인 선물은 계약 수 누적 순매수입니다.</p></div>
-      </div>
+    <div class="card fi-hero">
+      <div class="card-h"><span id="fi-date">FICC</span><div class="seg" id="fi-sess"></div></div>
+      <h1 id="fi-call">불러오는 중…</h1>
+      <div id="fi-why"></div>
+      <div class="tiles" id="fi-tiles"></div>
     </div>
-    <div class="card"><div class="card-h">FICC 노트 기록</div><table id="fi-table" class="wl"></table></div>
+    <div class="card"><div class="card-h">오늘 고객에게 할 말</div><div id="fi-clients"></div></div>
+    <div class="grid two fi-even">
+      <div class="card"><div class="card-h">만기별 금리, 지금과 한 달 전</div><div id="fi-curve" class="chart"></div>
+        <p class="hint">오른쪽으로 갈수록 만기가 깁니다. 선이 가파를수록 장기 금리가 단기보다 높습니다.</p></div>
+      <div class="card"><div class="card-h"><div class="seg" id="fi-view"></div><div class="seg" id="fi-range"></div></div><div id="fi-trend" class="chart"></div>
+        <p class="hint" id="fi-hint"></p></div>
+    </div>
+    <details class="card" id="fi-qa" style="display:none"><summary class="card-h">면접 질문 <span id="fi-q" class="fi-q"></span></summary><div id="fi-a" class="note"></div></details>
+    <details class="card"><summary class="card-h">세부 수치와 일정</summary><div id="fi-detail" class="tgnote"></div></details>
+    <details class="card"><summary class="card-h">지난 노트</summary><table id="fi-table" class="wl"></table></details>
   </section>
 </main>
 
 <div id="drawer" class="drawer hidden"><div class="drawer-in"><button id="drawer-x">✕</button><div id="drawer-body"></div></div></div>
 
+<script src="static/short.js"></script>
 <script src="static/ficc.js"></script>
 <script src="static/app.js"></script>
 </body>

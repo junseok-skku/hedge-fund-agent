@@ -97,6 +97,12 @@ def kr_brief():
     return S.kr_brief()
 
 
+@app.get("/api/kr/short")
+def kr_short():
+    from . import short
+    return short.snapshot()
+
+
 @app.get("/api/news/kr")
 def news_kr(hours: int = 24):
     return S.kr_news(hours)

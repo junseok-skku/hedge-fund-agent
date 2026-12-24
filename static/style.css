@@ -99,4 +99,15 @@ html.owner .pubonly { display: none !important; }
 .lg { display: flex; gap: 14px; height: 24px; align-items: center; color: var(--mute); font-size: 11px; }
 .lg i, .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
 .seg { flex-wrap: wrap; } .seg button { white-space: nowrap; }
+
+/* Short 탭 */
+.sh-quad { height: 420px; } .sh-quad circle { cursor: pointer; } .chart .qlab text { fill: var(--text); pointer-events: none; }
+.sh-mini { height: 150px; } .sh-l { color: var(--mute); font-size: 11px; margin-top: 8px; }
+#sh-name { margin-left: auto; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: 12px var(--mono); max-width: 60vw; }
+#sh-table td.label { min-width: 320px; }
+@media (max-width: 700px) { .sh-quad { height: 340px; } .sh-mini { height: 130px; } #sh-table td.label { min-width: 240px; } }
 .tgnote { white-space: pre-wrap; font-size: 13.5px; line-height: 1.65; } .tgnote a { color: var(--accent); }
+.fi-hero h1 { font-size: 24px; line-height: 1.35; margin: 4px 0 8px; word-break: keep-all; } .fi-hero p { font-size: 15px; margin: 4px 0; } .fi-hero .tiles { margin: 14px 0 0; } .fi-hero .tile { background: var(--panel2); } .fi-hero .tile .c { font-size: 13px; }
+#fi-clients, .fi-cs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; } .fi-c { background: var(--panel2); border-radius: 10px; padding: 10px 14px; } .fi-c b { color: var(--accent); font-size: 13px; } .fi-c p { font-size: 15px; line-height: 1.5; margin: 4px 0 0; word-break: keep-all; }
+.grid.fi-even { grid-template-columns: 1fr 1fr; } @media (max-width: 1100px) { .grid.fi-even { grid-template-columns: 1fr; } }
+#tab-ficc summary { cursor: pointer; margin: 0; } #tab-ficc details[open] summary { margin-bottom: 10px; } .fi-q { color: var(--text); font-size: 14px; text-transform: none; letter-spacing: 0; }

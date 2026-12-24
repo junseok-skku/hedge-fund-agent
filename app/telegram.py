@@ -175,6 +175,30 @@ def send(text_html: str, silent: bool = False, channels_only: bool = False) -> b
     return ok_all
 
 
+def send_photo(png: bytes, caption_html: str, silent: bool = False) -> bool:
+    """사진 + 설명. 설명이 한도(1,024자)를 넘거나 사진이 실패하면 글은 따로 보낸다."""
+    if not _token() or not targets():
+        return send(caption_html, silent=silent)
+    fits = len(html.unescape(re.sub(r"<[^>]+>", "", caption_html))) <= 1000
+    ok_all = True
+    for target in targets():
+        data = {"chat_id": target, "disable_notification": "true" if silent else "false"}
+        if fits:
+            data.update(caption=caption_html, parse_mode="HTML")
+        r = requests.post(f"{_api()}/sendPhoto", timeout=60, data=data, files={"photo": ("ficc.png", png, "image/png")})
+        if not r.ok:
+            log.warning("photo failed (%s) → text only", r.text[:200])
+        if not (r.ok and fits):
+            t = requests.post(f"{_api()}/sendMessage", timeout=20, data={"chat_id": target, "text": caption_html, "parse_mode": "HTML",
+                                                                          "disable_web_page_preview": "true", "disable_notification": "true" if r.ok else data["disable_notification"]})
+            if not t.ok:
+                print(f"[telegram] {target} 발송 실패: {t.text[:200]}")
+                ok_all = False
+                continue
+        print(f"[telegram] sent → {target}")
+    return ok_all
+
+
 def pages_url() -> str:
     url = os.getenv("PAGES_URL", "").strip()
     if not url and os.getenv("GITHUB_REPOSITORY"):

@@ -21,6 +21,12 @@
 - **Short** 탭: 한국 공매도 거래·잔고 추세와 종목별 해석. 매일 08:00 세션 때 계산해 `archive/short/` 에 저장하고, 30분 갱신은 저장본을 씀 (거래소 조회 한도 보호).
 - 워크플로: `.github/workflows/session.yml`, `alerts.yml`. 로컬 테스트: `python -m app.jobs session preopen --no-wait --no-send`, `python -m app.jobs alerts --dry`.
 
+## 펀드 딥다이브 채널 (주식 채널과 별도)
+- 화·목 19:00 펀드 상품 하나(LP 세일즈 관점: 구조·보수·규제·논란·딜 방식), 토 10:00 복습 퀴즈. 라인업 `funds/plan.json`, 원고 `funds/NN-slug.txt`(직접 조사한 글만), 코드 `app/funds.py`.
+- 채널에는 [공식]/[보도]/[계산]/[해석] 표시만 나가고, 출처 링크 목록은 본인에게만 따로 발송.
+- 1~12주는 유명한 상품 24개로 입문(화 헤지펀드, 목 PEF·사모시장), 이후 최신 뉴스 중심으로 전환 예정.
+- 채널은 `funds.yml` 의 `FUND_CHANNEL_ID`, 끄려면 `funds/state.json` 의 `enabled` 를 `false` 로.
+
 ## 스크리너 (HF 스타일)
 US 대형주 ~120 / KR KOSPI200+KOSDAQ150 에서 Quality-Value · Momentum(12-1) · Trend Template · Pullback · Short Squeeze(US) · Street Revision(US) · Foreign Accumulation(KR) · Short Covering(KR).
 데이터: US 펀더멘털 = Yahoo Finance(yfinance), KR PER/PBR/EPS/BPS·외국인 순매수·공매도 잔고 = KRX(pykrx). 상세 재무(매출·영업이익 성장)는 DART OpenAPI(무료 키)로 확장 가능.

@@ -10,6 +10,7 @@
     창 시작 직후 실행되면 정각까지 기다렸다 발송, 늦게 깨어나면 즉시 발송
     한 번의 tick 에서는 하나만 실행 (발송 시각이 이른 것 우선)
 - 알림: 월 07:00 ~ 토 07:00 → alerts.yml (중복 방지는 alerts 쪽 상태 파일이 담당)
+- 펀드 딥다이브: funds/state.json 의 enabled 가 true 일 때만 화·목 19:00~22:00, 토 10:00~13:00 → funds.yml
 - 대시보드: 한국장 08:45~16:15, 미국장 22:15~06:45 에 마지막 실행 후 25분 이상 지났으면 → dashboard.yml
 표준 라이브러리만 사용 (pip 설치 없이 몇 초 만에 끝남).
 """
@@ -77,6 +78,20 @@ def session_status(date: str, sub: str = "") -> dict:
         return {}
 
 
+def fund_due(now: dt.datetime, state: dict) -> str | None:
+    """지금 보낼 펀드 채널 글: deep(화·목) / recap(토) / None."""
+    if not state.get("enabled"):
+        return None
+    t, wd, today = now.time(), now.weekday(), now.strftime("%Y-%m-%d")
+    if today < state.get("start", ""):  # 첫 발송일 전
+        return None
+    if wd in (1, 3) and in_window(t, dt.time(19, 0), dt.time(22, 0)):
+        return None if today in state["sent"].values() or state.get("notified") == today else "deep"
+    if wd == 5 and in_window(t, dt.time(10, 0), dt.time(13, 0)):
+        return None if today in state["recaps"].values() else "recap"
+    return None
+
+
 def in_window(t: dt.time, a: dt.time, b: dt.time) -> bool:
     return a <= t <= b if a <= b else (t >= a or t <= b)
 
@@ -118,6 +133,14 @@ def main() -> int:
     us_hours = (wd < 5 and t >= dt.time(22, 15)) or (1 <= wd <= 5 and t <= dt.time(6, 45))
     if (kr_hours or us_hours) and last_run_age_min("dashboard.yml") >= 25 and not active_runs("dashboard.yml"):
         dispatch("dashboard.yml")
+
+    # 4) 펀드 딥다이브 (별도 채널)
+    try:
+        fund = fund_due(now, json.loads((ROOT / "funds" / "state.json").read_text(encoding="utf-8")))
+        if fund and not active_runs("funds.yml"):
+            dispatch("funds.yml", {"kind": fund, "send": "true"})
+    except Exception as e:  # noqa: BLE001  (펀드 쪽 문제로 다른 발송이 멈추지 않게)
+        print(f"[tick] funds 확인 실패: {e}")
     return 0
 
 

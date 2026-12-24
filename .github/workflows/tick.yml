@@ -24,6 +24,7 @@ jobs:
         with:
           sparse-checkout: |
             archive
+            funds
             scripts
       - name: Decide & dispatch
         env:

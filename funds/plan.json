@@ -3,12 +3,14 @@
  {"no": 2, "slug": "citadel", "name": "Citadel", "theme": "멀티매니저"},
  {"no": 3, "slug": "elliott", "name": "Elliott", "theme": "행동주의·이벤트"},
  {"no": 4, "slug": "palliser", "name": "Palliser Capital", "theme": "행동주의·이벤트"},
- {"no": 5, "slug": "marshall-wace", "name": "Marshall Wace", "theme": "주식 롱숏"},
- {"no": 6, "slug": "coatue", "name": "Coatue", "theme": "주식 롱숏"},
- {"no": 7, "slug": "de-shaw", "name": "D.E. Shaw", "theme": "퀀트"},
- {"no": 8, "slug": "aqr", "name": "AQR", "theme": "퀀트"},
- {"no": 9, "slug": "bridgewater", "name": "Bridgewater", "theme": "글로벌 매크로"},
- {"no": 10, "slug": "brevan-howard", "name": "Brevan Howard", "theme": "글로벌 매크로"},
- {"no": 11, "slug": "dymon-asia", "name": "Dymon Asia", "theme": "아시아·한국"},
- {"no": 12, "slug": "timefolio", "name": "타임폴리오", "theme": "아시아·한국"}
+ {"no": 5, "slug": "mbk", "name": "MBK Partners", "theme": "PEF"},
+ {"no": 6, "slug": "kkr", "name": "KKR", "theme": "PEF"},
+ {"no": 7, "slug": "marshall-wace", "name": "Marshall Wace", "theme": "주식 롱숏"},
+ {"no": 8, "slug": "coatue", "name": "Coatue", "theme": "주식 롱숏"},
+ {"no": 9, "slug": "de-shaw", "name": "D.E. Shaw", "theme": "퀀트"},
+ {"no": 10, "slug": "aqr", "name": "AQR", "theme": "퀀트"},
+ {"no": 11, "slug": "bridgewater", "name": "Bridgewater", "theme": "글로벌 매크로"},
+ {"no": 12, "slug": "brevan-howard", "name": "Brevan Howard", "theme": "글로벌 매크로"},
+ {"no": 13, "slug": "dymon-asia", "name": "Dymon Asia", "theme": "아시아·한국"},
+ {"no": 14, "slug": "timefolio", "name": "타임폴리오", "theme": "아시아·한국"}
 ]

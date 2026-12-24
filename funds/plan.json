@@ -1,16 +1,14 @@
 [
- {"no": 1, "slug": "millennium", "name": "Millennium", "theme": "멀티매니저"},
- {"no": 2, "slug": "citadel", "name": "Citadel", "theme": "멀티매니저"},
- {"no": 3, "slug": "elliott", "name": "Elliott", "theme": "행동주의·이벤트"},
- {"no": 4, "slug": "palliser", "name": "Palliser Capital", "theme": "행동주의·이벤트"},
- {"no": 5, "slug": "mbk", "name": "MBK Partners", "theme": "PEF"},
- {"no": 6, "slug": "kkr", "name": "KKR", "theme": "PEF"},
- {"no": 7, "slug": "marshall-wace", "name": "Marshall Wace", "theme": "주식 롱숏"},
- {"no": 8, "slug": "coatue", "name": "Coatue", "theme": "주식 롱숏"},
- {"no": 9, "slug": "de-shaw", "name": "D.E. Shaw", "theme": "퀀트"},
- {"no": 10, "slug": "aqr", "name": "AQR", "theme": "퀀트"},
- {"no": 11, "slug": "bridgewater", "name": "Bridgewater", "theme": "글로벌 매크로"},
- {"no": 12, "slug": "brevan-howard", "name": "Brevan Howard", "theme": "글로벌 매크로"},
- {"no": 13, "slug": "dymon-asia", "name": "Dymon Asia", "theme": "아시아·한국"},
- {"no": 14, "slug": "timefolio", "name": "타임폴리오", "theme": "아시아·한국"}
+ {"no": 1, "slug": "bcred", "name": "Blackstone BCRED", "theme": "사모대출·크레딧"},
+ {"no": 2, "slug": "carlyle-clo", "name": "한국투자칼라일 CLO", "theme": "사모대출·크레딧"},
+ {"no": 3, "slug": "bxpe", "name": "Blackstone BXPE", "theme": "에버그린 PE"},
+ {"no": 4, "slug": "partners-group-gv", "name": "Partners Group Global Value", "theme": "에버그린 PE"},
+ {"no": 5, "slug": "mbk-6", "name": "MBK Partners 6호", "theme": "바이아웃"},
+ {"no": 6, "slug": "kkr-na14", "name": "KKR North America XIV", "theme": "바이아웃"},
+ {"no": 7, "slug": "millennium", "name": "Millennium 플래그십", "theme": "멀티매니저"},
+ {"no": 8, "slug": "citadel-wellington", "name": "Citadel Wellington", "theme": "멀티매니저"},
+ {"no": 9, "slug": "all-weather", "name": "Bridgewater All Weather", "theme": "시스템 전략"},
+ {"no": 10, "slug": "aqr-delphi-plus", "name": "AQR Delphi Plus", "theme": "시스템 전략"},
+ {"no": 11, "slug": "elliott", "name": "Elliott 플래그십", "theme": "행동주의·세컨더리"},
+ {"no": 12, "slug": "ardian-asf9", "name": "Ardian Secondary Fund IX", "theme": "행동주의·세컨더리"}
 ]

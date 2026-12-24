@@ -21,8 +21,8 @@
 - 워크플로: `.github/workflows/session.yml`, `alerts.yml`. 로컬 테스트: `python -m app.jobs session preopen --no-wait --no-send`, `python -m app.jobs alerts --dry`.
 
 ## 펀드 딥다이브 채널 (주식 채널과 별도)
-- 화·목 19:00 펀드 한 곳, 토 10:00 복습 퀴즈. 라인업 `funds/plan.json`, 원고 `funds/NN-slug.txt`(직접 조사한 글만), 코드 `app/funds.py`.
-- 채널에는 [공식]/[보도]/[해석] 표시만 나가고, 출처 링크 목록은 본인에게만 따로 발송.
+- 화·목 19:00 펀드 상품 하나(LP 세일즈 관점: 구조·보수·규제·논란·딜 방식), 토 10:00 복습 퀴즈. 라인업 `funds/plan.json`, 원고 `funds/NN-slug.txt`(직접 조사한 글만), 코드 `app/funds.py`.
+- 채널에는 [공식]/[보도]/[계산]/[해석] 표시만 나가고, 출처 링크 목록은 본인에게만 따로 발송.
 - 켜기: Secret `FUND_CHANNEL_ID` 등록 → Actions → Fund deep dive → `test` + send → `funds/state.json` 의 `enabled` 를 `true` 로.
 
 ## 스크리너 (HF 스타일)

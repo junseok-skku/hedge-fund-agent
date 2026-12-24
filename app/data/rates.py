@@ -117,12 +117,14 @@ def kofia_close(date: str) -> dict[str, dict]:
     body = ('<?xml version="1.0" encoding="utf-8"?><message><proframeHeader><pfmAppName>BIS-KOFIABOND</pfmAppName>'
             '<pfmSvcName>BISLastAskPrcROPSrchSO</pfmSvcName><pfmFnName>listDay</pfmFnName></proframeHeader><systemHeader></systemHeader>'
             f'<BISComDspDatDTO><val1>{date.replace("-", "")}</val1></BISComDspDatDTO></message>')
-    try:
-        t = requests.post("https://www.kofiabond.or.kr/proframeWeb/XMLSERVICES/", data=body, timeout=25,
-                          headers={**UA, "Content-Type": "text/xml"}).text
-    except Exception as e:  # noqa: BLE001
-        log.warning("bond close fetch failed: %s", e)
-        return {}
+    t = ""
+    for _ in range(4):  # 해외 서버에서는 접속이 자주 끊겨 짧게 여러 번 시도
+        try:
+            t = requests.post("https://www.kofiabond.or.kr/proframeWeb/XMLSERVICES/", data=body, timeout=(8, 25),
+                              headers={**UA, "Content-Type": "text/xml"}).text
+            break
+        except requests.RequestException as e:
+            log.warning("bond close fetch failed: %s", type(e).__name__)
     out = {}
     for blk in t.split("<BISComDspDatDTO>")[1:]:
         v = {k: x.strip() for k, x in re.findall(r"<(val\d+)>([^<]*)</", blk)}

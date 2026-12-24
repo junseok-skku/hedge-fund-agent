@@ -9,7 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
-      matrix: {w: [morning, close]}
+      fail-fast: false
+      matrix: {w: [morning, kofia]}
     env:
       TZ: Asia/Seoul
       KRX_ID: ${{ secrets.KRX_ID }}
@@ -20,4 +21,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -q -r requirements.txt
-      - run: python -u -m app.ficc ${{ matrix.w }} --no-send; echo EXIT $?
+      - if: matrix.w == 'morning'
+        run: python -u -m app.ficc morning --no-send
+      - if: matrix.w == 'kofia'
+        run: |
+          python -u -c "from app.data import rates as R; print('KOFIA', [(d, len(R.kofia_close(d))) for d in ('2026-12-21','2026-12-22','2026-12-23')])"

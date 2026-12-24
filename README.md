@@ -20,6 +20,11 @@
 - 휴장일엔 Lunch/Close 생략. 각 세션 결과는 `archive/` 에 커밋되어 웹 **Archive** 탭에서 추세·적중률과 함께 볼 수 있음.
 - 워크플로: `.github/workflows/session.yml`, `alerts.yml`. 로컬 테스트: `python -m app.jobs session preopen --no-wait --no-send`, `python -m app.jobs alerts --dry`.
 
+## 펀드 딥다이브 채널 (주식 채널과 별도)
+- 화·목 19:00 펀드 한 곳, 토 10:00 복습 퀴즈. 라인업 `funds/plan.json`, 원고 `funds/NN-slug.txt`(직접 조사한 글만), 코드 `app/funds.py`.
+- 채널에는 [공식]/[보도]/[해석] 표시만 나가고, 출처 링크 목록은 본인에게만 따로 발송.
+- 켜기: Secret `FUND_CHANNEL_ID` 등록 → Actions → Fund deep dive → `test` + send → `funds/state.json` 의 `enabled` 를 `true` 로.
+
 ## 스크리너 (HF 스타일)
 US 대형주 ~120 / KR KOSPI200+KOSDAQ150 에서 Quality-Value · Momentum(12-1) · Trend Template · Pullback · Short Squeeze(US) · Street Revision(US) · Foreign Accumulation(KR) · Short Covering(KR).
 데이터: US 펀더멘털 = Yahoo Finance(yfinance), KR PER/PBR/EPS/BPS·외국인 순매수·공매도 잔고 = KRX(pykrx). 상세 재무(매출·영업이익 성장)는 DART OpenAPI(무료 키)로 확장 가능.

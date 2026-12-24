@@ -1,0 +1,57 @@
+name: Fund deep dive (화·목 19:00, 토 10:00 KST)
+
+# 펀드 딥다이브 전용 채널 발송. 주식 채널과 분리. 실행 시점은 tick.yml 이 판단 (funds/state.json 의 enabled 가 true 일 때만)
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "deep = 다음 편, recap = 주간 퀴즈, test = 채널 연결 확인"
+        type: choice
+        options: [deep, recap, test]
+        default: test
+      send:
+        description: "실제 발송 (끄면 로그로 미리보기)"
+        type: boolean
+        default: false
+      force:
+        description: "오늘·이번 주에 이미 보냈어도 실행"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write     # funds/state.json 커밋
+
+concurrency:
+  group: fund-deep-dive
+  cancel-in-progress: false
+
+jobs:
+  funds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Seoul
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TG_BOT_TKN }}
+      FUND_CHANNEL_ID: ${{ secrets.FUND_CHANNEL_ID }}
+      FUND_OWNER_ID: "930798173"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Send
+        run: python -m app.funds "${{ inputs.kind }}" ${{ inputs.send && '--send' || '' }} ${{ inputs.force && '--force' || '' }}
+      - name: Commit state
+        run: |
+          git config user.name "hf-agent-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add funds/state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "funds: $(date '+%Y-%m-%d %H:%M') KST"
+          for i in 1 2 3; do
+            if git push; then exit 0; fi
+            git fetch -q origin main && git rebase -q origin/main
+            sleep 5
+          done
+          echo "::error::state push failed"; exit 1

@@ -99,3 +99,4 @@ html.owner .pubonly { display: none !important; }
 .lg { display: flex; gap: 14px; height: 24px; align-items: center; color: var(--mute); font-size: 11px; }
 .lg i, .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
 .seg { flex-wrap: wrap; } .seg button { white-space: nowrap; }
+.tgnote { white-space: pre-wrap; font-size: 13.5px; line-height: 1.65; } .tgnote a { color: var(--accent); }

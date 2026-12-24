@@ -543,7 +543,7 @@ const loaded = {};
 function show(tab) {
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("active", s.id === `tab-${tab}`));
-  if (!loaded[tab]) { loaded[tab] = true; ({ overnight: loadOvernight, us: () => loadUS(), kr: loadKR, color: loadColor, archive: loadArchive, screener: loadScreener })[tab](); }
+  if (!loaded[tab]) { loaded[tab] = true; ({ overnight: loadOvernight, us: () => loadUS(), kr: loadKR, color: loadColor, archive: loadArchive, screener: loadScreener, ficc: () => loadFicc() })[tab](); }
   history.replaceState(null, "", `#${tab}`);
 }
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
@@ -561,6 +561,6 @@ api("/api/status").then((s) => {
   if (s.static) { $("#status").innerHTML = `📸 Snapshot ${esc(s.generated)}`; return; }
   $("#status").innerHTML = `LLM ${s.llm ? "✅ " + s.llm_provider + " " + (s.llm_model || "") : "❌ (rule-based)"} · KRX 로그인 ${s.krx_login ? "✅" : "❌"} · KRX OpenAPI ${s.krx_openapi ? "✅" : "❌"}`;
 });
-const TABS = ["color", "archive", "screener", "overnight", "us", "kr"];
+const TABS = ["color", "archive", "screener", "overnight", "us", "kr", "ficc"];
 const initTab = (location.hash || "").slice(1);
 show(TABS.includes(initTab) ? initTab : "color");

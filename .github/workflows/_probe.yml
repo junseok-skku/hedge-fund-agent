@@ -8,13 +8,16 @@ jobs:
   p:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy:
+      matrix: {w: [morning, close]}
     env:
       TZ: Asia/Seoul
       KRX_ID: ${{ secrets.KRX_ID }}
       KRX_PW: ${{ secrets.KRX_PW }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -q -r requirements.txt
-      - run: python scripts/_probe.py
+      - run: python -u scripts/_probe.py ${{ matrix.w }}

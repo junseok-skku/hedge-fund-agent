@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import json
 import logging
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 import requests
 
@@ -32,6 +34,19 @@ DESK_SYSTEM = """당신은 글로벌 투자은행(GS/MS/JPM/BofA급) 서울/홍�
 - 단순 '뉴스 X → 주가 상승' 서술 금지. 항상 '가격 움직임 → 플로우 해석 → 고객 포지셔닝/오늘 예상 주문' 순서로 연결한다.
 - 문체: 한국어, 데스크 메신저/모닝노트 톤. 간결한 bullet. 영어 업계 용어(short covering, real money, beta, gamma, MOC 등)는 그대로 사용 가능.
 - 투자 권유가 아닌 시장 코멘터리임."""
+
+_system: ContextVar[str] = ContextVar("desk_system", default=DESK_SYSTEM)
+
+
+@contextmanager
+def use_system(prompt: str):
+    """이 블록 안의 call_llm 은 다른 데스크 역할(예: FICC)의 시스템 프롬프트를 쓴다."""
+    tok = _system.set(prompt)
+    try:
+        yield
+    finally:
+        _system.reset(tok)
+
 
 OVERNIGHT_TASK = """아래 데이터로 '오버나이트 모닝 노트'를 작성하라. 마크다운, 다음 섹션 순서를 지켜라:
 
@@ -70,7 +85,7 @@ def _call_claude(task: str, payload: dict) -> str | None:
     kwargs = dict(
         model=LLM_MODEL,
         max_tokens=16000,
-        system=DESK_SYSTEM,
+        system=_system.get(),
         output_config={"effort": LLM_EFFORT},
         messages=[{"role": "user", "content": task + json.dumps(payload, ensure_ascii=False, default=str)}],
     )
@@ -92,7 +107,7 @@ def _call_ollama(task: str, payload: dict) -> str | None:
             "keep_alive": "30m",  # 모델을 메모리에 유지 → 연속 호출 빠르게
             "options": {"temperature": OLLAMA_TEMPERATURE, "num_ctx": OLLAMA_NUM_CTX},
             "messages": [
-                {"role": "system", "content": DESK_SYSTEM},
+                {"role": "system", "content": _system.get()},
                 {"role": "user", "content": task + json.dumps(payload, ensure_ascii=False, default=str)},
             ],
         },
@@ -211,7 +226,7 @@ def _call_openai_compat(base: str, key: str, model: str, task: str, payload: dic
         "model": model,
         "temperature": 0.4,
         "messages": [
-            {"role": "system", "content": DESK_SYSTEM},
+            {"role": "system", "content": _system.get()},
             {"role": "user", "content": task + json.dumps(payload, ensure_ascii=False, default=str)},
         ],
     }

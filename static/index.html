@@ -16,6 +16,7 @@
     <button data-tab="overnight">④ Overnight</button>
     <button data-tab="us">⑤ US</button>
     <button data-tab="kr">⑥ Korea</button>
+    <button data-tab="ficc">⑦ FICC</button>
   </nav>
   <div class="right">
     <span id="status"></span>
@@ -140,10 +141,28 @@
     </div>
     <div id="sc-body" class="sc-grid"></div>
   </section>
+
+  <!-- FICC: 금리·환율·크레딧 데스크 노트 (에쿼티와 별도 발송) -->
+  <section id="tab-ficc" class="tab">
+    <div class="tiles" id="fi-tiles"></div>
+    <div class="grid two">
+      <div class="card">
+        <div class="card-h"><span id="fi-date">FICC Desk Note</span><div class="seg" id="fi-sess"></div></div>
+        <div id="fi-note" class="tgnote loading">불러오는 중…</div>
+      </div>
+      <div>
+        <div class="card"><div class="card-h">수익률곡선 — 지금 vs 한 달 전</div><div id="fi-curve" class="chart"></div></div>
+        <div class="card"><div class="card-h">추이 <div class="seg" id="fi-view"></div><div class="seg" id="fi-range"></div></div><div id="fi-trend" class="chart"></div>
+          <p class="hint">국고채는 당일 최종호가, 미 국채는 전일 뉴욕 마감 기준. 외국인 선물은 계약 수 누적 순매수입니다.</p></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-h">FICC 노트 기록</div><table id="fi-table" class="wl"></table></div>
+  </section>
 </main>
 
 <div id="drawer" class="drawer hidden"><div class="drawer-in"><button id="drawer-x">✕</button><div id="drawer-body"></div></div></div>
 
+<script src="static/ficc.js"></script>
 <script src="static/app.js"></script>
 </body>
 </html>

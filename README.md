@@ -18,6 +18,7 @@
   2023-01 ~ 2026-12 일봉 검증(`python scripts/backtest_open.py`): 시가 방향 65% → 77%, 종가 방향 60% → 69%. 방향 콜을 낸 날만 보면 시가 86%, 종가 76%.
 - 일별 KOSPI 시가·종가와 외국인·기관·개인 순매수 확정치는 `archive/daily.json` 에 매일 아침 갱신 (대시보드 추세·적중률의 기준).
 - 휴장일엔 Lunch/Close 생략. 각 세션 결과는 `archive/` 에 커밋되어 웹 **Archive** 탭에서 추세·적중률과 함께 볼 수 있음.
+- **Short** 탭: 한국 공매도 거래·잔고 추세와 종목별 해석. 매일 08:00 세션 때 계산해 `archive/short/` 에 저장하고, 30분 갱신은 저장본을 씀 (거래소 조회 한도 보호).
 - 워크플로: `.github/workflows/session.yml`, `alerts.yml`. 로컬 테스트: `python -m app.jobs session preopen --no-wait --no-send`, `python -m app.jobs alerts --dry`.
 
 ## 스크리너 (HF 스타일)

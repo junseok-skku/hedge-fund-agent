@@ -544,7 +544,7 @@ function show(tab) {
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("active", s.id === `tab-${tab}`));
   if (!loaded[tab]) { loaded[tab] = true; ({ overnight: loadOvernight, us: () => loadUS(), kr: loadKR, color: loadColor, archive: loadArchive, screener: loadScreener, short: loadShort, ficc: () => loadFicc() })[tab](); }
-  history.replaceState(null, "", `#${tab}`);
+  if (location.hash.slice(1).split("/")[0] !== tab) history.replaceState(null, "", `#${tab}`); // #ficc/날짜/세션 링크는 유지
 }
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
 $("#drawer-x").onclick = () => $("#drawer").classList.add("hidden");
@@ -554,7 +554,7 @@ $("#refresh").onclick = async () => {
   await api("/api/refresh", { method: "POST" });
   Object.keys(loaded).forEach((k) => delete loaded[k]);
   ARCHIVE = null;
-  show((location.hash || "#color").slice(1));
+  show((location.hash || "#color").slice(1).split("/")[0]);
 };
 if (STATIC) { $("#refresh").style.display = "none"; $("#us-form").style.display = "none"; }
 api("/api/status").then((s) => {
@@ -562,5 +562,5 @@ api("/api/status").then((s) => {
   $("#status").innerHTML = `LLM ${s.llm ? "✅ " + s.llm_provider + " " + (s.llm_model || "") : "❌ (rule-based)"} · KRX 로그인 ${s.krx_login ? "✅" : "❌"} · KRX OpenAPI ${s.krx_openapi ? "✅" : "❌"}`;
 });
 const TABS = ["color", "archive", "screener", "overnight", "us", "kr", "short", "ficc"];
-const initTab = (location.hash || "").slice(1);
+const initTab = (location.hash || "").slice(1).split("/")[0];
 show(TABS.includes(initTab) ? initTab : "color");

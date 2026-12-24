@@ -35,7 +35,7 @@ function ficcLines(el, xs, series, { fmt = (v) => num(v), zero = false, dots = f
 }
 
 const ficcChg = (t) => `<span class="${cls(t.dir)}">${t.dir > 0 ? "▲ " : t.dir < 0 ? "▼ " : ""}${esc(t.chg)}</span>`;
-const ficcClients = (e) => Object.entries(e.clients || {}).map(([n, t]) => `<div class="fi-c"><b>${esc(n)}</b><p>“${esc(t)}”</p></div>`).join("");
+const ficcClients = (e) => Object.entries(e.clients || {}).map(([n, t]) => `<div class="fi-c"><b>${esc(n)}</b><p>“${esc(t)}”</p>${e.reasons?.[n] ? `<small>근거: ${esc(e.reasons[n])}</small>` : ""}</div>`).join("");
 
 async function openFicc(date, session) {
   $("#drawer").classList.remove("hidden");
@@ -52,6 +52,9 @@ async function loadFicc() {
   const recent = idx.slice().reverse();
 
   const last = Object.fromEntries(Object.keys(FICC_SESS).map((s) => [s, recent.find((r) => r.session === s)]).filter(([, r]) => r));
+  // 텔레그램 링크(#ficc/날짜/세션)로 들어오면 그 노트를 연다. 발송 직후라 아직 없으면 최신 노트
+  const [, hd, hs] = location.hash.slice(1).split("/"), want = recent.find((r) => r.date === hd && r.session === hs);
+  if (want) last[hs] = want;
   const showNote = async (s) => {
     document.querySelectorAll("#fi-sess button").forEach((b) => b.classList.toggle("on", b.dataset.s === s));
     try {
@@ -68,7 +71,7 @@ async function loadFicc() {
   };
   $("#fi-sess").innerHTML = Object.keys(last).map((s) => `<button data-s="${s}">${FICC_SESS[s]}</button>`).join("");
   $("#fi-sess").onclick = (e) => { if (e.target.dataset.s) showNote(e.target.dataset.s); };
-  if (recent.length) showNote(recent[0].session); else $("#fi-call").textContent = "첫 노트가 나오면 여기에 표시됩니다.";
+  if (recent.length) showNote((want || recent[0]).session); else $("#fi-call").textContent = "첫 노트가 나오면 여기에 표시됩니다.";
 
   // 커브: 최근 vs 약 한 달 전(20거래일)
   const curve = (k, ts, back) => { const v = rows.filter((r) => r[k]?.["10"] != null); const r = v[Math.max(0, v.length - 1 - back)]; return ts.map((t) => r?.[k]?.[t] ?? null); };
@@ -98,6 +101,7 @@ async function loadFicc() {
   $("#fi-view").onclick = (e) => { if (e.target.dataset.v) { st.v = e.target.dataset.v; drawTrend(); } };
   $("#fi-range").onclick = (e) => { if (e.target.dataset.n) { st.n = +e.target.dataset.n; drawTrend(); } };
   drawCurve(); drawTrend();
+  if (hd && !want) $("#fi-date").insertAdjacentHTML("afterend", '<span class="mute" id="fi-wait">방금 나온 노트는 몇 분 뒤 올라옵니다</span>');
 
   $("#fi-table").innerHTML = "<tr><th>Date</th><th>Session</th><th>Call</th></tr>" + (recent.slice(0, 80).map((r) => `<tr data-d="${r.date}" data-s="${r.session}">
     <td>${r.date.slice(5)}</td><td>${FICC_SESS[r.session].slice(6)}</td><td class="label"><b>${esc(r.call)}</b><div class="ev">${(r.takeaways || []).map(esc).join(" · ")}</div></td></tr>`).join("") || '<tr><td colspan="3" class="mute">아직 기록 없음</td></tr>');

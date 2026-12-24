@@ -32,7 +32,7 @@ jobs:
     env:
       TZ: Asia/Seoul
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TG_BOT_TKN }}
-      FUND_CHANNEL_ID: ${{ secrets.FUND_CHANNEL_ID }}
+      FUND_CHANNEL_ID: ${{ secrets.FUND_CHANNEL_ID || '-1005998567121' }}  # Fund dive 채널
       FUND_OWNER_ID: "930798173"
     steps:
       - uses: actions/checkout@v4

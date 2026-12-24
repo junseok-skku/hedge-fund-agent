@@ -1,0 +1,39 @@
+{
+ "session": "preopen",
+ "date": "2026-12-25",
+ "generated": "2026-12-25T08:04+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "미 증시 강세와 SOX·KOSPI 약세 출발 신호가 엇갈리는 장",
+ "takeaways": [
+  "S&P +0.7% vs SOX -0.9%, KOSPI -0.6% 예상으로 신호가 엇갈림",
+  "US는 AAPL +0.9%에 real money/HF 롱 유입 추정, 반도체는 베타 약세",
+  "전일 KR 외인 -3,987억·개인 -12,012억 매도를 기관 +15,564억이 받아냄"
+ ],
+ "view": "SOX(-0.9%) 약세와 EWY(-0.5%) 기반 -0.6% 출발 예상이 맞물리며 개장 초 반도체 중심으로 패시브 매물 및 차익실현 출회 가능성을 주시합니다. 다만 전일 삼성전자·SK하이닉스에서 외국인 숏커버링과 기관(금융투자·사모 등)의 대규모 매수세가 유입된 만큼, 시가 갭다운 이후 기관의 저가 방어 플로우 유입 여부를 확인할 필요가 있습니다.",
+ "engine": "gemini:gemini-4-helium",
+ "metrics": {
+  "regime": "RISK-ON",
+  "spx": 0.7114001711992834,
+  "ndx": 0.49694047059978264,
+  "sox": -0.8952719817387544,
+  "vix": 14.819999694824219,
+  "us10y": 5.0279998779296875,
+  "us10y_bp": 0,
+  "usdkrw": 1332.97998046875,
+  "usdkrw_chg": -0.3096217739287255,
+  "kospi": 5246.43,
+  "kospi_chg": 0.4401325343383,
+  "kosdaq_chg": -0.44563071939274224,
+  "kospi_implied": -0.6237898291204802,
+  "implied_model": "fv10",
+  "ewy_pct": -0.5104397009401906,
+  "foreign_kospi_eok": -3987.33977181,
+  "inst_kospi_eok": 15564.40653173,
+  "retail_kospi_eok": -12012.17712387,
+  "foreign_date": "2026-12-24",
+  "es_fut": 0.708862460525439
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/25(금) 08:04\n━━━━━━━━━━━━\n🎯 <b>미 증시 강세와 SOX·KOSPI 약세 출발 신호가 엇갈리는 장</b>  <i>[RISK-ON]</i>\n\n<b>📌 Key Takeaways</b>\n1. S&amp;P +0.7% vs SOX -0.9%, KOSPI -0.6% 예상으로 신호가 엇갈림\n2. US는 AAPL +0.9%에 real money/HF 롱 유입 추정, 반도체는 베타 약세\n3. 전일 KR 외인 -3,987억·개인 -12,012억 매도를 기관 +15,564억이 받아냄\n\n💬 <i>SOX(-0.9%) 약세와 EWY(-0.5%) 기반 -0.6% 출발 예상이 맞물리며 개장 초 반도체 중심으로 패시브 매물 및 차익실현 출회 가능성을 주시합니다. 다만 전일 삼성전자·SK하이닉스에서 외국인 숏커버링과 기관(금융투자·사모 등)의 대규모 매수세가 유입된 만큼, 시가 갭다운 이후 기관의 저가 방어 플로우 유입 여부를 확인할 필요가 있습니다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P +0.7% · NDX +0.5% · SOX -0.9% · VIX 14.8\n10Y 5.03% (+0bp) · USDKRW 1,333 (-0.31%)\n\n<b>🔄 US Flow Color</b> <i>(tape-implied)</i>\n• <b>Real money/HF long 유입 (추정)</b>: AAPL +0.9%\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Momentum (12-1): Amgen Inc., Gilead Sciences, Inc.\n• US · Trend Template (Breakout): Automatic Data Processing, Inc.\n• US · Short Squeeze Setup: Coinbase Global, Inc., Starbucks Corporation\n• US · Street Revision: Walmart Inc., Gilead Sciences, Inc., Palo Alto Networks, Inc.\n• KR · Momentum (12-1): 한진칼\n• KR · Foreign Accumulation: LG씨엔에스, 한올바이오파마\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-helium</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-25 08:04\n\n**미 증시 강세와 SOX·KOSPI 약세 출발 신호가 엇갈리는 장** [RISK-ON]\n\n### Key Takeaways\n1. S&P +0.7% vs SOX -0.9%, KOSPI -0.6% 예상으로 신호가 엇갈림\n2. US는 AAPL +0.9%에 real money/HF 롱 유입 추정, 반도체는 베타 약세\n3. 전일 KR 외인 -3,987억·개인 -12,012억 매도를 기관 +15,564억이 받아냄\n\n> SOX(-0.9%) 약세와 EWY(-0.5%) 기반 -0.6% 출발 예상이 맞물리며 개장 초 반도체 중심으로 패시브 매물 및 차익실현 출회 가능성을 주시합니다. 다만 전일 삼성전자·SK하이닉스에서 외국인 숏커버링과 기관(금융투자·사모 등)의 대규모 매수세가 유입된 만큼, 시가 갭다운 이후 기관의 저가 방어 플로우 유입 여부를 확인할 필요가 있습니다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P +0.7% · NDX +0.5% · SOX -0.9% · VIX 14.8\n10Y 5.03% (+0bp) · USDKRW 1,333 (-0.31%)\n\n**🔄 US Flow Color** _(tape-implied)_\n- **Real money/HF long 유입 (추정)**: AAPL +0.9%\n\n**🧪 스크리너 신규 진입**\n- US · Momentum (12-1): Amgen Inc., Gilead Sciences, Inc.\n- US · Trend Template (Breakout): Automatic Data Processing, Inc.\n- US · Short Squeeze Setup: Coinbase Global, Inc., Starbucks Corporation\n- US · Street Revision: Walmart Inc., Gilead Sciences, Inc., Palo Alto Networks, Inc.\n- KR · Momentum (12-1): 한진칼\n- KR · Foreign Accumulation: LG씨엔에스, 한올바이오파마",
+ "kr_open": false
+}

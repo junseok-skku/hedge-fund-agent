@@ -27,6 +27,7 @@ jobs:
       KRX_ID: ${{ secrets.KRX_ID }}
       KRX_PW: ${{ secrets.KRX_PW }}
       KRX_OPENAPI_KEY: ${{ secrets.KRX_OPENAPI_KEY || secrets.KRX_OPENAPI }}
+      SHORT_SAVED_ONLY: "1"  # Short 탭은 세션 때 계산해 커밋한 저장본 사용
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -74,6 +74,7 @@ def main() -> int:
     from . import archive as A
     paths += ["/api/archive", "/api/daily"] + (["/api/screens"] if A.latest_screens() else [])
     paths += [f"/api/archive/{r['date']}/{r['session']}" for r in A.index()]
+    paths.append("/api/kr/short")  # 조회가 가장 많아 맨 뒤에 (막히더라도 다른 탭은 이미 수집됨)
 
     ok = 0
     for p in paths:
@@ -93,7 +94,7 @@ def main() -> int:
     html = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
     html = html.replace("<head>", "<head>\n<script>window.STATIC_MODE = true;</script>", 1)
     v = dt.datetime.now(KST).strftime("%Y%m%d%H%M")  # 브라우저 캐시 무효화: 배포마다 새 버전으로 인식
-    html = html.replace('static/app.js"', f'static/app.js?v={v}"').replace('static/style.css"', f'static/style.css?v={v}"')
+    html = re.sub(r'(static/\w+\.(?:js|css))"', rf'\1?v={v}"', html)
     (OUT / "index.html").write_text(html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
     print(f"[export] {ok}/{len(paths)} endpoints → {OUT}")

@@ -99,3 +99,10 @@ html.owner .pubonly { display: none !important; }
 .lg { display: flex; gap: 14px; height: 24px; align-items: center; color: var(--mute); font-size: 11px; }
 .lg i, .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
 .seg { flex-wrap: wrap; } .seg button { white-space: nowrap; }
+
+/* Short 탭 */
+.sh-quad { height: 420px; } .sh-quad circle { cursor: pointer; } .chart .qlab text { fill: var(--text); pointer-events: none; }
+.sh-mini { height: 150px; } .sh-l { color: var(--mute); font-size: 11px; margin-top: 8px; }
+#sh-name { margin-left: auto; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: 12px var(--mono); max-width: 60vw; }
+#sh-table td.label { min-width: 320px; }
+@media (max-width: 700px) { .sh-quad { height: 340px; } .sh-mini { height: 130px; } #sh-table td.label { min-width: 240px; } }

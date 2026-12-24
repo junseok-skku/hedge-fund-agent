@@ -1,0 +1,104 @@
+asof: 2026-12-24
+=== part
+📘 <b>Product Deep Dive #3 · Renaissance Medallion</b>
+<i>헤지펀드 편 · 2026-12-24 기준</i>
+<i>[공식] 회사·당국 자료  [보도] 언론·분석 자료  [계산] 공시 숫자로 계산  [해석] 공부용 의견</i>
+
+<b>🌱 왜 유명한가</b>
+역사상 가장 성적이 좋은 펀드로 꼽힌다. 수학자 Jim Simons의 회사가 1988년에 시작했고, 1988~2018년 평균 수익률이 <b>보수 전 연 66%, 보수 후 연 39%</b> [보도]. 그런데 <b>외부인은 가입할 수 없다.</b>
+
+<b>🎯 한 문장으로</b>
+아주 작은 확률 우위를 짧은 거래로 수없이 반복하고, 레버리지로 키우는 직원 전용 퀀트 펀드.
+
+<b>🔤 먼저 알 단어 3개</b>
+• <b>퀀트</b>: 사람의 감이 아니라 데이터와 모델로 사고파는 방식
+• <b>capacity(운용 한도)</b>: 돈이 너무 많아지면 전략이 스스로 가격을 움직여 수익이 사라지는 지점
+• <b>성과 배분</b>: 이익 중 운용사가 가져가는 몫
+
+<b>📋 조건</b> [보도, 2026년 공시 정리]
+• 운용보수 4%, 성과보수 36~44%. 업계 상징인 2%와 20%의 두 배 수준
+• 가입 자격: 전·현직 직원과 가족. 1993년에 신규 외부 자금을 막고, 2005년에 남은 외부 투자자까지 내보냄
+• 크기: 자기자본은 $10~15B 정도로 묶고 이익은 돌려줌. 차입을 포함한 총자산은 약 $61B
+
+<b>🤝 어떻게 버나</b>
+• 맞히는 비율은 <b>약 50.75%</b>라는 전 공동 CEO의 말이 유명하다 [보도]
+• 동전 던지기보다 조금 나은 승률이라도 거래 횟수가 아주 많으면 결과가 평균에 가까워진다
+• 레버리지는 평균 약 12.5배, 최대 20배로 추정 [보도, 책 "The Man Who Solved the Market"]
+• 전략 자체는 비공개 [미공개]
+=== part
+📘 <b>Medallion ② 논란과 규제, 그리고 진짜 파는 상품</b>
+
+<b>🔥 논란 3가지</b>
+<b>1. 직원 펀드는 +76%, 고객 펀드는 큰 손실</b>
+2020년 Medallion은 +76%. 같은 해 외부 고객용 RIEF는 약 -23%, RIDA는 약 -34% (12월 25일까지) [보도]. "좋은 건 자기들만 갖는다"는 비판이 여기서 나왔다.
+회사와 투자자 쪽 설명은 다르다. RIEF는 6개월~1년 보유하는 느린 전략이고, Medallion은 훨씬 빠른 전략이라 <b>원래 다른 상품</b>이라는 것.
+
+<b>2. 세금 $7B</b>
+은행과 맺은 옵션 계약으로 단기 매매 이익을 세율이 낮은 장기 이익처럼 처리했다는 문제. 2014년 미 상원이 조사했고, 2021년 경영진 등이 최대 약 $7B를 내기로 합의 [보도]
+
+<b>3. 가격을 누가 매기나</b>
+2026년 공시에 따르면 Medallion 자산 중 외부 기관이 평가한 비율은 0%. 고객용 RIEF는 99%를 외부 은행이 평가 [보도]. 직원 돈이라 가능한 구조다.
+
+<b>📋 LP가 실제로 살 수 있는 상품: RIEF</b> [보도]
+• 2005년 출시한 주식 퀀트 펀드
+• 운용보수 0.2~1.5%, 성과보수 0~10%. Medallion보다 훨씬 쌈
+• 2025년 10월 한 달에 약 -14%, 11월 약 +13%
+• 올해 10월 말까지 +12.3%
+
+<b>⚖️ 규제에서 볼 것</b>
+• <b>내부자 전용 펀드</b>는 외부 LP가 없어 공개 정보가 적다. 미국 공시(Form ADV)로 총자산과 보수 정도만 보임
+• <b>이해상충</b>: 같은 회사가 직원 펀드와 고객 펀드를 함께 굴릴 때 좋은 거래를 어디에 먼저 배정하는지가 LP 실사의 단골 질문 [해석]
+=== part
+📘 <b>Medallion ③ LP 미팅과 면접</b>
+
+<b>🎤 LP가 "Medallion 같은 거 없나요?"라고 물으면</b> [해석]
+"Medallion은 살 수 없고, 살 수 있다면 오히려 의심해야 합니다. 그 수익률은 작은 규모에서만 나오기 때문입니다. 제가 보여드릴 수 있는 건 <b>규모가 커져도 유지되는</b> 퀀트 전략이고, 기대 수익도 그만큼 낮습니다."
+
+<b>🥊 LP의 반론과 답</b> [해석]
+
+<b>"왜 직원 펀드만 잘되나?"</b>
+빠른 전략은 큰돈을 받을 수 없고, 큰돈을 받는 전략은 느립니다. 중요한 건 두 펀드의 거래가 겹치는지, 배정 규칙이 문서로 있는지입니다. 그 자료를 받아 드리겠습니다.
+
+<b>"블랙박스라 믿을 수 없다"</b>
+모델 내용은 공개하지 않더라도 물어볼 수 있는 게 있습니다. 보유 기간, 레버리지, 최대 손실, 시장과의 상관관계, 누가 가격을 매기는지. 이 다섯 가지에 답하지 못하는 운용사는 권하지 않겠습니다.
+
+<b>"한 달에 -14%가 말이 되나?"</b>
+퀀트 펀드들이 비슷한 종목을 들고 있다가 동시에 줄이면 생깁니다. 그래서 단독 성적보다 <b>다른 퀀트 펀드와 얼마나 겹치는지</b>를 봐야 합니다.
+
+<b>🔁 비교</b> [해석]
+• <b>Medallion</b>: 빠르고 작고 비쌈. 외부 가입 불가
+• <b>RIEF</b>: 느리고 크고 쌈. 주식시장 영향도 받음
+• <b>멀티매니저</b>: 여러 팀으로 분산. 퀀트는 그중 한 부분
+
+<b>😎 아는 티 나는 한마디</b>
+"Medallion에서 배울 점은 66%라는 숫자가 아니라 <b>규모를 일부러 제한했다</b>는 점이라고 봅니다. 운용사는 자산이 커질수록 보수를 더 받는데, LP 입장에서는 언제 자금을 그만 받을지 묻는 게 더 중요합니다."
+
+<b>🪤 꼬리 질문</b>
+"보수가 44%면 비싼 것 아닌가?" → 보수 후에도 39%라 숫자만 보면 남는 장사. 하지만 투자자가 곧 직원이라 <b>주머니만 바뀌는 셈</b>이고, 외부 LP 상품의 보수 기준으로 쓰면 안 된다.
+
+<b>🧠 외울 숫자 5개</b>
+1988년 · 66% / 39% · 승률 50.75% · 2020년 +76% vs 고객 펀드 -23% · 세금 $7B
+
+<i>공부용 정리이며 투자 권유가 아닙니다.</i>
+=== quiz
+Q: Medallion의 보수 전, 보수 후 평균 수익률은? (1988~2018년)
+A: 약 66%와 39%
+Q: Medallion이 외부 자금을 받지 않는 이유는?
+A: 전략의 운용 한도(capacity)가 작아서, 돈이 커지면 수익률이 떨어지기 때문
+Q: 승률이 50.75%밖에 안 되는데 어떻게 큰돈을 버나?
+A: 거래 횟수가 아주 많아 결과가 평균에 가까워지고, 레버리지로 키우기 때문
+Q: 2020년에 어떤 논란이 있었나?
+A: 직원 펀드 Medallion은 +76%인데 고객용 RIEF는 약 -23%, RIDA는 약 -34%였다
+Q: 블랙박스 퀀트 펀드에 꼭 물어볼 다섯 가지는?
+A: 보유 기간, 레버리지, 최대 손실, 시장과의 상관관계, 누가 가격을 매기는지
+=== sources
+연도별 수익률, 자기자본, 폐쇄 시점, 2026년 보수 | MoneyScience (Zuckerman 책, Form ADV 정리) | 2026-12 확인 | https://moneyscience.org/articles/medallion-fund.php
+RIEF·RIDA 보수, 최소 가입액 | SmartAsset (Form ADV 정리) | 2026-12 확인 | https://smartasset.com/financial-advisor/renaissance-technologies-review
+설립, 폐쇄, 가입 자격 | Wikipedia | 2026-12 확인 | https://en.wikipedia.org/wiki/Renaissance_Technologies
+규모 한도 $10~15B | 24/7 Wall St. | 2026-06-21 | https://247wallst.com/investing/2026/06/21/the-greatest-fund-ever-why-jim-simons-medallion-fund-keeps-winning-without-him/
+승률 50.75%, 레버리지 12.5배 | Quartr (Zuckerman 책 인용) | 2026-12 확인 | https://quartr.com/insights/company-research/renaissance-technologies-and-the-medallion-fund
+작은 우위와 레버리지에 대한 회사 설명 | Renaissance 상원 진술서 | 2014-07-22 | https://www.hsgac.senate.gov/wp-content/uploads/imo/media/doc/STMT%20-%20Renaissance%20(July%2022%202014).pdf
+2020년 Medallion, RIEF, RIDA | Institutional Investor | 2021-01 | https://www.institutionalinvestor.com/article/2bswms7wco7as686o8ikg/portfolio/renaissances-medallion-fund-surged-76-in-2020-but-funds-open-to-outsiders-tanked
+세금 합의 | CNBC (Reuters) | 2021-09-03 | https://www.cnbc.com/2021/09/03/renaissance-executives-agree-to-pay-7-billion-to-settle-tax-dispute.html
+총자산 $61B, 외부 평가 0% | Navnoor Bawa Research (Form ADV) | 2026-08-17 | https://www.navnoorbawaresearch.com/p/renaissance-and-citadel-tell-the
+RIEF 2025~2026년 수익률 | Navnoor Bawa Research (Bloomberg, Hedgeweek 인용) | 2026-11 | https://www.navnoorbawaresearch.com/p/renaissance-made-money-in-october

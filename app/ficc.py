@@ -56,16 +56,23 @@ FICC_SYSTEM = """당신은 글로벌 투자은행 서울지점 FICC Sales 데스
 
 TASK = """아래 DRAFT(계산된 수치)와 DATA 로 '{title}' 의 해석을 써라. 휴대폰에서 3초 안에 이해돼야 한다. 형식(정확히 지켜라, 각 항목 한 줄):
 CALL: <{when} 채권·환율을 가장 잘 요약하는 한 문장. 30자 안팎, 마침표 없이 '~오름, ~보합' 처럼 짧게. 숫자와 bp 는 쓰지 말고 소폭·크게 같은 말로>
-WHY: <그렇게 움직인 이유. 헤드라인에 근거가 있을 때만, 없으면 '뚜렷한 재료는 없었습니다'. '~습니다' 로 끝낸다. 45자 이내>
-C1: <외국인 채권투자자에게 오늘 할 말 한 문장. 45자 이내>
-C2: <국내 보험·연기금에게 오늘 할 말 한 문장. 45자 이내>
-C3: <헤지펀드에게 오늘 할 말 한 문장. 45자 이내>
-C4: <수출입 기업에게 오늘 할 말 한 문장. 45자 이내>
+WHY: <무엇이 금리·환율을 움직였는지 한두 문장. 헤드라인에 나온 구체적인 사건·지표 이름을 넣고, 그것이 왜 금리를 그 방향으로 움직이는지 잇는다. 근거가 없으면 '뚜렷한 재료는 없었습니다'. 50~90자>
+VIEW: <{view}. 한두 문장, 50~90자>
+C1: <외국인 채권투자자에게 할 말. 아래 근거를 이 고객 입장에서 해석하고 질문이나 제안으로 끝낸다. 40~75자>
+C2: <국내 보험·연기금에게 할 말. 같은 방식>
+C3: <헤지펀드에게 할 말. 같은 방식>
+C4: <수출입 기업에게 할 말. 같은 방식>
+
+고객별 근거 (메시지에 숫자 그대로 따로 붙으므로, C1~C4 문장에서 숫자를 되풀이하지 말고 '그래서 무엇'을 말하라)
+{reasons}
 
 쓰는 법
 - 쉬운 말이 먼저다. 예: '커브 스티프닝' 대신 '장기 금리가 더 올라 단기와 차이가 벌어짐'. 업계 용어는 전체에서 2개까지만, 쉬운 말 뒤 괄호로.
 - 한 항목에 숫자는 최대 1개. 그림에 이미 있는 금리 수준은 다시 나열하지 않는다.
 - C1~C4 는 고객에게 실제로 건넬 말이나 질문이다. '~점검', '~확인 필요' 같은 보고서 말투 대신 '~보셨나요', '~해볼 만합니다'처럼 말하듯 쓴다.
+- 데이터나 헤드라인에 없는 사정(연말 북 클로징, 월말 수요 등)을 지어내지 않는다. '일정 있으세요?', '계획 있으신가요?' 처럼 내용 없는 질문만으로 끝내지 않는다.
+- 과장하지 않는다. 0.2% 미만 환율·달러 변화는 '보합'이고, 1년 중 하위 9%는 '좁은 편'이지 '가장 좁은'이 아니다.
+- 모든 항목은 존댓말(~습니다, ~세요)로 쓴다. CALL 만 짧은 명사형.
 - DV01, 백분위, bp 나열, 괄호 안 증감 표기는 쓰지 않는다 (bp 는 꼭 필요할 때 1번).
 
 DRAFT:
@@ -363,8 +370,18 @@ def rule_text(d: dict, m: dict) -> dict:
         vs = [v for _, v in m["flow10"]][::-1]  # 3년·10년 합산 기준 (만기별 연속일수와 다를 수 있어 규칙으로만 쓴다)
         n = next((i for i, v in enumerate(vs) if v * vs[0] <= 0), len(vs))
         st = f" {n}일 연속" if n >= 2 else ""
+        big = len(vs) >= 5 and abs(vs[0]) >= max(abs(v) for v in vs)
+        size = f" 규모는 10년물로 환산해 약 {abs(vs[0]) / 1e4:.1f}만 계약{f', 최근 {len(vs)}일 중 가장 큽니다' if big else '입니다'}."
         out["WHO"] = ("외국인의 국채선물 매매는 거의 없었습니다." if abs(vs[0]) < 1000
-                      else f"외국인이 국채선물을{st} 샀습니다. 금리에는 하락 압력입니다." if vs[0] > 0 else f"외국인이 국채선물을{st} 팔았습니다. 금리에는 상승 압력입니다.")
+                      else f"외국인이 국채선물을{st} 샀습니다.{size} 금리에는 하락 압력입니다." if vs[0] > 0 else f"외국인이 국채선물을{st} 팔았습니다.{size} 금리에는 상승 압력입니다.")
+    if ra := m.get("readacross"):
+        us_mv, kr_mv = ra["us10_bp"], ra["implied_bp"]
+        out["VIEW"] = ("한국 마감 뒤 미국 10년 금리가 거의 움직이지 않아, 해외발 영향은 작아 보입니다." if abs(kr_mv) < 0.3 else
+                       f"한국 마감 뒤 미국 10년 금리가 {abs(us_mv):.1f}bp {'올랐' if us_mv > 0 else '내렸'}습니다. 평소 민감도로는 국고 10년에 {abs(kr_mv):.1f}bp 안팎의 {'상승' if kr_mv > 0 else '하락'} 요인입니다.")
+    elif d["session"] == "close" and m.get("kr_3s10s"):
+        c = m["kr_3s10s"]["chg"] or 0
+        out["VIEW"] = (f"3년과 10년의 금리 차이가 {abs(c):.1f}bp {'벌어졌' if c > 0 else '좁혀졌'}습니다. 내일도 이어지는지가 먼저 볼 지점입니다." if abs(c) >= 0.5
+                       else "3년과 10년의 금리 차이는 거의 그대로입니다. 밤사이 미국 금리가 내일 방향을 정할 가능성이 큽니다.")
     h = m.get("hedge") or {}
     if "3" in h:
         v = h["3"]["usd_vs_ust_bp"]
@@ -388,6 +405,21 @@ def rule_text(d: dict, m: dict) -> dict:
     return out
 
 
+def client_reasons(m: dict) -> dict:
+    """고객별 근거 한 줄. 계산값만 쓰므로 LLM 을 거치지 않는다."""
+    kr, us_, h, out = m["ktb"], m["ust"], m.get("hedge") or {}, {}
+    if "3" in h:
+        out["C1"] = f"국고 3년 환헤지 후 {h['3']['usd_view']:.2f}%, 미국 3년 {us_['3']['y']:.2f}%"
+    if "10" in h:
+        out["C2"] = f"미국 10년 환헤지 후 {h['10']['krw_view']:.2f}%, 국고 10년 {kr['10']['y']:.2f}%"
+    if s := m.get("kr_3s10s"):
+        out["C3"] = f"국고 3년과 10년 차이 {s['bp']:.1f}bp ({bp(s['chg'])}){_pct1y(s)}"
+    if k := m["fx"].get("KRW=X"):
+        dx = m["fx"].get("DX-Y.NYB")
+        out["C4"] = f"원/달러 {k['last']:,.0f}원 ({_chg(k['chg_pct'])})" + (f", 달러지수 {dx['last']:.1f} ({_chg(dx['chg_pct'])})" if dx else "")
+    return out
+
+
 # ---------------------------------------------------------------------------
 # LLM 해석 + 수치 검증
 # ---------------------------------------------------------------------------
@@ -406,6 +438,11 @@ def _vals(text: str) -> list[tuple[str, float, int]]:
 
 def verified(text: str, source: str) -> bool:
     """문장의 모든 숫자가 source 에 있는지. 부호가 붙은 숫자는 부호까지 맞아야 한다(-1.2bp 를 +1.2bp 로 쓰면 탈락)."""
+    # '3년 만에 최고' 같은 표현은 만기 표기와 헷갈려 숫자 대조에서 빠지므로 원문에 같은 기간이 있는지 따로 본다
+    for n in re.findall(r"(\d+)\s*(?:년|개월)\s*만", text):
+        en = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "10": "ten"}.get(n, n)
+        if not re.search(rf"(?<!\d){n}\s*(?:년|개월)\s*(?:여\s*)?(?:만|來|래)|(?<!\d)(?:{n}|{en})[- ](?:year|month)", source, re.I):
+            return False
     src = _vals(source)
     for sg, v, nd in _vals(text):
         if not sg and nd == 0 and v < 10:
@@ -424,17 +461,17 @@ def parse(txt: str | None) -> dict:
     out: dict = {}
     for line in (txt or "").splitlines():
         s = line.replace("**", "").strip().lstrip("-• ").strip()
-        if mt := re.match(r"(CALL|WHY|C[1-4])\s*:\s*(.+)", s):
+        if mt := re.match(r"(CALL|WHY|VIEW|C[1-4])\s*:\s*(.+)", s):
             out[mt[1]] = mt[2].strip().strip("\"“”")
     return out
 
 
-MAX_LEN = {"CALL": 48}  # 나머지는 70자. 넘으면 규칙 문장으로 대체
+MAX_LEN = {"CALL": 48, "WHY": 110, "VIEW": 110}  # 나머지는 90자. 넘으면 규칙 문장으로 대체
 
 
 def readable(key: str, text: str) -> bool:
     """짧고 숫자가 적은 문장만 통과 (휴대폰 가독성 기준)."""
-    return len(text) <= MAX_LEN.get(key, 70) and len(_vals(text)) <= (0 if key == "CALL" else 2)
+    return len(text) <= MAX_LEN.get(key, 90) and len(_vals(text)) <= (0 if key == "CALL" else 2)
 
 
 def interpret(d: dict, m: dict, title: str, body: list[str]) -> tuple[dict, str]:
@@ -442,9 +479,12 @@ def interpret(d: dict, m: dict, title: str, body: list[str]) -> tuple[dict, str]
     plain = html.unescape(re.sub(r"<[^>]+>", "", "\n".join([*rule.values(), *body])))
     payload = {"metrics": {k: v for k, v in m.items() if k != "flow10"}, "headlines": d["news"][:22]}
     with use_system(FICC_SYSTEM):
-        txt, eng = call_llm(TASK.format(title=title, when="밤사이" if d["session"] == "morning" else "오늘", draft=plain), payload)
+        am = d["session"] == "morning"
+        why = "\n".join(f"{k} {CLIENTS[k]}: {v}" for k, v in client_reasons(m).items())
+        txt, eng = call_llm(TASK.format(title=title, when="밤사이" if am else "오늘", draft=plain, reasons=why, view=(
+            "밤사이 움직임이 오늘 한국 국채시장에 주는 의미와, 장중 먼저 볼 것 하나" if am else "오늘 움직임에서 읽을 점과, 밤사이나 내일 먼저 볼 것 하나")), payload)
     got, src, bad, res = parse(txt), plain + "\n" + "\n".join(d["news"][:22]), 0, {}
-    for k in ("CALL", "WHY", "WHO", *CLIENTS):
+    for k in ("CALL", "WHY", "WHO", "VIEW", *CLIENTS):
         t = got.get(k)
         if t and verified(t, src) and readable(k, t):
             res[k] = t
@@ -533,15 +573,35 @@ def card(session: str, m: dict, headline: str, now: dt.datetime) -> dict:
     return out
 
 
-def next_event(d: dict) -> str | None:
-    """가장 가까운 일정 하나."""
+def next_events(d: dict, n: int = 3) -> list[str]:
+    """가까운 일정 n개 (날짜순)."""
     today = _now().date()
     c = [(a["date"], f"{_md(a['date'])} 한국 국고채 {a['tenor']} 입찰") for a in d["ktb_auc"]]
     c += [(a["date"], f"{_md(a['date'])} 미국 국채 {a['term']} 입찰") for a in d["ust_auc"]["upcoming"] if a["date"] >= today.isoformat()]
     c += [(e["kst"][:10], f"{e['time']} {e['title']}") for e in d["events"] if e.get("impact") == "High"]
     for name, ds in MEETINGS.items():
         c += [(x, f"{_md(x)} {name} 금리 결정") for x in ds if x >= today.isoformat()][:1]
-    return min(c)[1] if c else None
+    return [x for _, x in sorted(c)[:n]]
+
+
+def message(session: str, r: dict, why: dict, qa: tuple | None, events: list[str], link: str) -> str:
+    """텔레그램 글. 사진 설명 한도(1,024자)를 넘으면 일정, 면접 답 순으로 줄여 한 메시지로 유지한다."""
+    e = html.escape
+    names = (("WHY", "왜 움직였나"), ("WHO", "누가 사고팔았나"), ("VIEW", "오늘 국고채는" if session == "morning" else "내일 볼 것"))
+    top = "\n\n".join(f"<b>{n}</b>\n{e(r[k])}" for k, n in names if r.get(k))
+    cl = "\n\n".join(f"<b>{n}</b>  “{e(r[k])}”" + (f"\n<i>근거: {e(why[k])}</i>" if why.get(k) else "") for k, n in CLIENTS.items() if r.get(k))
+    for n_ev, ans in ((3, True), (1, True), (1, False), (0, False)):
+        H = [top, f"📞 <b>오늘 고객에게 할 말</b>\n\n{cl}"]
+        if qa:
+            H.append(f"🎓 <b>면접 질문</b>  {e(qa[0])}" + (f"\n<tg-spoiler>{e(qa[1])}</tg-spoiler>" if ans else "\n답은 아래 노트에 있습니다."))
+        if events and n_ev:
+            H.append("🗓 <b>다음 일정</b>\n" + "\n".join(e(x) for x in events[:n_ev]))
+        if link:
+            H.append(f'<a href="{e(link)}">FICC 노트 전체 보기</a>')
+        out = "\n\n".join(H)
+        if len(html.unescape(re.sub(r"<[^>]+>", "", out))) <= 980:
+            break
+    return out
 
 
 def build(session: str, link: str | None = None) -> dict:
@@ -554,24 +614,16 @@ def build(session: str, link: str | None = None) -> dict:
         return {"session": session, "date": today, "ready": False, "metrics": m}
     body = sections(d, m)
     r, eng = interpret(d, m, title, body)
-    e = html.escape
-    # 메시지는 사진 설명 한도(1,024자) 안에 들어가는 짧은 글. 세부 수치는 대시보드에만 둔다
     r["CALL"] = r["CALL"].rstrip(". ")
-    H = [f"<b>{n}</b>  {e(r[k])}" for k, n in (("WHY", "왜?"), ("WHO", "누가?")) if r.get(k)]
-    H += ["", "📞 <b>오늘 고객에게 할 말</b>"]
-    H += [f"<b>{n}</b>\n“{e(r[k])}”" for k, n in CLIENTS.items() if r.get(k)]
+    why = client_reasons(m)
     qa = desk_qa(m, now.date()) if session == "close" else None
-    if qa:
-        H += ["", f"🎓 <b>면접 질문</b>  {e(qa[0])}", f"<tg-spoiler>{e(qa[1])}</tg-spoiler>"]
-    if nx := next_event(d):
-        H += ["", f"🗓 다음 일정  {e(nx)}"]
-    if link:
-        H.append(f'<a href="{e(link)}#ficc">자세한 숫자 보기</a>')
+    text = message(session, r, why, qa, next_events(d), f"{link}#ficc/{today}/{session}" if link else "")
     cal = calendar_lines(d)
     detail = "\n".join(body + (["\n<b>🗓 일정 (KST)</b>"] + cal if cal else []))
     return {"session": session, "date": today, "generated": now.isoformat(timespec="minutes"), "title": title, "ready": True,
-            "call": r["CALL"], "takeaways": [r[k] for k in ("WHY", "WHO") if r.get(k)], "clients": {n: r[k] for k, n in CLIENTS.items() if r.get(k)},
-            "qa": qa, "engine": eng, "metrics": m, "card": card(session, m, r["CALL"], now), "detail": detail, "telegram_html": "\n".join(H), "_raw": d}
+            "call": r["CALL"], "takeaways": [r[k] for k in ("WHY", "WHO", "VIEW") if r.get(k)], "clients": {n: r[k] for k, n in CLIENTS.items() if r.get(k)},
+            "reasons": {n: why[k] for k, n in CLIENTS.items() if why.get(k)},
+            "qa": qa, "engine": eng, "metrics": m, "card": card(session, m, r["CALL"], now), "detail": detail, "telegram_html": text, "_raw": d}
 
 
 # ---------------------------------------------------------------------------

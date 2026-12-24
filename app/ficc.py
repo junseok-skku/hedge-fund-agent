@@ -50,6 +50,7 @@ FICC_SYSTEM = """당신은 글로벌 투자은행 서울지점 FICC Sales 데스
 - 금리 상승 = 채권 가격 하락. 외국인 선물 순매도 = 듀레이션 축소(헤지일 수도 있음). 방향을 헷갈리지 마라.
 - 데이터 만으로 원인을 알 수 없으면 원인을 단정하지 않는다. 고객 포지션은 추정이므로 '~라면', '~가능성'으로 쓴다.
 - 문체: 한국어 데스크 메신저 톤, 짧게. 업계 용어(duration, steepener, carry, real money, basis 등)는 그대로 사용 가능.
+- '1,335원대', '5%선'처럼 데이터에 없는 뭉뚱그린 수준은 쓰지 않는다.
 - 매수·매도 권유가 아니라 논의 거리로 쓴다. 데이터 출처나 작성 도구는 언급하지 않는다."""
 
 TASK = """아래 DRAFT(계산된 수치)와 DATA 로 '{title}' 의 해석 부분만 써라. 형식(정확히 지켜라, 각 항목 한 줄):
@@ -76,7 +77,7 @@ def _now() -> dt.datetime:
 
 
 def bp(v: float | None, d: int = 1) -> str:
-    return "—" if v is None else f"{v:+.{d}f}bp"
+    return "—" if v is None else f"{round(v, d) + 0.0:+.{d}f}bp" if round(v, d) else "보합"
 
 
 def kr_holiday(d: dt.date) -> bool:
@@ -215,7 +216,14 @@ def _row(t: dict, ks: tuple, suf: str = "년") -> str:
 
 
 def _pct1y(s: dict) -> str:
-    return "" if s.get("pct1y") is None else f", 1년 백분위 {s['pct1y']}"
+    p = s.get("pct1y")
+    if p is None:
+        return ""
+    return ", 1년 최고" if p >= 100 else ", 1년 최저" if p <= 1 else f", 1년 중 하위 {p}%" if p <= 50 else f", 1년 중 상위 {100 - p}%"
+
+
+def _chg(v: float) -> str:
+    return f"{v:+.1f}%" if round(v, 1) else "보합"
 
 
 def _fxline(m: dict, keys: tuple) -> str:
@@ -224,7 +232,7 @@ def _fxline(m: dict, keys: tuple) -> str:
         r = m["fx"].get(k)
         if r:
             d = 1 if k in ("KRW=X", "DX-Y.NYB", "CL=F", "^MOVE") else 2 if k != "GC=F" else 0
-            out.append(f"{FX[k]} {r['last']:,.{d}f} ({r['chg_pct']:+.1f}%)")
+            out.append(f"{FX[k]} {r['last']:,.{d}f} ({_chg(r['chg_pct'])})")
     return " · ".join(out)
 
 
@@ -264,6 +272,8 @@ def sections(d: dict, m: dict) -> list[str]:
             L.append(f"3s10s {m['kr_3s10s']['bp']:+.1f}bp ({bp(m['kr_3s10s']['chg'])}{_pct1y(m['kr_3s10s'])}) → {m['kr_curve']}")
         if m.get("ktb3_vs_base") is not None:
             L.append(f"기준금리 {m['base']:.2f}% 대비 3년 {m['ktb3_vs_base']:+.0f}bp")
+        if m.get("us_kr_10y"):
+            L.append(f"미-한 10년 금리차 {m['us_kr_10y']['bp']:+.0f}bp{_pct1y(m['us_kr_10y'])}")
         if s == "close" and m.get("aa_spread"):
             L.append(f"크레딧 AA- 3년 스프레드 {m['aa_spread']['bp']:.1f}bp ({bp(m['aa_spread']['chg'])}{_pct1y(m['aa_spread'])})")
 
@@ -333,7 +343,7 @@ def rule_text(d: dict, m: dict) -> dict:
         tk.append(f"외국인 국채선물 3년 {m['flow']['3']['d1']:+,}·10년 {m['flow']['10']['d1']:+,}계약, DV01 {v['d1']:+.1f}억원 {'확대' if v['d1'] > 0 else '축소'}")
     k = m["fx"].get("KRW=X")
     if k:
-        tk.append(f"원/달러 {k['last']:,.1f}원 ({k['chg_pct']:+.1f}%)")
+        tk.append(f"원/달러 {k['last']:,.1f}원 ({_chg(k['chg_pct'])})")
     out["tk"] = tk[:3]
     h = m.get("hedge") or {}
     if "3" in h:
@@ -464,7 +474,7 @@ def desk_qa(m: dict, day: dt.date) -> tuple[str, str] | None:
         dv = RM.fut_price(y - 0.005, 10, y) - RM.fut_price(y + 0.005, 10, y)
         pnl = -(kr["10"]["chg"] or 0) * dv / 100 * 1e10 / 1e4
         qa.append(("국고 10년 100억원 보유 고객의 오늘 손익은?",
-                   f"10년 {y:.3f}% 에서 DV01 은 100억원당 약 {dv / 100 * 1e10 / 1e4:,.0f}만원. 오늘 {bp(kr['10']['chg'])} 이니 약 {pnl:+,.0f}만원. 고객에게는 금리보다 원화 손익으로 먼저 말하는 편이 빠르다."))
+                   f"10년 {y:.3f}% 에서 DV01 은 100억원당 약 {dv / 100 * 1e10 / 1e4:,.0f}만원. 오늘 변동은 {bp(kr['10']['chg'])} 이라 약 {pnl:+,.0f}만원. 고객에게는 금리보다 원화 손익으로 먼저 말하는 편이 빠르다."))
     if "3" in f:
         qa.append(("외국인이 국채선물을 팔면 무조건 약세 신호인가?",
                    f"오늘 3년 {f['3']['d1']:+,}계약, 5일 {f['3']['d5']:+,}계약. 현물을 사며 선물로 헤지하거나 만기를 옮기는 거래일 수도 있어, 현물 순매수·미결제약정·커브를 같이 봐야 한다. 가격이 같은 방향으로 움직였는지도 확인한다."))

@@ -55,9 +55,8 @@ FICC_SYSTEM = """당신은 글로벌 투자은행 서울지점 FICC Sales 데스
 - 매수·매도 권유가 아니라 논의 거리로 쓴다. 데이터 출처나 작성 도구는 언급하지 않는다."""
 
 TASK = """아래 DRAFT(계산된 수치)와 DATA 로 '{title}' 의 해석을 써라. 휴대폰에서 3초 안에 이해돼야 한다. 형식(정확히 지켜라, 각 항목 한 줄):
-CALL: <{when} 채권·환율을 가장 잘 요약하는 한 문장. 30자 안팎. 숫자는 최대 1개>
+CALL: <{when} 채권·환율을 가장 잘 요약하는 한 문장. 30자 안팎. 숫자와 bp 는 쓰지 말고 소폭·크게 같은 말로>
 WHY: <그렇게 움직인 이유. 헤드라인에 근거가 있을 때만, 없으면 '뚜렷한 재료 없이 수급으로 움직임'. 45자 이내>
-WHO: <누가 사고팔았는지(외국인 국채선물)와 그 의미. 45자 이내>
 C1: <외국인 채권투자자에게 오늘 할 말 한 문장. 45자 이내>
 C2: <국내 보험·연기금에게 오늘 할 말 한 문장. 45자 이내>
 C3: <헤지펀드에게 오늘 할 말 한 문장. 45자 이내>
@@ -359,9 +358,11 @@ def rule_text(d: dict, m: dict) -> dict:
     elif "3" in kr and "10" in kr:
         out["CALL"] = _josa_move(kr["3"]["chg"] or 0, kr["10"]["chg"] or 0, "오늘 한국")
     if m.get("flow10"):
-        v, lead = m["flow10"][-1][1], m["flow"]["10"]
-        st = f" {lead['streak']}일째" if lead["streak"] >= 3 else ""
-        out["WHO"] = f"외국인이 국채선물을{st} {'샀음. 금리에는 하락 압력' if v > 0 else '팔았음. 금리에는 상승 압력'}"
+        vs = [v for _, v in m["flow10"]][::-1]  # 3년·10년 합산 기준 (만기별 연속일수와 다를 수 있어 규칙으로만 쓴다)
+        n = next((i for i, v in enumerate(vs) if v * vs[0] <= 0), len(vs))
+        st = f" {n}일 연속" if n >= 2 else ""
+        out["WHO"] = ("외국인의 국채선물 매매는 거의 없었음" if abs(vs[0]) < 1000
+                      else f"외국인이 국채선물을{st} 샀음 (금리에는 하락 압력)" if vs[0] > 0 else f"외국인이 국채선물을{st} 팔았음 (금리에는 상승 압력)")
     h = m.get("hedge") or {}
     if "3" in h:
         v = h["3"]["usd_vs_ust_bp"]
@@ -421,7 +422,7 @@ def parse(txt: str | None) -> dict:
     out: dict = {}
     for line in (txt or "").splitlines():
         s = line.replace("**", "").strip().lstrip("-• ").strip()
-        if mt := re.match(r"(CALL|WHY|WHO|C[1-4])\s*:\s*(.+)", s):
+        if mt := re.match(r"(CALL|WHY|C[1-4])\s*:\s*(.+)", s):
             out[mt[1]] = mt[2].strip().strip("\"“”")
     return out
 
@@ -431,7 +432,7 @@ MAX_LEN = {"CALL": 48}  # 나머지는 70자. 넘으면 규칙 문장으로 대�
 
 def readable(key: str, text: str) -> bool:
     """짧고 숫자가 적은 문장만 통과 (휴대폰 가독성 기준)."""
-    return len(text) <= MAX_LEN.get(key, 70) and len(_vals(text)) <= 2
+    return len(text) <= MAX_LEN.get(key, 70) and len(_vals(text)) <= (0 if key == "CALL" else 2)
 
 
 def interpret(d: dict, m: dict, title: str, body: list[str]) -> tuple[dict, str]:

@@ -35,10 +35,22 @@ def _num(x) -> float | None:
         return None
 
 
+def _req(method: str, url: str, headers: dict | None = None, **kw) -> requests.Response:
+    """국내 기관 사이트는 해외 서버에서 접속이 자주 끊겨 짧게 여러 번 시도한다."""
+    for i in range(4):
+        try:
+            r = requests.request(method, url, headers={**UA, **(headers or {})}, timeout=(8, 25), **kw)
+            r.raise_for_status()
+            return r
+        except (requests.ConnectionError, requests.Timeout) as e:
+            if i == 3:
+                raise
+            log.info("retry %s: %s", url.split("/")[2], type(e).__name__)
+    raise RuntimeError("unreachable")
+
+
 def _get(url: str, **kw) -> requests.Response:
-    r = requests.get(url, headers=UA, timeout=25, **kw)
-    r.raise_for_status()
-    return r
+    return _req("GET", url, **kw)
 
 
 # ---------------------------------------------------------------------------
@@ -117,14 +129,11 @@ def kofia_close(date: str) -> dict[str, dict]:
     body = ('<?xml version="1.0" encoding="utf-8"?><message><proframeHeader><pfmAppName>BIS-KOFIABOND</pfmAppName>'
             '<pfmSvcName>BISLastAskPrcROPSrchSO</pfmSvcName><pfmFnName>listDay</pfmFnName></proframeHeader><systemHeader></systemHeader>'
             f'<BISComDspDatDTO><val1>{date.replace("-", "")}</val1></BISComDspDatDTO></message>')
-    t = ""
-    for _ in range(4):  # 해외 서버에서는 접속이 자주 끊겨 짧게 여러 번 시도
-        try:
-            t = requests.post("https://www.kofiabond.or.kr/proframeWeb/XMLSERVICES/", data=body, timeout=(8, 25),
-                              headers={**UA, "Content-Type": "text/xml"}).text
-            break
-        except requests.RequestException as e:
-            log.warning("bond close fetch failed: %s", type(e).__name__)
+    try:
+        t = _req("POST", "https://www.kofiabond.or.kr/proframeWeb/XMLSERVICES/", data=body, headers={"Content-Type": "text/xml"}).text
+    except Exception as e:  # noqa: BLE001
+        log.warning("bond close fetch failed: %s", e)
+        return {}
     out = {}
     for blk in t.split("<BISComDspDatDTO>")[1:]:
         v = {k: x.strip() for k, x in re.findall(r"<(val\d+)>([^<]*)</", blk)}
@@ -198,8 +207,8 @@ def ktb_auctions(days: int = 10) -> list[dict]:
     out = []
     for d in {(x.year, x.month) for x in (today, today + dt.timedelta(days=days))}:
         try:
-            r = requests.post("https://ktb.moef.go.kr/mnbyIsuCldr.do", headers=UA, timeout=25,
-                              data={"searchYear": d[0], "searchMonth": f"{d[1]:02d}", "searchDate": "01"})
+            r = _req("POST", "https://ktb.moef.go.kr/mnbyIsuCldr.do",
+                     data={"searchYear": d[0], "searchMonth": f"{d[1]:02d}", "searchDate": "01"})
             t = re.sub(r"[\s|]*\|[\s|]*", "|", re.sub(r"<[^>]+>", "|", r.text))
             for y, m, dd, name in re.findall(r"\|(\d{4})\.(\d\d)\.(\d\d)\.\|([^|]{2,30})", t):
                 day = dt.date(int(y), int(m), int(dd))

@@ -22,7 +22,7 @@ CSS = """
 html{background:#fff}
 body{width:400px;padding:18px 16px 14px;background:#fff;color:#111827;font:14px/1.4 "Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo",sans-serif}
 .top{display:flex;justify-content:space-between;color:#6b7280;font-size:13px;font-weight:600}
-h1{font-size:23px;line-height:1.32;font-weight:800;letter-spacing:-.02em;margin:8px 0 14px;word-break:keep-all}
+h1{font-size:23px;line-height:1.32;font-weight:800;letter-spacing:-.02em;margin:8px 0 14px;word-break:keep-all;text-wrap:balance}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t{background:#f3f4f6;border-radius:12px;padding:10px 12px}
 .t .n{font-size:13px;color:#4b5563;font-weight:600}
@@ -39,10 +39,13 @@ def _color(v: float) -> str:
     return UP if v > 0 else DOWN if v < 0 else MUTE
 
 
-def bars(items: list[tuple[str, float]], fmt, h: int = 104, every: int = 1, hot_last: bool = False) -> str:
-    """0 기준 위아래 막대. items: (라벨, 값). hot_last: 마지막 막대만 진하게 + 값 표시."""
+def bars(items: list[tuple[str, float]], fmt, h: int = 104, every: int = 1, hot_last: bool = False, floor: float = 0) -> str:
+    """0 기준 위아래 막대. items: (라벨, 값). hot_last: 마지막 막대만 진하게 + 값 표시.
+    floor: 세로축 최소 범위. 1bp 같은 작은 변화가 꽉 찬 막대로 보이지 않게 한다."""
     n, w = len(items), 368
     hi, lo = max([v for _, v in items] + [0]), min([v for _, v in items] + [0])
+    if (short := floor - (hi - lo)) > 0:  # 움직임이 있는 쪽으로 축을 늘림
+        hi, lo = (hi + short, lo) if hi >= -lo else (hi, lo - short)
     span = (hi - lo) or 1
     top, bot = 18 if hi > 0 else 4, 18 if lo < 0 else 4
     y = lambda v: top + (hi - v) / span * (h - top - bot)  # noqa: E731
@@ -70,10 +73,10 @@ def card_html(c: dict) -> str:
     b = ""
     if c.get("moves"):
         m = c["moves"]
-        b += f'<h2>{e(m["title"])}</h2><div class="s">{e(m["sub"])}</div>' + bars(m["items"], lambda v: f"{v:+.1f}" if round(v, 1) else "0")
+        b += f'<h2>{e(m["title"])}</h2><div class="s">{e(m["sub"])}</div>' + bars(m["items"], lambda v: f"{v:+.1f}" if round(v, 1) else "0", floor=5)
     if c.get("flow"):
         f = c["flow"]
-        b += f'<h2>{e(f["title"])}</h2><div class="s">{e(f["sub"])}</div>' + bars(f["items"], lambda v: f"{v:+.1f}만", every=3, hot_last=True)
+        b += f'<h2>{e(f["title"])}</h2><div class="s">{e(f["sub"])}</div>' + bars(f["items"], lambda v: f"{v:+.1f}만", every=3, hot_last=True, floor=1)
     return (f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><style>{CSS}</style><body><div class="top"><span>{e(c["label"])}</span><span>{e(c["date"])}</span></div>'
             f'<h1>{e(c["headline"])}</h1><div class="tiles">{t}</div>{b}</body></html>')
 

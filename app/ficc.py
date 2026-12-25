@@ -120,6 +120,24 @@ def _spread_stat(a: dict, b: dict, cur: float | None = None) -> dict | None:
     return {"bp": last, "chg": round(v[-1] - v[-2], 1), "pct1y": RM.pctile(v, last)}
 
 
+def auctions(days: int = 10) -> list[dict]:
+    """앞으로 N일 국고채 입찰. 입찰 일정 사이트는 접속이 자주 끊겨, 받아 둔 일정을 저장해 두고 못 받은 달은 그것으로 채운다."""
+    today = _now().date()
+    got = R.ktb_auctions(28)
+    months = {a["date"][:7] for a in got}
+    # 받은 달은 새 일정으로 바꾸고, 나머지는 저장본 유지 (지난 일정은 버림)
+    keep = [a for a in _read("auctions.json", []) if a["date"] >= today.isoformat() and a["date"][:7] not in months]
+    rows = sorted(got + keep, key=lambda a: a["date"])
+    if got:
+        _write("auctions.json", rows)
+    return [a for a in rows if a["date"] <= (today + dt.timedelta(days=days)).isoformat()]
+
+
+def next_day_label() -> str:
+    """마감 노트에서 다음 거래일을 부르는 말. 주말·휴장 앞에서는 '내일' 이 아니다."""
+    return "다음 거래일" if kr_holiday(_now().date() + dt.timedelta(days=1)) else "내일"
+
+
 def collect(session: str) -> dict:
     from .data import us_market as us
 
@@ -154,7 +172,7 @@ def collect(session: str) -> dict:
     q = {r["symbol"]: r for r in us.quote_table(FX) if not r.get("error") and r.get("chg_pct") is not None}
     return {"session": session, "ktb": ktb, "ust": ust, "kr": kr, "us": us_, "kr_date": kr_date, "us_date": us_date,
             "flows": flows, "fut": R.futures_quote(kr_date) if kr_date else {}, "fx": q, "jgb": R.jgb(), "base": R.bok_base(),
-            "ktb_auc": R.ktb_auctions(), "ust_auc": R.ust_auctions(),
+            "ktb_auc": auctions(), "ust_auc": R.ust_auctions(),
             "events": CAL.upcoming(hours=26, countries=("USD", "KRW", "JPY")),
             "news": [n["title"] for n in N.collect(tuple(NEWS.items()), hours=14, limit=40)]}
 
@@ -372,7 +390,11 @@ def rule_text(d: dict, m: dict) -> dict:
         st = f" {n}일 연속" if n >= 2 else ""
         big = len(vs) >= 5 and abs(vs[0]) >= max(abs(v) for v in vs)
         size = f" 규모는 10년물로 환산해 약 {abs(vs[0]) / 1e4:.1f}만 계약{f', 최근 {len(vs)}일 중 가장 큽니다' if big else '입니다'}."
-        out["WHO"] = ("외국인의 국채선물 매매는 거의 없었습니다." if abs(vs[0]) < 1000
+        d3, d10 = (int(m["flow"][k]["d1"]) for k in ("3", "10"))
+        side = lambda v: f"{abs(v):,}계약 {'순매수' if v > 0 else '순매도'}"  # noqa: E731
+        flat = (f"외국인은 3년 선물 {side(d3)}, 10년 선물 {side(d10)}로 " + ("방향이 엇갈렸습니다." if d3 * d10 < 0 else "규모가 작았습니다.")
+                + " 합치면 금리에 주는 영향은 거의 없습니다.")
+        out["WHO"] = (flat if abs(vs[0]) < 1000
                       else f"외국인이 국채선물을{st} 샀습니다.{size} 금리에는 하락 압력입니다." if vs[0] > 0 else f"외국인이 국채선물을{st} 팔았습니다.{size} 금리에는 상승 압력입니다.")
     if ra := m.get("readacross"):
         us_mv, kr_mv = ra["us10_bp"], ra["implied_bp"]
@@ -380,8 +402,8 @@ def rule_text(d: dict, m: dict) -> dict:
                        f"한국 마감 뒤 미국 10년 금리가 {abs(us_mv):.1f}bp {'올랐' if us_mv > 0 else '내렸'}습니다. 평소 민감도로는 국고 10년에 {abs(kr_mv):.1f}bp 안팎의 {'상승' if kr_mv > 0 else '하락'} 요인입니다.")
     elif d["session"] == "close" and m.get("kr_3s10s"):
         c = m["kr_3s10s"]["chg"] or 0
-        out["VIEW"] = (f"3년과 10년의 금리 차이가 {abs(c):.1f}bp {'벌어졌' if c > 0 else '좁혀졌'}습니다. 내일도 이어지는지가 먼저 볼 지점입니다." if abs(c) >= 0.5
-                       else "3년과 10년의 금리 차이는 거의 그대로입니다. 밤사이 미국 금리가 내일 방향을 정할 가능성이 큽니다.")
+        out["VIEW"] = (f"3년과 10년의 금리 차이가 {abs(c):.1f}bp {'벌어졌' if c > 0 else '좁혀졌'}습니다. {next_day_label()}에도 이어지는지가 먼저 볼 지점입니다." if abs(c) >= 0.5
+                       else f"3년과 10년의 금리 차이는 거의 그대로입니다. 그 사이 미국 금리가 {next_day_label()} 방향을 정할 가능성이 큽니다.")
     h = m.get("hedge") or {}
     if "3" in h:
         v = h["3"]["usd_vs_ust_bp"]
@@ -482,7 +504,7 @@ def interpret(d: dict, m: dict, title: str, body: list[str]) -> tuple[dict, str]
         am = d["session"] == "morning"
         why = "\n".join(f"{k} {CLIENTS[k]}: {v}" for k, v in client_reasons(m).items())
         txt, eng = call_llm(TASK.format(title=title, when="밤사이" if am else "오늘", draft=plain, reasons=why, view=(
-            "밤사이 움직임이 오늘 한국 국채시장에 주는 의미와, 장중 먼저 볼 것 하나" if am else "오늘 움직임에서 읽을 점과, 밤사이나 내일 먼저 볼 것 하나")), payload)
+            "밤사이 움직임이 오늘 한국 국채시장에 주는 의미와, 장중 먼저 볼 것 하나" if am else f"오늘 움직임에서 읽을 점과, {next_day_label()} 먼저 볼 것 하나")), payload)
     got, src, bad, res = parse(txt), plain + "\n" + "\n".join(d["news"][:22]), 0, {}
     for k in ("CALL", "WHY", "WHO", "VIEW", *CLIENTS):
         t = got.get(k)
@@ -587,7 +609,7 @@ def next_events(d: dict, n: int = 3) -> list[str]:
 def message(session: str, r: dict, why: dict, qa: tuple | None, events: list[str], link: str) -> str:
     """텔레그램 글. 사진 설명 한도(1,024자)를 넘으면 일정, 면접 답 순으로 줄여 한 메시지로 유지한다."""
     e = html.escape
-    names = (("WHY", "왜 움직였나"), ("WHO", "누가 사고팔았나"), ("VIEW", "오늘 국고채는" if session == "morning" else "내일 볼 것"))
+    names = (("WHY", "왜 움직였나"), ("WHO", "누가 사고팔았나"), ("VIEW", "오늘 국고채는" if session == "morning" else f"{next_day_label()} 볼 것"))
     top = "\n\n".join(f"<b>{n}</b>\n{e(r[k])}" for k, n in names if r.get(k))
     cl = "\n\n".join(f"<b>{n}</b>  “{e(r[k])}”" + (f"\n<i>근거: {e(why[k])}</i>" if why.get(k) else "") for k, n in CLIENTS.items() if r.get(k))
     for n_ev, ans in ((3, True), (1, True), (1, False), (0, False)):

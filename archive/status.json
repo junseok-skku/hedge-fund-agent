@@ -59,6 +59,7 @@
  },
  "2026-12-25": {
   "preopen": "sent",
-  "lunch": "skipped-holiday"
+  "lunch": "skipped-holiday",
+  "close": "skipped-holiday"
  }
 }

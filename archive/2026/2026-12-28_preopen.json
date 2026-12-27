@@ -1,0 +1,39 @@
+{
+ "session": "preopen",
+ "date": "2026-12-28",
+ "generated": "2026-12-28T07:48+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "미 증시·SOX 신호가 엇갈리며 KOSPI -0.7% 출발 예상.",
+ "takeaways": [
+  "미 S&P +0.7%·AAPL +0.9% 롱 유입 추정 vs SOX -0.9%·MU -1.4% 약세",
+  "전일 KOSPI 외인 -3,987억·개인 -12,012억 매도를 기관 +15,564억이 방어",
+  "삼성전자 +1.6% 기관 +5,515억 순매수, LG엔솔 -3.1% 기관 -228억 매도"
+ ],
+ "view": "SOX -0.9% 약세와 KOSPI -0.7% 출발 예상으로 장 초반 반도체 중심 패시브 및 헤지성 매도 경계가 유효합니다. 다만 전일 기관의 대규모 순매수 유입이 확인된 만큼, 장중 외인 수급 전환 여부에 따른 숏커버링 유입 가능성을 주시할 필요가 있습니다.",
+ "engine": "gemini:gemini-4-hydrogen",
+ "metrics": {
+  "regime": "MIXED",
+  "spx": 0.7114001711992834,
+  "ndx": 0.4969334613686316,
+  "sox": -0.8953017814252617,
+  "vix": 14.82,
+  "us10y": 5.0279998779296875,
+  "us10y_bp": 0,
+  "usdkrw": 1332.780029296875,
+  "usdkrw_chg": -0.015000313193347381,
+  "kospi": 5246.43017578125,
+  "kospi_chg": 0.44013589957752064,
+  "kosdaq_chg": -0.4456333568617521,
+  "kospi_implied": -0.6613295591663904,
+  "implied_model": "fv10",
+  "ewy_pct": -0.5104397009401906,
+  "foreign_kospi_eok": -3987.33977181,
+  "inst_kospi_eok": 15564.40653173,
+  "retail_kospi_eok": -12012.17712387,
+  "foreign_date": "2026-12-24",
+  "es_fut": 0.6551098568836844
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/28(월) 07:48\n━━━━━━━━━━━━\n🎯 <b>미 증시·SOX 신호가 엇갈리며 KOSPI -0.7% 출발 예상.</b>  <i>[MIXED]</i>\n\n<b>📌 Key Takeaways</b>\n1. 미 S&amp;P +0.7%·AAPL +0.9% 롱 유입 추정 vs SOX -0.9%·MU -1.4% 약세\n2. 전일 KOSPI 외인 -3,987억·개인 -12,012억 매도를 기관 +15,564억이 방어\n3. 삼성전자 +1.6% 기관 +5,515억 순매수, LG엔솔 -3.1% 기관 -228억 매도\n\n💬 <i>SOX -0.9% 약세와 KOSPI -0.7% 출발 예상으로 장 초반 반도체 중심 패시브 및 헤지성 매도 경계가 유효합니다. 다만 전일 기관의 대규모 순매수 유입이 확인된 만큼, 장중 외인 수급 전환 여부에 따른 숏커버링 유입 가능성을 주시할 필요가 있습니다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P +0.7% · NDX +0.5% · SOX -0.9% · VIX 14.8\n10Y 5.03% (+0bp) · USDKRW 1,333 (-0.02%)\n\n<b>🔄 US Flow Color</b> <i>(tape-implied)</i>\n• <b>Real money/HF long 유입 (추정)</b>: AAPL +0.9%\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Short Squeeze Setup: Super Micro Computer, Inc., Applovin Corporation\n• US · Street Revision: Chevron Corporation\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-hydrogen</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-28 07:48\n\n**미 증시·SOX 신호가 엇갈리며 KOSPI -0.7% 출발 예상.** [MIXED]\n\n### Key Takeaways\n1. 미 S&P +0.7%·AAPL +0.9% 롱 유입 추정 vs SOX -0.9%·MU -1.4% 약세\n2. 전일 KOSPI 외인 -3,987억·개인 -12,012억 매도를 기관 +15,564억이 방어\n3. 삼성전자 +1.6% 기관 +5,515억 순매수, LG엔솔 -3.1% 기관 -228억 매도\n\n> SOX -0.9% 약세와 KOSPI -0.7% 출발 예상으로 장 초반 반도체 중심 패시브 및 헤지성 매도 경계가 유효합니다. 다만 전일 기관의 대규모 순매수 유입이 확인된 만큼, 장중 외인 수급 전환 여부에 따른 숏커버링 유입 가능성을 주시할 필요가 있습니다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P +0.7% · NDX +0.5% · SOX -0.9% · VIX 14.8\n10Y 5.03% (+0bp) · USDKRW 1,333 (-0.02%)\n\n**🔄 US Flow Color** _(tape-implied)_\n- **Real money/HF long 유입 (추정)**: AAPL +0.9%\n\n**🧪 스크리너 신규 진입**\n- US · Short Squeeze Setup: Super Micro Computer, Inc., Applovin Corporation\n- US · Street Revision: Chevron Corporation",
+ "kr_open": false
+}

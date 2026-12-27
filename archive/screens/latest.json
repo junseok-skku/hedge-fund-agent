@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-25 07:16",
+ "asof": "2026-12-28 07:16",
  "US": {
   "Quality-Value": {
    "desc": "펀더멘털 롱숏 롱북 스타일: ROE 15%↑ 중 EV/EBITDA·Fwd PER 저평가 상위 (퀄리티를 싸게)",
@@ -192,60 +192,60 @@
    "desc": "숏 크라우딩: 유니버스 내 SI%float·DTC 상위인데 20일선 회복 → 숏커버 랠리 위험(기회)",
    "picks": [
     {
+     "symbol": "SMCI",
+     "name": "Super Micro Computer, Inc.",
+     "price": 27.68000030517578,
+     "chg_1d": 1.0219003304516416,
+     "why": "SI 16.8% float, DTC 2.4일, 1M 22.4%"
+    },
+    {
      "symbol": "ARM",
      "name": "Arm Holdings plc",
      "price": 184.7899932861328,
      "chg_1d": -1.4978745873986177,
-     "why": "SI 13.1% float, DTC 2.9일, 1M 14.4%"
+     "why": "SI 15.4% float, DTC 4.0일, 1M 14.4%"
     },
     {
      "symbol": "COIN",
      "name": "Coinbase Global, Inc.",
      "price": 101.72000122070312,
      "chg_1d": 3.5528837875410613,
-     "why": "SI 12.7% float, DTC 2.9일, 1M -0.6%"
+     "why": "SI 12.5% float, DTC 2.6일, 1M -0.6%"
     },
     {
      "symbol": "HOOD",
      "name": "Robinhood Markets, Inc.",
      "price": 76.63999938964844,
      "chg_1d": 1.1615591718642904,
-     "why": "SI 5.2% float, DTC 2.1일, 1M 16.7%"
-    },
-    {
-     "symbol": "SNOW",
-     "name": "Snowflake Inc.",
-     "price": 298.45001220703125,
-     "chg_1d": 1.8774534121244857,
-     "why": "SI 4.7% float, DTC 3.4일, 1M 10.1%"
+     "why": "SI 5.5% float, DTC 2.1일, 1M 16.7%"
     },
     {
      "symbol": "SBUX",
      "name": "Starbucks Corporation",
      "price": 106.66000366210938,
      "chg_1d": 1.1954479297811904,
-     "why": "SI 4.5% float, DTC 5.4일, 1M 0.3%"
+     "why": "SI 4.6% float, DTC 5.9일, 1M 0.3%"
     },
     {
-     "symbol": "DDOG",
-     "name": "Datadog, Inc.",
-     "price": 196.8300018310547,
-     "chg_1d": 0.8350434981024613,
-     "why": "SI 4.0% float, DTC 2.3일, 1M 19.0%"
+     "symbol": "APP",
+     "name": "Applovin Corporation",
+     "price": 505.6499938964844,
+     "chg_1d": 1.8449523338396556,
+     "why": "SI 4.4% float, DTC 2.6일, 1M 32.7%"
+    },
+    {
+     "symbol": "SNOW",
+     "name": "Snowflake Inc.",
+     "price": 298.45001220703125,
+     "chg_1d": 1.8774534121244857,
+     "why": "SI 4.2% float, DTC 2.1일, 1M 10.1%"
     },
     {
      "symbol": "QCOM",
      "name": "QUALCOMM Incorporated",
      "price": 164.86000061035156,
      "chg_1d": 0.4080627072189813,
-     "why": "SI 3.6% float, DTC 2.2일, 1M -0.1%"
-    },
-    {
-     "symbol": "NET",
-     "name": "Cloudflare, Inc.",
-     "price": 396.9200134277344,
-     "chg_1d": 0.39204247405963955,
-     "why": "SI 3.5% float, DTC 2.0일, 1M 38.2%"
+     "why": "SI 4.2% float, DTC 3.5일, 1M -0.1%"
     }
    ]
   },
@@ -274,13 +274,6 @@
      "why": "메이저 상향 8건 (Barclays, Bernstein, Citi, Evercore, JPM, Macquarie, UBS, WFC), 목표가 괴리 7.2%"
     },
     {
-     "symbol": "V",
-     "name": "Visa Inc.",
-     "price": 447.4100036621094,
-     "chg_1d": 1.5087561823089457,
-     "why": "메이저 상향 8건 (Barclays, Bernstein, Citi, Evercore, JPM, MS, Macquarie, WFC), 목표가 괴리 3.4%"
-    },
-    {
      "symbol": "WMT",
      "name": "Walmart Inc.",
      "price": 124.70999908447266,
@@ -307,6 +300,13 @@
      "price": 500.95001220703125,
      "chg_1d": 0.8759577225234461,
      "why": "메이저 상향 7건 (Barclays, Bernstein, Citi, JPM, Mizuho, UBS), 목표가 괴리 -12.9%"
+    },
+    {
+     "symbol": "CVX",
+     "name": "Chevron Corporation",
+     "price": 209.72999572753906,
+     "chg_1d": 0.5899260084120117,
+     "why": "메이저 상향 6건 (Barclays, Evercore, MS, UBS, WFC), 목표가 괴리 15.2%"
     }
    ]
   }

@@ -1,0 +1,38 @@
+{
+ "session": "preopen",
+ "date": "2026-12-29",
+ "generated": "2026-12-29T07:48+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "KOSPI 보합권 출발 예상(+0.45%), S&P·SOX 신호 엇갈림",
+ "takeaways": [
+  "S&P -0.2%·NDX -0.3% vs SOX +0.8%, AVGO(+1.4%) 롱 추정",
+  "셀트리온(+4.7%) 외인+421억·기관+557억 유입, 현대차(-4.7%) 숏 빌드"
+ ],
+ "view": "US 지수·SOX와 KOSPI 시가 예상(+0.45%)의 신호가 엇갈려 개장 초반 뚜렷한 베타 베팅보다는 종목별 차별화 장세가 예상된다. 원화 약세(+0.41%) 속 외인 매물 소화 여부를 주시하며, 바이오(real money/HF 롱)와 자동차(신규 숏 빌드) 간 롱/숏 페어 플로우가 이어질 가능성이 높다.",
+ "engine": "gemini:gemini-4-helium · 검증 1건 제외",
+ "metrics": {
+  "regime": "MIXED",
+  "spx": -0.16094836924291922,
+  "ndx": -0.2816611226954868,
+  "sox": 0.8398041592897698,
+  "vix": 15.430000305175781,
+  "us10y": 5.0360002517700195,
+  "us10y_bp": 0.8000373840332031,
+  "usdkrw": 1338.300048828125,
+  "usdkrw_chg": 0.4141733376783918,
+  "kospi": 5139.09,
+  "kospi_chg": -2.0459659651386852,
+  "kosdaq_chg": 0.06375480429474667,
+  "kospi_implied": 0.4514202031917769,
+  "implied_model": "fv10",
+  "ewy_pct": -1.3655405506316165,
+  "foreign_kospi_eok": 5299.56149604,
+  "inst_kospi_eok": 18037.77539351,
+  "retail_kospi_eok": -22849.46471388,
+  "foreign_date": "2026-12-28",
+  "es_fut": -0.1634586516329195
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/29(화) 07:48\n━━━━━━━━━━━━\n🎯 <b>KOSPI 보합권 출발 예상(+0.45%), S&amp;P·SOX 신호 엇갈림</b>  <i>[MIXED]</i>\n\n<b>📌 Key Takeaways</b>\n1. S&amp;P -0.2%·NDX -0.3% vs SOX +0.8%, AVGO(+1.4%) 롱 추정\n2. 셀트리온(+4.7%) 외인+421억·기관+557억 유입, 현대차(-4.7%) 숏 빌드\n\n💬 <i>US 지수·SOX와 KOSPI 시가 예상(+0.45%)의 신호가 엇갈려 개장 초반 뚜렷한 베타 베팅보다는 종목별 차별화 장세가 예상된다. 원화 약세(+0.41%) 속 외인 매물 소화 여부를 주시하며, 바이오(real money/HF 롱)와 자동차(신규 숏 빌드) 간 롱/숏 페어 플로우가 이어질 가능성이 높다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P -0.2% · NDX -0.3% · SOX +0.8% · VIX 15.4\n10Y 5.04% (+1bp) · USDKRW 1,338 (+0.41%)\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Momentum (12-1): Chevron Corporation\n• US · Short Squeeze Setup: lululemon athletica inc., Union Pacific Corporation\n• US · Street Revision: ExxonMobil Holdings Corporation\n• KR · Pullback in Uptrend: 한진칼, 에스원\n• KR · Foreign Accumulation: 루닛, 솔브레인, 에스피지\n• KR · Short Covering Candidates: 에임드바이오, LG, 씨젠\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-helium · 검증 1건 제외</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-29 07:48\n\n**KOSPI 보합권 출발 예상(+0.45%), S&P·SOX 신호 엇갈림** [MIXED]\n\n### Key Takeaways\n1. S&P -0.2%·NDX -0.3% vs SOX +0.8%, AVGO(+1.4%) 롱 추정\n2. 셀트리온(+4.7%) 외인+421억·기관+557억 유입, 현대차(-4.7%) 숏 빌드\n\n> US 지수·SOX와 KOSPI 시가 예상(+0.45%)의 신호가 엇갈려 개장 초반 뚜렷한 베타 베팅보다는 종목별 차별화 장세가 예상된다. 원화 약세(+0.41%) 속 외인 매물 소화 여부를 주시하며, 바이오(real money/HF 롱)와 자동차(신규 숏 빌드) 간 롱/숏 페어 플로우가 이어질 가능성이 높다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P -0.2% · NDX -0.3% · SOX +0.8% · VIX 15.4\n10Y 5.04% (+1bp) · USDKRW 1,338 (+0.41%)\n\n**🧪 스크리너 신규 진입**\n- US · Momentum (12-1): Chevron Corporation\n- US · Short Squeeze Setup: lululemon athletica inc., Union Pacific Corporation\n- US · Street Revision: ExxonMobil Holdings Corporation\n- KR · Pullback in Uptrend: 한진칼, 에스원\n- KR · Foreign Accumulation: 루닛, 솔브레인, 에스피지\n- KR · Short Covering Candidates: 에임드바이오, LG, 씨젠",
+ "kr_open": false
+}

@@ -1,6 +1,8 @@
 {
  "enabled": true,
  "start": "2026-12-29",
- "sent": {},
+ "sent": {
+  "all-weather": "2026-12-29"
+ },
  "recaps": {}
 }

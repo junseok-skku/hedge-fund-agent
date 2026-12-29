@@ -71,5 +71,8 @@
   "preopen": "sent",
   "lunch": "sent",
   "close": "sent"
+ },
+ "2026-12-30": {
+  "preopen": "sent"
  }
 }

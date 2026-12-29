@@ -1,0 +1,39 @@
+{
+ "session": "preopen",
+ "date": "2026-12-30",
+ "generated": "2026-12-30T07:48+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "KOSPI -2.1% 갭하락 예상, 반도체 매도·헤지 플로우 경계",
+ "takeaways": [
+  "SOX -1.9%·MU -4.5%에 반도체 차익·헤지 매도 압력 예상",
+  "전일 외인 -4,180억·기관 -879억 매도, 개인 +5,237억 순매수",
+  "알테오젠(+8.5%)·에코프로비엠(+7.9%) 외인·기관 동반 유입"
+ ],
+ "view": "금일 시가는 반도체 중심 패시브·헤지 매도 물량이 출회되는 가운데 원/달러 1,331원(-0.54%) 하락이 외인 현물 유출을 일부 완충할 전망. 장중 5.06%대 미 국채 금리 부담 속 HF 숏 추가 여부와 개인 저가 매수세의 소화 강도를 주시해야 함.",
+ "engine": "gemini:gemini-4-hydrogen",
+ "metrics": {
+  "regime": "MIXED",
+  "spx": -0.344661209837982,
+  "ndx": -0.6047038865987675,
+  "sox": -1.9366114587284322,
+  "vix": 15.550000190734863,
+  "us10y": 5.064000129699707,
+  "us10y_bp": 2.8000354766845703,
+  "usdkrw": 1330.8399658203125,
+  "usdkrw_chg": -0.5373618916715062,
+  "kospi": 5238.44,
+  "kospi_chg": 1.933224739606887,
+  "kosdaq_chg": 3.266908959492487,
+  "kospi_implied": -2.0866315379084788,
+  "implied_model": "fv10",
+  "ewy_pct": -0.08002438768704989,
+  "foreign_kospi_eok": -4179.92876906,
+  "inst_kospi_eok": -879.46721063,
+  "retail_kospi_eok": 5237.48695457,
+  "foreign_date": "2026-12-29",
+  "es_fut": -0.3776611744259917
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/30(수) 07:48\n━━━━━━━━━━━━\n🎯 <b>KOSPI -2.1% 갭하락 예상, 반도체 매도·헤지 플로우 경계</b>  <i>[MIXED]</i>\n\n<b>📌 Key Takeaways</b>\n1. SOX -1.9%·MU -4.5%에 반도체 차익·헤지 매도 압력 예상\n2. 전일 외인 -4,180억·기관 -879억 매도, 개인 +5,237억 순매수\n3. 알테오젠(+8.5%)·에코프로비엠(+7.9%) 외인·기관 동반 유입\n\n💬 <i>금일 시가는 반도체 중심 패시브·헤지 매도 물량이 출회되는 가운데 원/달러 1,331원(-0.54%) 하락이 외인 현물 유출을 일부 완충할 전망. 장중 5.06%대 미 국채 금리 부담 속 HF 숏 추가 여부와 개인 저가 매수세의 소화 강도를 주시해야 함.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P -0.3% · NDX -0.6% · SOX -1.9% · VIX 15.6\n10Y 5.06% (+3bp) · USDKRW 1,331 (-0.54%)\n\n<b>🇰🇷 Read-across</b>\n• MU -4.5% → SK하이닉스, 삼성전자\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Street Revision: Vertex Pharmaceuticals Incorpor, Chevron Corporation, The Cigna Group, McDonald&#x27;s Corporation\n• KR · Quality-Value: F&amp;F\n• KR · Momentum (12-1): RFHIC\n• KR · Trend Template (Breakout): 셀트리온, SFA반도체\n• KR · Foreign Accumulation: 한국콜마\n• KR · Short Covering Candidates: 세아제강지주, 기아, HD건설기계, LIG디펜스앤에어로스페이스\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-hydrogen</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-30 07:48\n\n**KOSPI -2.1% 갭하락 예상, 반도체 매도·헤지 플로우 경계** [MIXED]\n\n### Key Takeaways\n1. SOX -1.9%·MU -4.5%에 반도체 차익·헤지 매도 압력 예상\n2. 전일 외인 -4,180억·기관 -879억 매도, 개인 +5,237억 순매수\n3. 알테오젠(+8.5%)·에코프로비엠(+7.9%) 외인·기관 동반 유입\n\n> 금일 시가는 반도체 중심 패시브·헤지 매도 물량이 출회되는 가운데 원/달러 1,331원(-0.54%) 하락이 외인 현물 유출을 일부 완충할 전망. 장중 5.06%대 미 국채 금리 부담 속 HF 숏 추가 여부와 개인 저가 매수세의 소화 강도를 주시해야 함.\n\n### Detail\n**🇺🇸 Overnight**\nS&P -0.3% · NDX -0.6% · SOX -1.9% · VIX 15.6\n10Y 5.06% (+3bp) · USDKRW 1,331 (-0.54%)\n\n**🇰🇷 Read-across**\n- MU -4.5% → SK하이닉스, 삼성전자\n\n**🧪 스크리너 신규 진입**\n- US · Street Revision: Vertex Pharmaceuticals Incorpor, Chevron Corporation, The Cigna Group, McDonald's Corporation\n- KR · Quality-Value: F&F\n- KR · Momentum (12-1): RFHIC\n- KR · Trend Template (Breakout): 셀트리온, SFA반도체\n- KR · Foreign Accumulation: 한국콜마\n- KR · Short Covering Candidates: 세아제강지주, 기아, HD건설기계, LIG디펜스앤에어로스페이스",
+ "kr_open": false
+}

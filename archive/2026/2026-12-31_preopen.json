@@ -1,0 +1,39 @@
+{
+ "session": "preopen",
+ "date": "2026-12-31",
+ "generated": "2026-12-31T08:05+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "미 기술주 약세 속 KOSPI -1.6% 갭다운 출발 예상.",
+ "takeaways": [
+  "SOX -1.5%·NVDA -2.5% 하락, Risk-Off 베타 매도",
+  "전일 삼성전자 외인 -2,787억·기관 -4,316억 매도, 개인 +6,896억",
+  "전일 삼바 +8.5%·에코프로비엠 +10% 기관·외인 매수, 개인 매도"
+ ],
+ "view": "SOX -1.5% 연동으로 장 초반 삼성전자·SK하이닉스 중심 패시브/헤지 매도 플로우가 예상됩니다. 원화 약세(1,335원) 속 외인 매도 지속 여부가 관건이며, 기관 수급이 유입된 바이오·2차전지 순환매 지속에 주목합니다.",
+ "engine": "gemini:gemini-4-hydrogen",
+ "metrics": {
+  "regime": "RISK-OFF",
+  "spx": -0.8380442253347886,
+  "ndx": -0.7226819536535034,
+  "sox": -1.4888655878475987,
+  "vix": 16.81999969482422,
+  "us10y": 5.056000232696533,
+  "us10y_bp": -0.7999897003173828,
+  "usdkrw": 1334.77001953125,
+  "usdkrw_chg": 0.2516092198830533,
+  "kospi": 5177.8,
+  "kospi_chg": -1.1575954307871839,
+  "kosdaq_chg": 2.2722515731695703,
+  "kospi_implied": -1.6407900053655333,
+  "implied_model": "fv10",
+  "ewy_pct": -0.9050114110958019,
+  "foreign_kospi_eok": -2430.9372564,
+  "inst_kospi_eok": -9283.83683653,
+  "retail_kospi_eok": 11489.53354032,
+  "foreign_date": "2026-12-30",
+  "es_fut": -0.9255533199195143
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 12/31(목) 08:05\n━━━━━━━━━━━━\n🎯 <b>미 기술주 약세 속 KOSPI -1.6% 갭다운 출발 예상.</b>  <i>[RISK-OFF]</i>\n\n<b>📌 Key Takeaways</b>\n1. SOX -1.5%·NVDA -2.5% 하락, Risk-Off 베타 매도\n2. 전일 삼성전자 외인 -2,787억·기관 -4,316억 매도, 개인 +6,896억\n3. 전일 삼바 +8.5%·에코프로비엠 +10% 기관·외인 매수, 개인 매도\n\n💬 <i>SOX -1.5% 연동으로 장 초반 삼성전자·SK하이닉스 중심 패시브/헤지 매도 플로우가 예상됩니다. 원화 약세(1,335원) 속 외인 매도 지속 여부가 관건이며, 기관 수급이 유입된 바이오·2차전지 순환매 지속에 주목합니다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P -0.8% · NDX -0.7% · SOX -1.5% · VIX 16.8\n10Y 5.06% (-1bp) · USDKRW 1,335 (+0.25%)\n\n<b>🔄 US Flow Color</b> <i>(tape-implied)</i>\n• <b>Technical 레벨</b>: PLTR +2.1%\n\n<b>🇰🇷 Read-across</b>\n• NVDA -2.5% → SK하이닉스, 삼성전자\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Momentum (12-1): Deere &amp; Company\n• US · Short Squeeze Setup: CrowdStrike Holdings, Inc.\n• US · Street Revision: Walmart Inc., Palo Alto Networks, Inc., AbbVie Inc.\n• KR · Trend Template (Breakout): 펌텍코리아\n• KR · Pullback in Uptrend: 코웨이\n• KR · Foreign Accumulation: LG씨엔에스\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-hydrogen</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2026-12-31 08:05\n\n**미 기술주 약세 속 KOSPI -1.6% 갭다운 출발 예상.** [RISK-OFF]\n\n### Key Takeaways\n1. SOX -1.5%·NVDA -2.5% 하락, Risk-Off 베타 매도\n2. 전일 삼성전자 외인 -2,787억·기관 -4,316억 매도, 개인 +6,896억\n3. 전일 삼바 +8.5%·에코프로비엠 +10% 기관·외인 매수, 개인 매도\n\n> SOX -1.5% 연동으로 장 초반 삼성전자·SK하이닉스 중심 패시브/헤지 매도 플로우가 예상됩니다. 원화 약세(1,335원) 속 외인 매도 지속 여부가 관건이며, 기관 수급이 유입된 바이오·2차전지 순환매 지속에 주목합니다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P -0.8% · NDX -0.7% · SOX -1.5% · VIX 16.8\n10Y 5.06% (-1bp) · USDKRW 1,335 (+0.25%)\n\n**🔄 US Flow Color** _(tape-implied)_\n- **Technical 레벨**: PLTR +2.1%\n\n**🇰🇷 Read-across**\n- NVDA -2.5% → SK하이닉스, 삼성전자\n\n**🧪 스크리너 신규 진입**\n- US · Momentum (12-1): Deere & Company\n- US · Short Squeeze Setup: CrowdStrike Holdings, Inc.\n- US · Street Revision: Walmart Inc., Palo Alto Networks, Inc., AbbVie Inc.\n- KR · Trend Template (Breakout): 펌텍코리아\n- KR · Pullback in Uptrend: 코웨이\n- KR · Foreign Accumulation: LG씨엔에스",
+ "kr_open": false
+}

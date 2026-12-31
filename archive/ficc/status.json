@@ -20,6 +20,7 @@
   "close": "sent"
  },
  "2026-12-31": {
-  "morning": "skipped-holiday"
+  "morning": "skipped-holiday",
+  "close": "skipped-holiday"
  }
 }

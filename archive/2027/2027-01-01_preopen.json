@@ -1,0 +1,39 @@
+{
+ "session": "preopen",
+ "date": "2027-01-01",
+ "generated": "2027-01-01T07:48+09:00",
+ "title": "🌅 Pre-Open Color",
+ "call": "미 금리 급등·SOX 약세에 KOSPI -2.2% 갭다운 출발 예상.",
+ "takeaways": [
+  "미 10Y 5.20%(+14bp)·SOX -1.6%·MU -2.6%, 성장주·반도체 하방 압력",
+  "전일 KOSPI 외인 -2,431억·기관 -9,284억 매도, 개인 +11,490억 단독 받아내",
+  "삼전·하닉 동반 약세 속 바이오·2차전지로는 기관(연기금/투신) 매수 유입"
+ ],
+ "view": "시가 갭다운 이후 반도체 대형주(삼성전자·SK하이닉스) 중심으로 패시브/프로그램 매도 및 헤지 플로우가 이어질 가능성이 높다. 반대로 미 금리 부담에도 수급이 쏠린 바이오·2차전지로의 short covering 및 리밸런싱 주문이 동반되는지 주시할 필요가 있다.",
+ "engine": "gemini:gemini-4-helium",
+ "metrics": {
+  "regime": "RISK-OFF",
+  "spx": -0.8979147159510537,
+  "ndx": -1.055403603508076,
+  "sox": -1.595439185886982,
+  "vix": 17.690000534057617,
+  "us10y": 5.199999809265137,
+  "us10y_bp": 14.399957656860352,
+  "usdkrw": 1330.300048828125,
+  "usdkrw_chg": -0.30949579345334044,
+  "kospi": 5177.7998046875,
+  "kospi_chg": -1.157599159235012,
+  "kosdaq_chg": 2.2722496502977085,
+  "kospi_implied": -2.249617918333735,
+  "implied_model": "fv10",
+  "ewy_pct": -0.32328579570549687,
+  "foreign_kospi_eok": -2430.9372564,
+  "inst_kospi_eok": -9283.83683653,
+  "retail_kospi_eok": 11489.53354032,
+  "foreign_date": "2026-12-30",
+  "es_fut": -1.1567340864506503
+ },
+ "telegram_html": "<b>🌅 Pre-Open Color</b> | 01/01(금) 07:48\n━━━━━━━━━━━━\n🎯 <b>미 금리 급등·SOX 약세에 KOSPI -2.2% 갭다운 출발 예상.</b>  <i>[RISK-OFF]</i>\n\n<b>📌 Key Takeaways</b>\n1. 미 10Y 5.20%(+14bp)·SOX -1.6%·MU -2.6%, 성장주·반도체 하방 압력\n2. 전일 KOSPI 외인 -2,431억·기관 -9,284억 매도, 개인 +11,490억 단독 받아내\n3. 삼전·하닉 동반 약세 속 바이오·2차전지로는 기관(연기금/투신) 매수 유입\n\n💬 <i>시가 갭다운 이후 반도체 대형주(삼성전자·SK하이닉스) 중심으로 패시브/프로그램 매도 및 헤지 플로우가 이어질 가능성이 높다. 반대로 미 금리 부담에도 수급이 쏠린 바이오·2차전지로의 short covering 및 리밸런싱 주문이 동반되는지 주시할 필요가 있다.</i>\n\n<b>🇺🇸 Overnight</b>\nS&amp;P -0.9% · NDX -1.1% · SOX -1.6% · VIX 17.7\n10Y 5.20% (+14bp) · USDKRW 1,330 (-0.31%)\n\n<b>🇰🇷 Read-across</b>\n• MU -2.6% → SK하이닉스, 삼성전자\n\n<b>🧪 스크리너 신규 진입</b>\n• US · Quality-Value: QUALCOMM Incorporated\n• US · Momentum (12-1): Arista Networks, Inc.\n• US · Trend Template (Breakout): Chevron Corporation\n• US · Pullback in Uptrend: GE Aerospace, Visa Inc.\n• US · Short Squeeze Setup: Accenture plc, Analog Devices, Inc.\n• US · Street Revision: McDonald&#x27;s Corporation, Regeneron Pharmaceuticals, Inc., Applovin Corporation\n\n👉 <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#color\">대시보드</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#archive\">아카이브</a> · <a href=\"https://junseok-skku.github.io/hedge-fund-agent/#screener\">스크리너</a>\n<i>engine: gemini:gemini-4-helium</i>",
+ "markdown": "## 🌅 Pre-Open Color — 2027-01-01 07:48\n\n**미 금리 급등·SOX 약세에 KOSPI -2.2% 갭다운 출발 예상.** [RISK-OFF]\n\n### Key Takeaways\n1. 미 10Y 5.20%(+14bp)·SOX -1.6%·MU -2.6%, 성장주·반도체 하방 압력\n2. 전일 KOSPI 외인 -2,431억·기관 -9,284억 매도, 개인 +11,490억 단독 받아내\n3. 삼전·하닉 동반 약세 속 바이오·2차전지로는 기관(연기금/투신) 매수 유입\n\n> 시가 갭다운 이후 반도체 대형주(삼성전자·SK하이닉스) 중심으로 패시브/프로그램 매도 및 헤지 플로우가 이어질 가능성이 높다. 반대로 미 금리 부담에도 수급이 쏠린 바이오·2차전지로의 short covering 및 리밸런싱 주문이 동반되는지 주시할 필요가 있다.\n\n### Detail\n**🇺🇸 Overnight**\nS&P -0.9% · NDX -1.1% · SOX -1.6% · VIX 17.7\n10Y 5.20% (+14bp) · USDKRW 1,330 (-0.31%)\n\n**🇰🇷 Read-across**\n- MU -2.6% → SK하이닉스, 삼성전자\n\n**🧪 스크리너 신규 진입**\n- US · Quality-Value: QUALCOMM Incorporated\n- US · Momentum (12-1): Arista Networks, Inc.\n- US · Trend Template (Breakout): Chevron Corporation\n- US · Pullback in Uptrend: GE Aerospace, Visa Inc.\n- US · Short Squeeze Setup: Accenture plc, Analog Devices, Inc.\n- US · Street Revision: McDonald's Corporation, Regeneron Pharmaceuticals, Inc., Applovin Corporation",
+ "kr_open": false
+}

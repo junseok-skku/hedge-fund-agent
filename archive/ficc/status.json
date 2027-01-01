@@ -24,6 +24,7 @@
   "close": "skipped-holiday"
  },
  "2027-01-01": {
-  "morning": "skipped-holiday"
+  "morning": "skipped-holiday",
+  "close": "skipped-holiday"
  }
 }
